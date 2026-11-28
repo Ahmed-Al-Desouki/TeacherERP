@@ -1,53 +1,137 @@
-import 'dart:developer';
+import 'package:flutter/foundation.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import '../storage/secure_storage_helper.dart';
 
 enum SessionStatus { valid, invalid }
 
-class SessionManager {
+class SessionManager extends ChangeNotifier {
+  final Future<bool> Function()? _refreshSession;
   String? _cachedUserId;
   String? _cachedRole;
   String? _cachedEmail;
+  bool _requiresProfileCompletion = false;
+  bool _requiresPasswordSetup = false;
+  SessionStatus? _lastStatus;
+
+  SessionManager({Future<bool> Function()? refreshSession})
+    : _refreshSession = refreshSession;
 
   String get userId => _cachedUserId ?? '';
   String get userRole => _cachedRole ?? '';
   String get userEmail => _cachedEmail ?? '';
+  bool get requiresProfileCompletion => _requiresProfileCompletion;
+  bool get requiresPasswordSetup => _requiresPasswordSetup;
+  bool get isAdministrator => userRole.toLowerCase() == 'administrator';
+  bool get isTenantOwner =>
+      userRole.toLowerCase() == 'superadmin' ||
+      userRole.toLowerCase() == 'teacher';
+  bool get isTenantStaff => userRole.toLowerCase() == 'assistant';
+  bool get isTenantStudent => userRole.toLowerCase() == 'student';
+
+  Future<String?> get activeWorkspaceId =>
+      SecureStorageHelper.getActiveTeacherId();
 
   Future<SessionStatus> validateSession() async {
     try {
       final accessToken = await SecureStorageHelper.getAccessToken();
 
-      if (accessToken == null) {
-        return SessionStatus.invalid;
-      }
-
-      // فحص هل انتهت مدة التوكن باستخدام jwt_decoder
-      final bool isExpired = JwtDecoder.isExpired(accessToken);
-
-      if (!isExpired) {
-        final payload = JwtDecoder.decode(accessToken);
-        _extractClaims(payload);
+      if (accessToken != null && !JwtDecoder.isExpired(accessToken)) {
+        _extractClaims(JwtDecoder.decode(accessToken));
+        await _restoreSessionRequirements();
+        _setStatus(SessionStatus.valid);
         return SessionStatus.valid;
       }
 
-      // لو انتهى، نحاول استخدام الـ refreshToken
       final refreshToken = await SecureStorageHelper.getRefreshToken();
-      if (refreshToken != null) {
-        return SessionStatus
-            .valid; // سيقوم الـ ApiService بتجديده تلقائياً في أول Request
+      final refreshSession = _refreshSession;
+      if (refreshToken != null && refreshSession != null) {
+        final refreshed = await refreshSession();
+        final renewedAccessToken = await SecureStorageHelper.getAccessToken();
+        if (refreshed &&
+            renewedAccessToken != null &&
+            !JwtDecoder.isExpired(renewedAccessToken)) {
+          _extractClaims(JwtDecoder.decode(renewedAccessToken));
+          await _restoreSessionRequirements();
+          _setStatus(SessionStatus.valid);
+          return SessionStatus.valid;
+        }
       }
 
-      await SecureStorageHelper.clearAll();
+      await clearSession();
       return SessionStatus.invalid;
-    } catch (e) {
-      log("❌ خطأ أثناء فحص الجلسة: $e");
+    } catch (_) {
+      if (kDebugMode) debugPrint('Session validation failed.');
+      await clearSession();
       return SessionStatus.invalid;
     }
+  }
+
+  Future<void> clearSession() async {
+    final hadSessionState =
+        _lastStatus != SessionStatus.invalid ||
+        _cachedUserId != null ||
+        _cachedRole != null ||
+        _cachedEmail != null ||
+        _requiresProfileCompletion ||
+        _requiresPasswordSetup;
+    _cachedUserId = null;
+    _cachedRole = null;
+    _cachedEmail = null;
+    _requiresProfileCompletion = false;
+    _requiresPasswordSetup = false;
+    _lastStatus = SessionStatus.invalid;
+    await SecureStorageHelper.clearAll();
+    if (hadSessionState) notifyListeners();
+  }
+
+  Future<void> selectWorkspace(String teacherId) async {
+    final normalizedId = teacherId.trim();
+    if (normalizedId.isEmpty) return;
+    await SecureStorageHelper.saveActiveTeacherId(normalizedId);
+    notifyListeners();
+  }
+
+  Future<void> clearWorkspace() async {
+    await SecureStorageHelper.clearActiveTeacherId();
+    notifyListeners();
+  }
+
+  Future<void> markProfileComplete() async {
+    if (!_requiresProfileCompletion) return;
+    _requiresProfileCompletion = false;
+    await SecureStorageHelper.updateSessionRequirements(
+      requiresProfileCompletion: false,
+    );
+    notifyListeners();
+  }
+
+  Future<void> markPasswordSetupComplete() async {
+    if (!_requiresPasswordSetup) return;
+    _requiresPasswordSetup = false;
+    await SecureStorageHelper.updateSessionRequirements(
+      requiresPasswordSetup: false,
+    );
+    notifyListeners();
+  }
+
+  Future<void> _restoreSessionRequirements() async {
+    final profileRequired =
+        await SecureStorageHelper.getRequiresProfileCompletion();
+    final passwordRequired = await SecureStorageHelper.getRequiresPasswordSetup();
+    if (profileRequired == _requiresProfileCompletion &&
+        passwordRequired == _requiresPasswordSetup) {
+      return;
+    }
+    _requiresProfileCompletion = profileRequired;
+    _requiresPasswordSetup = passwordRequired;
+    notifyListeners();
   }
 
   Future<void> saveUserFromToken({
     required String accessToken,
     required String refreshToken,
+    bool requiresProfileCompletion = false,
+    bool requiresPasswordSetup = false,
   }) async {
     final payload = JwtDecoder.decode(accessToken);
 
@@ -58,6 +142,9 @@ class SessionManager {
     _cachedUserId = userId;
     _cachedEmail = email;
     _cachedRole = role;
+    _requiresProfileCompletion = requiresProfileCompletion;
+    _requiresPasswordSetup = requiresPasswordSetup;
+    _lastStatus = SessionStatus.valid;
 
     await SecureStorageHelper.saveUserData(
       accessToken: accessToken,
@@ -65,13 +152,34 @@ class SessionManager {
       role: role,
       userId: userId,
       email: email,
+      requiresProfileCompletion: requiresProfileCompletion,
+      requiresPasswordSetup: requiresPasswordSetup,
     );
+    notifyListeners();
   }
 
   void _extractClaims(Map<String, dynamic> payload) {
+    final previousRole = _cachedRole;
     _cachedUserId = (payload['nameid'] ?? payload['sub'] ?? '').toString();
     _cachedEmail = (payload['unique_name'] ?? payload['email'] ?? '')
         .toString();
-    _cachedRole = (payload['role'] ?? payload['Role'] ?? 'Student').toString();
+    _cachedRole = _firstRole(payload['role'] ?? payload['Role']);
+    if (_cachedRole != previousRole) notifyListeners();
+  }
+
+  void _setStatus(SessionStatus status) {
+    if (_lastStatus == status) return;
+    _lastStatus = status;
+    notifyListeners();
+  }
+
+  String _firstRole(Object? claim) {
+    if (claim is String) return claim;
+    if (claim is List<Object?>) {
+      for (final role in claim) {
+        if (role is String && role.isNotEmpty) return role;
+      }
+    }
+    return '';
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../di/service_locator.dart';
 import '../utils/session_manager.dart';
+import '../widgets/app_logo.dart';
 
 abstract class AppRouter {
   // 1. مسارات المصادقة والبداية (Auth & Onboarding)
@@ -22,11 +23,13 @@ abstract class AppRouter {
   static final router = GoRouter(
     navigatorKey: navigatorKey,
     initialLocation: kSplash,
+    refreshListenable: getIt<SessionManager>(),
+    redirect: _redirect,
     routes: [
       GoRoute(
         path: kSplash,
         builder: (context, state) => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
+          body: Center(child: AppLogo()),
         ), // سنستبدلها بـ SplashView
       ),
       GoRoute(
@@ -40,53 +43,199 @@ abstract class AppRouter {
           // يمكن استقبال إيميل ممرر من شاشة الـ OTP إذا وجد
           final email = state.extra as String?;
           return Scaffold(
-            body: Center(child: Text("Login View - Email: $email")),
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppLogo(),
+                  const SizedBox(height: 24),
+                  Text("Login View - Email: $email"),
+                ],
+              ),
+            ),
           );
         },
       ),
       GoRoute(
         path: kRegisterStudent,
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: Text("Register Student View"))),
+        builder: (context, state) => const Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppLogo(),
+                SizedBox(height: 24),
+                Text("Register Student View"),
+              ],
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: kVerifyOtp,
         builder: (context, state) {
           final email = state.extra as String? ?? '';
-          return Scaffold(body: Center(child: Text("Verify OTP for: $email")));
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppLogo(),
+                  const SizedBox(height: 24),
+                  Text("Verify OTP for: $email"),
+                ],
+              ),
+            ),
+          );
         },
       ),
 
       // الشاشات الرئيسية المؤقتة حسب الدور
       GoRoute(
         path: kStudentHome,
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: Text("Student Home View"))),
+        builder: (context, state) => const Scaffold(
+          appBar: AppBar(title: AppLogo(compact: true, markSize: 44)),
+          body: Center(child: Text("Student Home View")),
+        ),
       ),
       GoRoute(
         path: kAssistantHome,
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: Text("Assistant Home View"))),
+        builder: (context, state) => const Scaffold(
+          appBar: AppBar(title: AppLogo(compact: true, markSize: 44)),
+          body: Center(child: Text("Assistant Home View")),
+        ),
       ),
       GoRoute(
         path: kTeacherDashboard,
         builder: (context, state) => const Scaffold(
+          appBar: AppBar(title: AppLogo(compact: true, markSize: 44)),
           body: Center(child: Text("Teacher Dashboard (Web/Tablet)")),
         ),
       ),
     ],
   );
 
+  static Future<String?> _redirect(
+    BuildContext context,
+    GoRouterState state,
+  ) async {
+    final session = getIt<SessionManager>();
+    final location = state.matchedLocation;
+    final isPublicAuthRoute =
+        location == kLogin ||
+        location == kRegisterStudent ||
+        location == kVerifyOtp;
+    final sessionStatus = await session.validateSession();
+
+    if (sessionStatus == SessionStatus.invalid) {
+      if (location == kSplash) return kLogin;
+      final flow = state.uri.queryParameters['flow'];
+      if (_isRoleHome(location) ||
+          (location == kOnboarding && _isProtectedOnboardingFlow(flow))) {
+        return _loginLocation(state.uri.toString());
+      }
+      return null;
+    }
+
+    if (location == kSplash || isPublicAuthRoute) {
+      return _signedInLocation(
+        session,
+        preferredLocation: state.uri.queryParameters['returnTo'],
+      );
+    }
+
+    final requiredFlow = await _requiredOnboardingFlow(session);
+    if (requiredFlow != null) {
+      if (location == kOnboarding &&
+          state.uri.queryParameters['flow'] == requiredFlow) {
+        return null;
+      }
+      return _onboardingLocation(requiredFlow);
+    }
+
+    if (location == kOnboarding) {
+      final flow = state.uri.queryParameters['flow'];
+      if ((session.isAdministrator && flow == 'administrator') ||
+          (session.userRole.isEmpty && flow == 'role')) {
+        return null;
+      }
+      return _roleHomeLocation(session);
+    }
+    if (!_canAccessRoleHome(location, session)) {
+      return _roleHomeLocation(session);
+    }
+
+    return null;
+  }
+
+  static bool _isRoleHome(String location) =>
+      location == kStudentHome ||
+      location == kAssistantHome ||
+      location == kTeacherDashboard;
+
+  static bool _isProtectedOnboardingFlow(String? flow) =>
+      flow == 'password' ||
+      flow == 'profile' ||
+      flow == 'workspace' ||
+      flow == 'administrator' ||
+      flow == 'role';
+
+  static bool _canAccessRoleHome(String location, SessionManager session) {
+    return switch (location) {
+      kStudentHome => session.isTenantStudent,
+      kAssistantHome => session.isTenantStaff,
+      kTeacherDashboard => session.isTenantOwner,
+      _ => true,
+    };
+  }
+
+  static Future<String?> _requiredOnboardingFlow(SessionManager session) async {
+    if (session.requiresPasswordSetup) return 'password';
+    if (session.requiresProfileCompletion) return 'profile';
+    if (session.isTenantOwner || session.isTenantStaff) {
+      final workspaceId = await session.activeWorkspaceId;
+      if (workspaceId == null || workspaceId.isEmpty) return 'workspace';
+    }
+    return null;
+  }
+
+  static Future<String> _signedInLocation(
+    SessionManager session, {
+    String? preferredLocation,
+  }) async {
+    final requiredFlow = await _requiredOnboardingFlow(session);
+    if (requiredFlow != null) return _onboardingLocation(requiredFlow);
+
+    final candidate = Uri.tryParse(preferredLocation ?? '');
+    if (candidate != null &&
+        !candidate.hasScheme &&
+        !candidate.hasAuthority &&
+        candidate.path.startsWith('/') &&
+        !candidate.path.startsWith('//') &&
+        _canAccessRoleHome(candidate.path, session)) {
+      return candidate.toString();
+    }
+
+    return _roleHomeLocation(session);
+  }
+
+  static String _roleHomeLocation(SessionManager session) {
+    if (session.isAdministrator) return _onboardingLocation('administrator');
+    if (session.isTenantOwner) return kTeacherDashboard;
+    if (session.isTenantStaff) return kAssistantHome;
+    if (session.isTenantStudent) return kStudentHome;
+    return _onboardingLocation('role');
+  }
+
+  static String _onboardingLocation(String flow) =>
+      Uri(path: kOnboarding, queryParameters: {'flow': flow}).toString();
+
+  static String _loginLocation(String returnTo) =>
+      Uri(path: kLogin, queryParameters: {'returnTo': returnTo}).toString();
+
   /// دالة مساعدة لتوجيه المستخدم بعد تسجيل الدخول حسب دوره في التوكن
   static void routeUserByRole(BuildContext context) {
-    final role = getIt<SessionManager>().userRole.toLowerCase();
-
-    if (role == 'teacher' || role == 'superadmin') {
-      context.go(kTeacherDashboard);
-    } else if (role == 'assistant') {
-      context.go(kAssistantHome);
-    } else {
-      context.go(kStudentHome);
-    }
+    final session = getIt<SessionManager>();
+    context.go(_roleHomeLocation(session));
   }
 }

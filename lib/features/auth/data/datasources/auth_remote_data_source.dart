@@ -25,7 +25,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       ApiConstants.registerStudent,
       request.toJson(),
     );
-    return RegisterStudentResponseModel.fromJson(response);
+    return RegisterStudentResponseModel.fromJson(_asJsonObject(response));
   }
 
   @override
@@ -36,7 +36,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       ApiConstants.verifyOtp,
       request.toJson(),
     );
-    return VerifyOtpResponseModel.fromJson(response);
+    return VerifyOtpResponseModel.fromJson(_asJsonObject(response));
   }
 
   @override
@@ -45,6 +45,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       ApiConstants.login,
       request.toJson(),
     );
-    return LoginResponseModel.fromJson(response);
+    return LoginResponseModel.fromJson(_asJsonObject(response));
+  }
+
+  Map<String, dynamic> _asJsonObject(Object? value) {
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+
+    throw const FormatException('Expected a JSON object from the API.');
   }
 }

@@ -23,8 +23,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(response);
     } on DioException catch (e) {
       return Left(ServerFailure.fromDioException(e));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+    } catch (_) {
+      return Left(ServerFailure.unexpected());
     }
   }
 
@@ -37,8 +37,8 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(response);
     } on DioException catch (e) {
       return Left(ServerFailure.fromDioException(e));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+    } catch (_) {
+      return Left(ServerFailure.unexpected());
     }
   }
 
@@ -53,13 +53,15 @@ class AuthRepositoryImpl implements AuthRepository {
       await _sessionManager.saveUserFromToken(
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,
+        requiresProfileCompletion: response.requiresProfileCompletion,
+        requiresPasswordSetup: response.requiresPasswordSetup,
       );
 
       return Right(response);
     } on DioException catch (e) {
       return Left(ServerFailure.fromDioException(e));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+    } catch (_) {
+      return Left(ServerFailure.unexpected());
     }
   }
 }

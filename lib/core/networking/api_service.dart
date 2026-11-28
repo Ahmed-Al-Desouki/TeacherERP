@@ -1,21 +1,33 @@
-import 'dart:convert';
 import 'dart:developer';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
 import '../storage/secure_storage_helper.dart';
 import 'api_constants.dart';
 
 class ApiService {
   final Dio _dio;
+  final Future<String?> Function()? _tenantIdProvider;
+  final Future<void> Function()? _onSessionExpired;
+  static int _requestCounter = 0;
+  Future<String?>? _refreshFuture;
 
-  ApiService({String? baseUrl})
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: baseUrl ?? ApiConstants.baseUrl,
-          connectTimeout: const Duration(seconds: 30),
-          receiveTimeout: const Duration(seconds: 30),
-          headers: {'Content-Type': 'application/json'},
-        ),
-      ) {
+  ApiService({
+    String? baseUrl,
+    Future<String?> Function()? tenantIdProvider,
+    Future<void> Function()? onSessionExpired,
+  }) : _tenantIdProvider = tenantIdProvider,
+       _onSessionExpired = onSessionExpired,
+       _dio = Dio(
+         BaseOptions(
+           baseUrl: baseUrl ?? ApiConstants.baseUrl,
+           connectTimeout: const Duration(seconds: 30),
+           sendTimeout: const Duration(seconds: 30),
+           receiveTimeout: const Duration(seconds: 30),
+           headers: {'Content-Type': 'application/json'},
+         ),
+       ) {
     _setupInterceptors();
   }
 
@@ -23,128 +35,238 @@ class ApiService {
     _dio.interceptors.add(
       QueuedInterceptorsWrapper(
         onRequest: (options, handler) async {
-          // استثناء الـ Endpoints العامة التي لا تحتاج إلى Bearer Token
-          final isPublicEndpoint =
-              options.path.contains(ApiConstants.login) ||
-              options.path.contains(ApiConstants.registerStudent) ||
-              options.path.contains(ApiConstants.verifyOtp);
+          final requestId = _newRequestId();
+          options.headers[ApiConstants.requestIdHeader] = requestId;
 
-          if (!isPublicEndpoint) {
+          try {
+            final teacherId = await _tenantIdProvider?.call();
+            if (teacherId != null && teacherId.trim().isNotEmpty) {
+              options.headers[ApiConstants.teacherIdHeader] = teacherId.trim();
+            }
+          } catch (error) {
+            return handler.reject(
+              DioException(
+                requestOptions: options,
+                error: error,
+              ),
+            );
+          }
+
+          if (!_isPublicEndpoint(options.path)) {
             final token = await SecureStorageHelper.getAccessToken();
             if (token != null) {
               options.headers['Authorization'] = 'Bearer $token';
             }
           }
 
-          log('➡️ [REQUEST] ${options.method} ${options.uri}');
+          _logSafely('REQUEST', options.method, requestId);
           return handler.next(options);
         },
 
         onResponse: (response, handler) {
-          log(
-            '✅ [RESPONSE] ${response.statusCode} | ${response.requestOptions.path}',
+          _logSafely(
+            'RESPONSE ${response.statusCode}',
+            response.requestOptions.method,
+            response.requestOptions.headers[ApiConstants.requestIdHeader]
+                    as String? ??
+                'unknown',
           );
           return handler.next(response);
         },
 
         onError: (DioException e, handler) async {
-          log('❌ [ERROR] ${e.response?.statusCode} | ${e.requestOptions.path}');
+          _logSafely(
+            'ERROR ${e.response?.statusCode ?? e.type.name}',
+            e.requestOptions.method,
+            e.requestOptions.headers[ApiConstants.requestIdHeader] as String? ??
+                'unknown',
+          );
 
-          // معالجة تجديد الجلسة عند انتهاء صلاحية التوكن (401)
-          if (e.response?.statusCode == 401 &&
-              !e.requestOptions.path.contains(ApiConstants.login)) {
-            log(
-              "⚠️ Access Token انتهى، جاري محاولة التجديد عبر Refresh Token...",
-            );
-
-            try {
-              final refreshToken = await SecureStorageHelper.getRefreshToken();
-              final accessToken = await SecureStorageHelper.getAccessToken();
-
-              if (refreshToken == null || accessToken == null) {
-                return _handleSessionExpired(handler, e);
-              }
-
-              final refreshDio = Dio(
-                BaseOptions(baseUrl: _dio.options.baseUrl),
-              );
-
-              // استدعاء endpoint تجديد التوكن بالـ Flat JSON
-              final response = await refreshDio.post(
-                'Auth/refresh-token',
-                data: {
-                  "accessToken": accessToken,
-                  "refreshToken": refreshToken,
-                },
-              );
-
-              if (response.statusCode == 200 && response.data != null) {
-                final newAccess = response.data['accessToken'] as String;
-                final newRefresh = response.data['refreshToken'] as String;
-
-                await SecureStorageHelper.updateTokens(
-                  newAccessToken: newAccess,
-                  newRefreshToken: newRefresh,
-                );
-
-                log("✅ تم تجديد الـ Token بنجاح وإعادة تنفيذ الطلب");
-
-                e.requestOptions.headers['Authorization'] = 'Bearer $newAccess';
-                final cloneReq = await _dio.fetch(e.requestOptions);
-                return handler.resolve(cloneReq);
-              } else {
-                return _handleSessionExpired(handler, e);
-              }
-            } catch (_) {
-              return _handleSessionExpired(handler, e);
-            }
+          if (e.response?.statusCode != 401 ||
+              _isPublicEndpoint(e.requestOptions.path)) {
+            return handler.next(e);
           }
 
-          return handler.next(e);
+          if (e.requestOptions.extra['authRetry'] == true) {
+            await _handleSessionExpired(handler, e);
+            return;
+          }
+
+          String? accessToken;
+          try {
+            final currentAccessToken =
+                await SecureStorageHelper.getAccessToken();
+            final failedAuthorization =
+                e.requestOptions.headers['Authorization'] as String?;
+
+            if (currentAccessToken != null &&
+                failedAuthorization != 'Bearer $currentAccessToken') {
+              accessToken = currentAccessToken;
+            } else {
+              accessToken = await _refreshAccessToken();
+            }
+          } catch (_) {
+            await _handleSessionExpired(handler, e);
+            return;
+          }
+
+          if (accessToken == null) {
+            await _handleSessionExpired(handler, e);
+            return;
+          }
+
+          e.requestOptions.headers['Authorization'] = 'Bearer $accessToken';
+          e.requestOptions.extra['authRetry'] = true;
+          try {
+            final response = await _dio.fetch<Object?>(e.requestOptions);
+            handler.resolve(response);
+          } on DioException catch (retryError) {
+            handler.next(retryError);
+          }
         },
       ),
     );
   }
 
-  Future<dynamic> _handleSessionExpired(
+  bool _isPublicEndpoint(String path) =>
+      path.contains(ApiConstants.login) ||
+      path.contains(ApiConstants.registerStudent) ||
+      path.contains(ApiConstants.verifyOtp) ||
+      path.contains(ApiConstants.refresh);
+
+  String _newRequestId() =>
+      '${DateTime.now().toUtc().microsecondsSinceEpoch}-${++_requestCounter}';
+
+  Future<String?> _refreshAccessToken() async {
+    final pendingRefresh = _refreshFuture;
+    if (pendingRefresh != null) return pendingRefresh;
+
+    final refresh = _performTokenRefresh();
+    _refreshFuture = refresh;
+    try {
+      return await refresh;
+    } finally {
+      if (identical(_refreshFuture, refresh)) _refreshFuture = null;
+    }
+  }
+
+  Future<String?> _performTokenRefresh() async {
+    final refreshToken = await SecureStorageHelper.getRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) return null;
+
+    final refreshDio = Dio(
+      BaseOptions(
+        baseUrl: _dio.options.baseUrl,
+        connectTimeout: _dio.options.connectTimeout,
+        sendTimeout: _dio.options.sendTimeout,
+        receiveTimeout: _dio.options.receiveTimeout,
+        headers: {'Content-Type': 'application/json'},
+      ),
+    );
+    try {
+      final response = await refreshDio.post<Object?>(
+        ApiConstants.refresh,
+        data: {'refreshToken': refreshToken},
+        options: Options(
+          headers: {ApiConstants.requestIdHeader: _newRequestId()},
+        ),
+      );
+
+      final Object? payload = response.data;
+      if (payload is! Map<String, dynamic>) return null;
+
+      final newAccessToken = payload['accessToken'];
+      final newRefreshToken = payload['refreshToken'];
+      if (newAccessToken is! String ||
+          newAccessToken.isEmpty ||
+          newRefreshToken is! String ||
+          newRefreshToken.isEmpty) {
+        return null;
+      }
+
+      await SecureStorageHelper.updateTokens(
+        newAccessToken: newAccessToken,
+        newRefreshToken: newRefreshToken,
+        requiresProfileCompletion:
+            payload['requiresProfileCompletion'] is bool
+                ? payload['requiresProfileCompletion'] as bool
+                : null,
+        requiresPasswordSetup: payload['requiresPasswordSetup'] is bool
+            ? payload['requiresPasswordSetup'] as bool
+            : null,
+      );
+      return newAccessToken;
+    } finally {
+      refreshDio.close(force: true);
+    }
+  }
+
+  Future<bool> refreshSession() async {
+    try {
+      final accessToken = await _refreshAccessToken();
+      if (accessToken != null) return true;
+    } catch (_) {
+      // A failed refresh invalidates this local session.
+    }
+    await _clearSession();
+    return false;
+  }
+
+  void _logSafely(String event, String method, String requestId) {
+    if (kDebugMode) {
+      debugPrint('[API] $event $method requestId=$requestId');
+    }
+  }
+
+  Future<void> _handleSessionExpired(
     ErrorInterceptorHandler handler,
     DioException e,
   ) async {
-    log("⛔ انتهت الجلسة بالكامل. يتم تسجيل الخروج...");
-    await SecureStorageHelper.clearAll();
-    // سيتم استدعاء التنقل لصفحة الدخول هنا عبر AppRouter
-    return handler.next(e);
+    if (kDebugMode) {
+      log('Session expired; clearing stored credentials.');
+    }
+    await _clearSession();
+    handler.next(e);
+  }
+
+  Future<void> _clearSession() async {
+    final onSessionExpired = _onSessionExpired;
+    if (onSessionExpired != null) {
+      await onSessionExpired();
+    } else {
+      await SecureStorageHelper.clearAll();
+    }
   }
 
   // دوال الـ HTTP المشتركة
-  Future<dynamic> get(
+  Future<Object?> get(
     String endpoint, {
-    Map<String, dynamic>? queryParameters,
+    Map<String, Object?>? queryParameters,
   }) async {
-    final response = await _dio.get(endpoint, queryParameters: queryParameters);
-    return response.data;
-  }
-
-  Future<dynamic> post(String endpoint, [dynamic body]) async {
-    log(
-      "📤 Sending Body: ${body is FormData ? 'Multipart' : jsonEncode(body)}",
+    final response = await _dio.get<Object?>(
+      endpoint,
+      queryParameters: queryParameters,
     );
-    final response = await _dio.post(endpoint, data: body);
     return response.data;
   }
 
-  Future<dynamic> put(String endpoint, dynamic body) async {
-    final response = await _dio.put(endpoint, data: body);
+  Future<Object?> post(String endpoint, [Object? body]) async {
+    final response = await _dio.post<Object?>(endpoint, data: body);
     return response.data;
   }
 
-  Future<dynamic> delete(String endpoint, {dynamic body}) async {
-    final response = await _dio.delete(endpoint, data: body);
+  Future<Object?> put(String endpoint, Object? body) async {
+    final response = await _dio.put<Object?>(endpoint, data: body);
     return response.data;
   }
 
-  Future<dynamic> postMultipart(String endpoint, FormData formData) async {
-    final response = await _dio.post(
+  Future<Object?> delete(String endpoint, {Object? body}) async {
+    final response = await _dio.delete<Object?>(endpoint, data: body);
+    return response.data;
+  }
+
+  Future<Object?> postMultipart(String endpoint, FormData formData) async {
+    final response = await _dio.post<Object?>(
       endpoint,
       data: formData,
       options: Options(contentType: 'multipart/form-data'),

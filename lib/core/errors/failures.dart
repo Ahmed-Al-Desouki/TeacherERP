@@ -1,12 +1,30 @@
 import 'package:dio/dio.dart';
+import '../networking/api_error_response.dart';
 
 abstract class Failure {
   final String errmessage;
-  const Failure(this.errmessage);
+  final String? errorCode;
+  final int? statusCode;
+  final Object? details;
+
+  const Failure(
+    this.errmessage, {
+    this.errorCode,
+    this.statusCode,
+    this.details,
+  });
 }
 
 class ServerFailure extends Failure {
-  ServerFailure(super.errmessage);
+  const ServerFailure(
+    super.errmessage, {
+    super.errorCode,
+    super.statusCode,
+    super.details,
+  });
+
+  factory ServerFailure.unexpected() =>
+      const ServerFailure('حدث خطأ غير متوقع، يرجى المحاولة لاحقاً.');
 
   factory ServerFailure.fromDioException(DioException e) {
     switch (e.type) {
@@ -19,7 +37,7 @@ class ServerFailure extends Failure {
           'انتهت مهلة استلام البيانات من الخادم (Receive Timeout)',
         );
       case DioExceptionType.badResponse:
-        return ServerFailure.fromresponse(
+        return ServerFailure.fromApiResponse(
           e.response?.statusCode,
           e.response?.data,
         );
@@ -28,63 +46,38 @@ class ServerFailure extends Failure {
       case DioExceptionType.cancel:
         return ServerFailure('تم إلغاء الطلب');
       case DioExceptionType.unknown:
-        if (e.message != null && e.message!.contains("SocketException")) {
-          return ServerFailure('لا يوجد اتصال بالإنترنت');
-        }
-        return ServerFailure('حدث خطأ غير متوقع، يرجى المحاولة لاحقاً');
+        return ServerFailure.unexpected();
       default:
-        return ServerFailure('حدث خطأ غير متوقع، يرجى المحاولة لاحقاً');
+        return ServerFailure.unexpected();
     }
   }
 
-  factory ServerFailure.fromresponse(int? statusCode, dynamic response) {
-    if (statusCode == 400 ||
-        statusCode == 401 ||
-        statusCode == 403 ||
-        statusCode == 409) {
-      if (response is Map) {
-        // حالة خطأ الـ Business المخصص (مثل مشكلة كلمة المرور)
-        if (response.containsKey('errorMessage') &&
-            response['errorMessage'] != null) {
-          return ServerFailure(response['errorMessage'].toString());
-        }
-
-        // حالة أخطاء الـ Validation (ProblemDetails)
-        if (response.containsKey('errors') && response['errors'] is Map) {
-          final errorsMap = response['errors'] as Map<String, dynamic>;
-          if (errorsMap.isNotEmpty) {
-            final firstKey = errorsMap.keys.first;
-            final firstErrorList = errorsMap[firstKey];
-            if (firstErrorList is List && firstErrorList.isNotEmpty) {
-              return ServerFailure(firstErrorList.first.toString());
-            }
-          }
-        }
-
-        // حالة وجود رسالة عامة
-        if (response.containsKey('message') && response['message'] != null) {
-          return ServerFailure(response['message'].toString());
-        }
-
-        if (response.containsKey('detail') && response['detail'] != null) {
-          return ServerFailure(response['detail'].toString());
-        }
-      }
-      return ServerFailure('بيانات غير صحيحة أو طلب غير صالح.');
-    } else if (statusCode == 404) {
-      return ServerFailure('العنصر المطلوب غير موجود.');
-    } else if (statusCode == 500) {
-      return ServerFailure('خطأ داخلي في الخادم، يرجى المحاولة لاحقاً.');
-    } else {
-      return ServerFailure('حدث خطأ غير متوقع: $statusCode');
-    }
+  factory ServerFailure.fromApiResponse(int? statusCode, Object? payload) {
+    final apiError = ApiErrorResponse.fromPayload(payload);
+    return ServerFailure(
+      apiError.errorMessage ?? _messageForStatus(statusCode),
+      errorCode: apiError.errorCode,
+      statusCode: statusCode,
+      details: apiError.details,
+    );
   }
+
+  static String _messageForStatus(int? statusCode) => switch (statusCode) {
+    400 => 'الطلب غير صالح أو يحتوي على بيانات غير مقبولة.',
+    401 => 'انتهت الجلسة أو بيانات الدخول غير صالحة.',
+    403 => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.',
+    404 => 'العنصر المطلوب غير موجود.',
+    409 => 'الطلب يتعارض مع الحالة الحالية.',
+    503 => 'الخدمة غير متاحة حاليًا، يرجى المحاولة لاحقًا.',
+    500 => 'حدث خطأ داخلي في الخادم، يرجى المحاولة لاحقًا.',
+    _ => 'حدث خطأ غير متوقع، يرجى المحاولة لاحقًا.',
+  };
 }
 
 class CacheFailure extends Failure {
-  CacheFailure(super.errmessage);
+  const CacheFailure(super.errmessage);
 }
 
 class OfflineFailure extends Failure {
-  OfflineFailure(super.errmessage);
+  const OfflineFailure(super.errmessage);
 }

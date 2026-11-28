@@ -21,9 +21,10 @@ class ShimmerLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor: scheme.surfaceContainerHigh,
+      highlightColor: scheme.surfaceContainerLowest,
       child: Container(
         width: width,
         height: height,
