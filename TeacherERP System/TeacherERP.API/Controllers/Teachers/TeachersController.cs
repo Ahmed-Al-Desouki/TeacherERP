@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TeacherERP.API.Security;
 using TeacherERP.Application.Features.Tenants.GetCurrentTenant;
+using TeacherERP.Application.Features.Tenants.GetCurrentTenantProfile;
 using TeacherERP.Application.Features.Tenants.GetMyTenants;
 using TeacherERP.Application.Features.Tenants.GetTenantSettings;
 using TeacherERP.Application.Features.Tenants.UpdateTenantProfile;
@@ -45,6 +46,15 @@ namespace TeacherERP.API.Controllers
         public async Task<IActionResult> GetCurrentSettings(CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(new GetTenantSettingsQuery(), cancellationToken);
+            return ToResponse(result);
+        }
+
+        // بيانات اسم المدرس ومادته (للمدرس صاحب المساحة فقط)
+        [HttpGet("current/profile")]
+        [Authorize(Policy = AuthPolicies.TenantOwner)]
+        public async Task<IActionResult> GetCurrentProfile(CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new GetCurrentTenantProfileQuery(), cancellationToken);
             return ToResponse(result);
         }
 

@@ -942,3 +942,19 @@ X-Teacher-Id: {{tenantId}}
 ### E5: ملخص Dashboard لمدير النظام (مؤشرات إجمالية على مستوى المنصة)
 GET {{TeacherERP.API_HostAddress}}/api/dashboard/administrator
 Authorization: Bearer {{adminToken}}
+
+### ملف مساحة المدرس الحالية
+GET {{TeacherERP.API_HostAddress}}/api/Teachers/current/profile
+Authorization: Bearer {{teacherToken}}
+X-Teacher-Id: {{tenantId}}
+
+### تحديث اسم المدرس والمادة في مساحة المدرس الحالية
+PUT {{TeacherERP.API_HostAddress}}/api/Teachers/current/profile
+Authorization: Bearer {{teacherToken}}
+X-Teacher-Id: {{tenantId}}
+Content-Type: application/json
+
+{
+  "name": "اسم المدرس",
+  "subject": "الرياضيات"
+}
