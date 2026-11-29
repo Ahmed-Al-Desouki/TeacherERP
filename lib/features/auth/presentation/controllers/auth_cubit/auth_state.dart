@@ -1,45 +1,32 @@
 part of 'auth_cubit.dart';
 
-@immutable
+enum AuthAction {
+  registerStudent,
+  verifyStudentOtp,
+  login,
+  activateAssistant,
+  googleSignIn,
+}
+
 sealed class AuthState {}
 
-final class AuthInitial extends AuthState {}
+final class AuthIdle extends AuthState {}
 
-// --- Register States ---
-class RegisterLoading extends AuthState {}
+final class AuthLoading extends AuthState {
+  final AuthAction action;
 
-class RegisterSuccess extends AuthState {
-  final RegisterStudentResponseModel response;
-  RegisterSuccess(this.response);
+  AuthLoading(this.action);
 }
 
-class RegisterFailure extends AuthState {
-  final String errMessage;
-  RegisterFailure(this.errMessage);
+final class AuthSucceeded extends AuthState {
+  final AuthAction action;
+
+  AuthSucceeded(this.action);
 }
 
-// --- Verify OTP States ---
-class VerifyOtpLoading extends AuthState {}
+final class AuthFailed extends AuthState {
+  final AuthAction action;
+  final Failure failure;
 
-class VerifyOtpSuccess extends AuthState {
-  final VerifyOtpResponseModel response;
-  VerifyOtpSuccess(this.response);
-}
-
-class VerifyOtpFailure extends AuthState {
-  final String errMessage;
-  VerifyOtpFailure(this.errMessage);
-}
-
-// --- Login States ---
-class LoginLoading extends AuthState {}
-
-class LoginSuccess extends AuthState {
-  final LoginResponseModel response;
-  LoginSuccess(this.response);
-}
-
-class LoginFailure extends AuthState {
-  final String errMessage;
-  LoginFailure(this.errMessage);
+  AuthFailed(this.action, this.failure);
 }

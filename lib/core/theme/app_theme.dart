@@ -65,7 +65,7 @@ abstract final class AppTheme {
 
     final semanticColors = AppSemanticColors(
       success: isDark ? AppColors.darkSuccess : AppColors.success,
-      onSuccess: isDark ? AppColors.darkBackground : Colors.white,
+      onSuccess: AppColors.textPrimary,
       successContainer: isDark
           ? AppColors.darkSuccessContainer
           : AppColors.successContainer,

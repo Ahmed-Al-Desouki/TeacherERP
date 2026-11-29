@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../networking/api_error_response.dart';
+import '../networking/backend_error_mapper.dart';
 
 abstract class Failure {
   final String errmessage;
@@ -23,8 +24,10 @@ class ServerFailure extends Failure {
     super.details,
   });
 
-  factory ServerFailure.unexpected() =>
-      const ServerFailure('حدث خطأ غير متوقع، يرجى المحاولة لاحقاً.');
+  factory ServerFailure.unexpected() => const ServerFailure(
+    'حدث خطأ غير متوقع، يرجى المحاولة لاحقاً.',
+    errorCode: 'UNEXPECTED',
+  );
 
   factory ServerFailure.fromDioException(DioException e) {
     switch (e.type) {
@@ -40,6 +43,7 @@ class ServerFailure extends Failure {
         return ServerFailure.fromApiResponse(
           e.response?.statusCode,
           e.response?.data,
+          retryAfter: e.response?.headers.value('retry-after'),
         );
       case DioExceptionType.connectionError:
         return ServerFailure('لا يوجد اتصال بالإنترنت، يرجى التحقق من الشبكة');
@@ -52,10 +56,26 @@ class ServerFailure extends Failure {
     }
   }
 
-  factory ServerFailure.fromApiResponse(int? statusCode, Object? payload) {
-    final apiError = ApiErrorResponse.fromPayload(payload);
+  factory ServerFailure.fromApiResponse(
+    int? statusCode,
+    Object? payload, {
+    String? retryAfter,
+  }) {
+    final apiError = ApiErrorResponse.fromPayload(
+      payload,
+      statusCode: statusCode,
+    );
+    final fallback = _messageForStatus(statusCode);
+    final retrySeconds = statusCode == 429 ? int.tryParse(retryAfter ?? '') : null;
+    final mappedMessage = BackendErrorMapper.map(
+      apiError.errorCode,
+      apiError.errorMessage,
+    );
     return ServerFailure(
-      apiError.errorMessage ?? _messageForStatus(statusCode),
+      mappedMessage ??
+          (retrySeconds != null && retrySeconds > 0
+              ? 'لقد تجاوزت الحد المسموح من المحاولات. يرجى الانتظار $retrySeconds ثانية ثم المحاولة مرة أخرى.'
+              : fallback),
       errorCode: apiError.errorCode,
       statusCode: statusCode,
       details: apiError.details,
@@ -63,13 +83,14 @@ class ServerFailure extends Failure {
   }
 
   static String _messageForStatus(int? statusCode) => switch (statusCode) {
-    400 => 'الطلب غير صالح أو يحتوي على بيانات غير مقبولة.',
-    401 => 'انتهت الجلسة أو بيانات الدخول غير صالحة.',
-    403 => 'ليس لديك صلاحية لتنفيذ هذا الإجراء.',
-    404 => 'العنصر المطلوب غير موجود.',
-    409 => 'الطلب يتعارض مع الحالة الحالية.',
-    503 => 'الخدمة غير متاحة حاليًا، يرجى المحاولة لاحقًا.',
-    500 => 'حدث خطأ داخلي في الخادم، يرجى المحاولة لاحقًا.',
+    400 => 'البيانات المدخلة غير صحيحة. يرجى مراجعتها والمحاولة مرة أخرى.',
+    401 => 'انتهت الجلسة أو بيانات الدخول غير صحيحة.',
+    403 => 'ليس لديك صلاحية للقيام بهذا الإجراء.',
+    404 => 'البيانات أو الخدمة المطلوبة غير موجودة.',
+    409 => 'هذه البيانات مسجلة بالفعل أو يوجد طلب قيد الانتظار.',
+    422 => 'تعذر معالجة البيانات المدخلة. يرجى التحقق منها.',
+    429 => 'لقد تجاوزت الحد المسموح من المحاولات. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.',
+    500 && 501 && 504 => 'حدث عطل مؤقت في الخادم. يرجى المحاولة بعد قليل.',
     _ => 'حدث خطأ غير متوقع، يرجى المحاولة لاحقًا.',
   };
 }
@@ -80,4 +101,8 @@ class CacheFailure extends Failure {
 
 class OfflineFailure extends Failure {
   const OfflineFailure(super.errmessage);
+}
+
+class AuthFlowFailure extends Failure {
+  const AuthFlowFailure(super.errmessage, {super.errorCode});
 }

@@ -8,9 +8,12 @@ class SessionManager extends ChangeNotifier {
   final Future<bool> Function()? _refreshSession;
   String? _cachedUserId;
   String? _cachedRole;
+  List<String> _tokenRoles = const [];
   String? _cachedEmail;
+  String _cachedTimeZoneId = 'UTC';
   bool _requiresProfileCompletion = false;
   bool _requiresPasswordSetup = false;
+  bool _requiresRoleDiscovery = false;
   SessionStatus? _lastStatus;
 
   SessionManager({Future<bool> Function()? refreshSession})
@@ -19,8 +22,10 @@ class SessionManager extends ChangeNotifier {
   String get userId => _cachedUserId ?? '';
   String get userRole => _cachedRole ?? '';
   String get userEmail => _cachedEmail ?? '';
+  String get userTimeZoneId => _cachedTimeZoneId;
   bool get requiresProfileCompletion => _requiresProfileCompletion;
   bool get requiresPasswordSetup => _requiresPasswordSetup;
+  bool get requiresRoleDiscovery => _requiresRoleDiscovery;
   bool get isAdministrator => userRole.toLowerCase() == 'administrator';
   bool get isTenantOwner =>
       userRole.toLowerCase() == 'superadmin' ||
@@ -37,6 +42,7 @@ class SessionManager extends ChangeNotifier {
 
       if (accessToken != null && !JwtDecoder.isExpired(accessToken)) {
         _extractClaims(JwtDecoder.decode(accessToken));
+        await _restoreSelectedRole();
         await _restoreSessionRequirements();
         _setStatus(SessionStatus.valid);
         return SessionStatus.valid;
@@ -51,6 +57,7 @@ class SessionManager extends ChangeNotifier {
             renewedAccessToken != null &&
             !JwtDecoder.isExpired(renewedAccessToken)) {
           _extractClaims(JwtDecoder.decode(renewedAccessToken));
+          await _restoreSelectedRole();
           await _restoreSessionRequirements();
           _setStatus(SessionStatus.valid);
           return SessionStatus.valid;
@@ -72,13 +79,18 @@ class SessionManager extends ChangeNotifier {
         _cachedUserId != null ||
         _cachedRole != null ||
         _cachedEmail != null ||
+        _cachedTimeZoneId != 'UTC' ||
         _requiresProfileCompletion ||
-        _requiresPasswordSetup;
+        _requiresPasswordSetup ||
+        _requiresRoleDiscovery;
     _cachedUserId = null;
     _cachedRole = null;
+    _tokenRoles = const [];
     _cachedEmail = null;
+    _cachedTimeZoneId = 'UTC';
     _requiresProfileCompletion = false;
     _requiresPasswordSetup = false;
+    _requiresRoleDiscovery = false;
     _lastStatus = SessionStatus.invalid;
     await SecureStorageHelper.clearAll();
     if (hadSessionState) notifyListeners();
@@ -114,16 +126,51 @@ class SessionManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> markRoleDiscoveryComplete() async {
+    if (!_requiresRoleDiscovery) return;
+    _requiresRoleDiscovery = false;
+    await SecureStorageHelper.updateSessionRequirements(
+      requiresRoleDiscovery: false,
+    );
+    notifyListeners();
+  }
+
+  Future<bool> selectAssignedRole(
+    String role,
+    List<String> assignedRoles,
+  ) async {
+    final candidate = role.trim();
+    final isAssigned = assignedRoles.any(
+      (assigned) => assigned.toLowerCase() == candidate.toLowerCase(),
+    );
+    final isInToken = _tokenRoles.any(
+      (tokenRole) => tokenRole.toLowerCase() == candidate.toLowerCase(),
+    );
+    if (candidate.isEmpty || !isAssigned || !isInToken) return false;
+    _cachedRole = candidate;
+    await SecureStorageHelper.updateActiveRole(candidate);
+    notifyListeners();
+    return true;
+  }
+
   Future<void> _restoreSessionRequirements() async {
     final profileRequired =
         await SecureStorageHelper.getRequiresProfileCompletion();
-    final passwordRequired = await SecureStorageHelper.getRequiresPasswordSetup();
+    final passwordRequired =
+        await SecureStorageHelper.getRequiresPasswordSetup();
+    final roleDiscoveryRequired =
+        await SecureStorageHelper.getRequiresRoleDiscovery();
+    final timeZoneId = await SecureStorageHelper.getUserTimeZoneId();
     if (profileRequired == _requiresProfileCompletion &&
-        passwordRequired == _requiresPasswordSetup) {
+        passwordRequired == _requiresPasswordSetup &&
+        roleDiscoveryRequired == _requiresRoleDiscovery &&
+        timeZoneId == _cachedTimeZoneId) {
       return;
     }
     _requiresProfileCompletion = profileRequired;
     _requiresPasswordSetup = passwordRequired;
+    _requiresRoleDiscovery = roleDiscoveryRequired;
+    _cachedTimeZoneId = timeZoneId;
     notifyListeners();
   }
 
@@ -132,18 +179,23 @@ class SessionManager extends ChangeNotifier {
     required String refreshToken,
     bool requiresProfileCompletion = false,
     bool requiresPasswordSetup = false,
+    bool requiresRoleDiscovery = true,
+    String timeZoneId = 'UTC',
   }) async {
     final payload = JwtDecoder.decode(accessToken);
 
     final userId = (payload['nameid'] ?? payload['sub'] ?? '').toString();
     final email = (payload['unique_name'] ?? payload['email'] ?? '').toString();
-    final role = (payload['role'] ?? payload['Role'] ?? 'Student').toString();
+    _tokenRoles = _roles(payload['role'] ?? payload['Role']);
+    final role = _tokenRoles.isEmpty ? 'Student' : _tokenRoles.first;
 
     _cachedUserId = userId;
     _cachedEmail = email;
     _cachedRole = role;
     _requiresProfileCompletion = requiresProfileCompletion;
     _requiresPasswordSetup = requiresPasswordSetup;
+    _requiresRoleDiscovery = requiresRoleDiscovery;
+    _cachedTimeZoneId = timeZoneId;
     _lastStatus = SessionStatus.valid;
 
     await SecureStorageHelper.saveUserData(
@@ -154,6 +206,8 @@ class SessionManager extends ChangeNotifier {
       email: email,
       requiresProfileCompletion: requiresProfileCompletion,
       requiresPasswordSetup: requiresPasswordSetup,
+      requiresRoleDiscovery: requiresRoleDiscovery,
+      timeZoneId: timeZoneId,
     );
     notifyListeners();
   }
@@ -163,8 +217,18 @@ class SessionManager extends ChangeNotifier {
     _cachedUserId = (payload['nameid'] ?? payload['sub'] ?? '').toString();
     _cachedEmail = (payload['unique_name'] ?? payload['email'] ?? '')
         .toString();
-    _cachedRole = _firstRole(payload['role'] ?? payload['Role']);
+    _tokenRoles = _roles(payload['role'] ?? payload['Role']);
+    _cachedRole = _tokenRoles.isEmpty ? '' : _tokenRoles.first;
     if (_cachedRole != previousRole) notifyListeners();
+  }
+
+  Future<void> _restoreSelectedRole() async {
+    final savedRole = await SecureStorageHelper.getUserRole();
+    if (savedRole == null) return;
+    final tokenRole = _tokenRoles.where(
+      (role) => role.toLowerCase() == savedRole.toLowerCase(),
+    );
+    if (tokenRole.isNotEmpty) _cachedRole = tokenRole.first;
   }
 
   void _setStatus(SessionStatus status) {
@@ -173,13 +237,14 @@ class SessionManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  String _firstRole(Object? claim) {
-    if (claim is String) return claim;
+  List<String> _roles(Object? claim) {
+    if (claim is String) return claim.isEmpty ? const [] : [claim];
     if (claim is List<Object?>) {
-      for (final role in claim) {
-        if (role is String && role.isNotEmpty) return role;
-      }
+      return claim
+          .whereType<String>()
+          .where((role) => role.isNotEmpty)
+          .toList();
     }
-    return '';
+    return const [];
   }
 }

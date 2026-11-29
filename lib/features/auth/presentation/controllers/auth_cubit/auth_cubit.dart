@@ -1,72 +1,77 @@
-import 'package:bloc/bloc.dart';
-import 'package:meta/meta.dart';
-import 'package:smart_teacher_erp/features/auth/data/models/login_model.dart';
-import 'package:smart_teacher_erp/features/auth/data/models/register_student_model.dart';
-import 'package:smart_teacher_erp/features/auth/data/models/verify_otp_model.dart';
-import 'package:smart_teacher_erp/features/auth/domain/repositories/auth_repository.dart';
+import 'dart:typed_data';
+
+import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../../core/errors/failures.dart';
+import '../../../domain/repositories/auth_repository.dart';
 
 part 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthRepository _authRepository;
-  AuthCubit(this._authRepository) : super(AuthInitial());
+
+  AuthCubit(this._authRepository) : super(AuthIdle());
+
   Future<void> registerStudent({
     required String fullName,
     required String email,
-    required String phoneNumber,
     required String password,
-  }) async {
-    emit(RegisterLoading());
-
-    final request = RegisterStudentRequestModel(
+    Uint8List? profileImageBytes,
+    String? profileImageName,
+  }) => _submit(
+    AuthAction.registerStudent,
+    () => _authRepository.registerStudent(
       fullName: fullName,
       email: email,
-      phoneNumber: phoneNumber,
       password: password,
-    );
+      profileImageBytes: profileImageBytes,
+      profileImageName: profileImageName,
+    ),
+  );
 
-    final result = await _authRepository.registerStudent(request);
-
-    result.fold(
-      (failure) => emit(RegisterFailure(failure.errmessage)),
-      (response) => emit(RegisterSuccess(response)),
-    );
-  }
-
-  Future<void> verifyOtp({
+  Future<void> verifyStudentOtp({
     required String email,
     required String otpCode,
-  }) async {
-    emit(VerifyOtpLoading());
+  }) => _submit(
+    AuthAction.verifyStudentOtp,
+    () => _authRepository.verifyStudentOtp(email: email, otpCode: otpCode),
+  );
 
-    final request = VerifyOtpRequestModel(email: email, otpCode: otpCode);
+  Future<void> login({required String email, required String password}) =>
+      _submit(
+        AuthAction.login,
+        () => _authRepository.login(email: email, password: password),
+      );
 
-    final result = await _authRepository.verifyOtp(request);
-
-    result.fold(
-      (failure) => emit(VerifyOtpFailure(failure.errmessage)),
-      (response) => emit(VerifyOtpSuccess(response)),
-    );
-  }
-
-  Future<void> login({
+  Future<void> activateAssistant({
     required String email,
-    required String password,
-    String deviceInfo = 'Mobile App',
-  }) async {
-    emit(LoginLoading());
+    required String otpCode,
+  }) => _submit(
+    AuthAction.activateAssistant,
+    () => _authRepository.activateAssistant(email: email, otpCode: otpCode),
+  );
 
-    final request = LoginRequestModel(
-      email: email,
-      password: password,
-      deviceInfo: deviceInfo,
-    );
+  Future<void> googleSignIn() =>
+      _submit(AuthAction.googleSignIn, _authRepository.googleSignIn);
 
-    final result = await _authRepository.login(request);
-
-    result.fold(
-      (failure) => emit(LoginFailure(failure.errmessage)),
-      (response) => emit(LoginSuccess(response)),
-    );
+  Future<void> _submit(
+    AuthAction action,
+    Future<Either<Failure, Unit>> Function() operation,
+  ) async {
+    if (state is AuthLoading) return;
+    emit(AuthLoading(action));
+    try {
+      final result = await operation();
+      result.fold((failure) {
+        if (failure.errorCode == 'GOOGLE_SIGN_IN_CANCELLED') {
+          emit(AuthIdle());
+        } else {
+          emit(AuthFailed(action, failure));
+        }
+      }, (_) => emit(AuthSucceeded(action)));
+    } catch (_) {
+      emit(AuthFailed(action, ServerFailure.unexpected()));
+    }
   }
 }

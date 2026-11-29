@@ -23,8 +23,8 @@ class ApiService {
          BaseOptions(
            baseUrl: baseUrl ?? ApiConstants.baseUrl,
            connectTimeout: const Duration(seconds: 30),
-           sendTimeout: const Duration(seconds: 30),
-           receiveTimeout: const Duration(seconds: 30),
+           sendTimeout: const Duration(seconds: 120),
+           receiveTimeout: const Duration(seconds: 60),
            headers: {'Content-Type': 'application/json'},
          ),
        ) {
@@ -45,10 +45,7 @@ class ApiService {
             }
           } catch (error) {
             return handler.reject(
-              DioException(
-                requestOptions: options,
-                error: error,
-              ),
+              DioException(requestOptions: options, error: error),
             );
           }
 
@@ -75,6 +72,13 @@ class ApiService {
         },
 
         onError: (DioException e, handler) async {
+          if (kDebugMode && e.response != null) {
+            log(
+              '[API] raw error response: ${e.response?.data}',
+              name: 'DioClient',
+            );
+          }
+          _logTransportError(e);
           _logSafely(
             'ERROR ${e.response?.statusCode ?? e.type.name}',
             e.requestOptions.method,
@@ -132,7 +136,19 @@ class ApiService {
       path.contains(ApiConstants.login) ||
       path.contains(ApiConstants.registerStudent) ||
       path.contains(ApiConstants.verifyOtp) ||
+      path.contains(ApiConstants.activateAssistant) ||
+      path.contains(ApiConstants.googleSignIn) ||
+      path.contains(ApiConstants.forgotPassword) ||
+      path.contains(ApiConstants.verifyResetOtp) ||
+      path.contains(ApiConstants.resetPassword) ||
+      _isPublicTeacherRequestEndpoint(path) ||
+      path.endsWith(ApiConstants.logout) ||
       path.contains(ApiConstants.refresh);
+
+  bool _isPublicTeacherRequestEndpoint(String path) {
+    if (!path.startsWith(ApiConstants.teacherRequests)) return false;
+    return const ['/submit', '/verify', '/status'].any(path.endsWith);
+  }
 
   String _newRequestId() =>
       '${DateTime.now().toUtc().microsecondsSinceEpoch}-${++_requestCounter}';
@@ -187,12 +203,14 @@ class ApiService {
       await SecureStorageHelper.updateTokens(
         newAccessToken: newAccessToken,
         newRefreshToken: newRefreshToken,
-        requiresProfileCompletion:
-            payload['requiresProfileCompletion'] is bool
-                ? payload['requiresProfileCompletion'] as bool
-                : null,
+        requiresProfileCompletion: payload['requiresProfileCompletion'] is bool
+            ? payload['requiresProfileCompletion'] as bool
+            : null,
         requiresPasswordSetup: payload['requiresPasswordSetup'] is bool
             ? payload['requiresPasswordSetup'] as bool
+            : null,
+        timeZoneId: payload['timeZoneId'] is String
+            ? payload['timeZoneId'] as String
             : null,
       );
       return newAccessToken;
@@ -216,6 +234,18 @@ class ApiService {
     if (kDebugMode) {
       debugPrint('[API] $event $method requestId=$requestId');
     }
+  }
+
+  void _logTransportError(DioException error) {
+    if (!kDebugMode || error.error == null) return;
+
+    final cause = error.error!;
+    log(
+      '[API] transport cause: ${cause.runtimeType}: $cause',
+      name: 'DioClient',
+      error: cause,
+      stackTrace: error.stackTrace,
+    );
   }
 
   Future<void> _handleSessionExpired(
@@ -267,6 +297,15 @@ class ApiService {
 
   Future<Object?> postMultipart(String endpoint, FormData formData) async {
     final response = await _dio.post<Object?>(
+      endpoint,
+      data: formData,
+      options: Options(contentType: 'multipart/form-data'),
+    );
+    return response.data;
+  }
+
+  Future<Object?> putMultipart(String endpoint, FormData formData) async {
+    final response = await _dio.put<Object?>(
       endpoint,
       data: formData,
       options: Options(contentType: 'multipart/form-data'),

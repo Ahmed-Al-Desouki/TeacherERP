@@ -12,7 +12,10 @@ void showSnackBar(
       elevation: 6,
       backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsetsDirectional.symmetric(
+        horizontal: 16,
+        vertical: 12,
+      ),
       content: Row(
         children: [
           Icon(

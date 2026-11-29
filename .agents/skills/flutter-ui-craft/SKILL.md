@@ -5,6 +5,19 @@ description: Enforces high-craft, modern, clean UI/UX design, visual hierarchy, 
 
 # High-Craft Flutter UI/UX Standards
 
+## Smart Teacher ERP visual target
+
+For this product, use the Arabic-first EdTech visual language in `.ai/DESIGN_SYSTEM.md`: off-white `#F8FAFC` canvas, white `#FFFFFF` cards, 16px card radius, 1px `#E2E8F0` border, Cairo Arabic typography and the specified royal-blue, blue-to-teal auth, coral, emerald, and amber semantic accents. Consume shared theme tokens/gradients; do not copy raw color values into feature screens.
+
+Apply the approved role compositions and backend mappings in `.ai/PLAN.md` to all Phases 3–8. Use the reusable `core/widgets` contracts there for KPI, countdown, copy, approval, quick-action, security/geofence, and material-upload patterns. A timer, chart, status, or action must use confirmed backend data and permissions; the visual target does not authorize inventing an endpoint or response field.
+
+### Student profile image consistency
+- Use shared `AppAvatar` from `lib/core/widgets/app_avatar.dart` wherever a student identity appears. Pass nullable `profileImageUrl` and the display name; preserve shimmer loading and initials fallback for missing or failed images.
+- Registration and profile editing use a circular picker with Camera/Gallery choices and a subtle edit badge. Keep selection/upload progress, retry, and failure feedback visible and accessible.
+- Include avatars in dashboard headers, both sides of the 3D student ID card, teacher directory/details, pending enrollment cards, attendance/group-member rows, and payment/receipt review cards. Keep compact sizing so loading does not shift layouts.
+
+Keep Arabic/RTL as the design starting point and verify English/LTR. Preserve the true element choreography: OTP boxes orbit into the verified emerald check, buttons morph across action states, QR reticles morph to scan outcomes, and list/card entries stagger. Respect reduced-motion settings and never let animation block a task.
+
 When building any screen or widget in `presentation/`, apply these visual and structural standards strictly:
 
 1. **Visual Hierarchy & Scannability:**
@@ -36,9 +49,9 @@ When building any screen or widget in `presentation/`, apply these visual and st
    - **Role-Based Navigation Shells:** Ensure the app shell separates navigation cleanly by active user role/workspace (`TenantOwner`/`TenantStaff`, `TenantStudent`, `AdministratorOnly`) so users only see screens relevant to their role.
 
 7. **Modern Visual Polish & Non-Generic Craft:**
-   - **Bento-Style Dashboards & Hero Cards:** Build dashboards around an asymmetric Bento grid: a prominent hero card with a tasteful `#1E40AF` to `#1E3A8A` gradient and soft decorative circles or glows, paired with clean two-column stat tiles. Avoid repetitive stacks of identical cards.
+   - **Bento-Style Dashboards & Hero Cards:** Build dashboards around a responsive Bento grid: a prominent royal-blue hero (`#1E3A8A` → `#2563EB`) and clean two-column metric tiles. Auth/onboarding heroes use `#1E40AF` → `#0F766E`. Keep decoration restrained and contrast legible.
    - **Iconography & Tinted Containers:** Prefer rounded or outlined iconography (Iconsax, Lucide, or Material Rounded symbols when already available) inside soft-tinted rounded-square containers using `primaryContainer` or a 10% semantic tint. Avoid raw floating icons.
    - **Micro-Interactions & Smooth Transitions:** Use fast, subtle `150ms–250ms` transitions: `AnimatedSwitcher` for state changes, clear tap feedback on interactive cards, animated counters for key dashboard metrics, and modal bottom sheets with `showDragHandle: true`.
    - **Clean Data Density:** Present secondary metadata as compact, clearly separated inline chips or pills (such as time, group, or payment status) instead of unstructured text lines.
    - **Brand Identity (`AppLogo`):** Build a reusable `AppLogo` in `lib/core/widgets/app_logo.dart` with a crisp geometric EdTech mark and clean typography. Use it in authentication and navigation headers, keeping the mark replaceable by a final PNG or SVG asset.
-   - Apply these standards across upcoming phases, starting with the Phase 2 design system and app shell. Keep motion accessible, honor `MediaQuery.disableAnimations`, and avoid adding icon packages unless an existing dependency cannot meet the need.
+   - Apply these standards across Phases 3–8, including refreshes of completed auth screens. Keep motion accessible, honor `MediaQuery.disableAnimations`, and avoid adding icon packages unless an existing dependency cannot meet the need.

@@ -12,6 +12,62 @@ class SecureStorageHelper {
   static const String _userNameKey = 'user_name';
   static const String _userEmailKey = 'user_email';
   static const String _authSessionKey = 'auth_session';
+  static const String _pendingTeacherQrKey = 'pending_teacher_request_qr';
+  static const String _pendingTeacherQrSavedImageTokenKey =
+      'pending_teacher_request_qr_saved_image_token';
+
+  static Future<bool> isPendingTeacherRequestQrImageSaved(String token) async =>
+      await _storage.read(key: _pendingTeacherQrSavedImageTokenKey) == token;
+
+  static Future<void> markPendingTeacherRequestQrImageSaved(String token) =>
+      _storage.write(key: _pendingTeacherQrSavedImageTokenKey, value: token);
+
+  static Future<void> savePendingTeacherRequestQr({
+    required String token,
+    required String email,
+    required DateTime expiresAtUtc,
+  }) => _storage.write(
+    key: _pendingTeacherQrKey,
+    value: jsonEncode({
+      'token': token,
+      'email': email,
+      'expiresAtUtc': expiresAtUtc.toUtc().toIso8601String(),
+    }),
+  );
+
+  static Future<Map<String, String>?> getPendingTeacherRequestQr() async {
+    final value = await _storage.read(key: _pendingTeacherQrKey);
+    if (value == null) return null;
+    try {
+      final decoded = jsonDecode(value);
+      if (decoded is! Map<String, dynamic>) throw const FormatException();
+      final token = decoded['token'];
+      final email = decoded['email'];
+      final expiry = decoded['expiresAtUtc'];
+      if (token is! String || token.isEmpty ||
+          email is! String || email.isEmpty || expiry is! String) {
+        throw const FormatException();
+      }
+      final expiresAtUtc = DateTime.parse(expiry).toUtc();
+      if (!expiresAtUtc.isAfter(DateTime.now().toUtc())) {
+        await clearPendingTeacherRequestQr();
+        return null;
+      }
+      return {
+        'token': token,
+        'email': email,
+        'expiresAtUtc': expiresAtUtc.toIso8601String(),
+      };
+    } catch (_) {
+      await clearPendingTeacherRequestQr();
+      return null;
+    }
+  }
+
+  static Future<void> clearPendingTeacherRequestQr() async {
+    await _storage.delete(key: _pendingTeacherQrKey);
+    await _storage.delete(key: _pendingTeacherQrSavedImageTokenKey);
+  }
 
   static Future<Map<String, Object?>?> _readAuthSession() async {
     final serialized = await _storage.read(key: _authSessionKey);
@@ -58,6 +114,17 @@ class SecureStorageHelper {
     return session?['requiresPasswordSetup'] == true;
   }
 
+  static Future<bool> getRequiresRoleDiscovery() async {
+    final session = await _readAuthSession();
+    return session?['requiresRoleDiscovery'] == true;
+  }
+
+  static Future<String> getUserTimeZoneId() async {
+    final session = await _readAuthSession();
+    final value = session?['timeZoneId'];
+    return value is String && value.isNotEmpty ? value : 'UTC';
+  }
+
   static Future<String?> getActiveTeacherId() async =>
       await _storage.read(key: ApiConstants.activeTeacherIdKey);
 
@@ -86,8 +153,11 @@ class SecureStorageHelper {
     required String email,
     bool requiresProfileCompletion = false,
     bool requiresPasswordSetup = false,
+    bool requiresRoleDiscovery = false,
+    String timeZoneId = 'UTC',
     String? name,
   }) async {
+    await clearPendingTeacherRequestQr();
     await _writeAuthSession({
       'accessToken': accessToken,
       'refreshToken': refreshToken,
@@ -96,6 +166,8 @@ class SecureStorageHelper {
       'email': email,
       'requiresProfileCompletion': requiresProfileCompletion,
       'requiresPasswordSetup': requiresPasswordSetup,
+      'requiresRoleDiscovery': requiresRoleDiscovery,
+      'timeZoneId': timeZoneId,
     });
     if (name != null) {
       await _storage.write(key: _userNameKey, value: name);
@@ -108,6 +180,7 @@ class SecureStorageHelper {
     required String newRefreshToken,
     bool? requiresProfileCompletion,
     bool? requiresPasswordSetup,
+    String? timeZoneId,
   }) async {
     final session = await _readAuthSession() ?? <String, Object?>{};
     session['accessToken'] = newAccessToken;
@@ -121,6 +194,9 @@ class SecureStorageHelper {
     if (requiresPasswordSetup != null) {
       session['requiresPasswordSetup'] = requiresPasswordSetup;
     }
+    if (timeZoneId != null && timeZoneId.isNotEmpty) {
+      session['timeZoneId'] = timeZoneId;
+    }
 
     await _writeAuthSession(session);
     await _deleteLegacySessionKeys();
@@ -129,6 +205,7 @@ class SecureStorageHelper {
   static Future<void> updateSessionRequirements({
     bool? requiresProfileCompletion,
     bool? requiresPasswordSetup,
+    bool? requiresRoleDiscovery,
   }) async {
     final session = await _readAuthSession() ?? <String, Object?>{};
     if (requiresProfileCompletion != null) {
@@ -137,14 +214,20 @@ class SecureStorageHelper {
     if (requiresPasswordSetup != null) {
       session['requiresPasswordSetup'] = requiresPasswordSetup;
     }
+    if (requiresRoleDiscovery != null) {
+      session['requiresRoleDiscovery'] = requiresRoleDiscovery;
+    }
+    await _writeAuthSession(session);
+  }
+
+  static Future<void> updateActiveRole(String role) async {
+    final session = await _readAuthSession() ?? <String, Object?>{};
+    session['role'] = role;
     await _writeAuthSession(session);
   }
 
   static Future<void> _writeAuthSession(Map<String, Object?> session) async {
-    await _storage.write(
-      key: _authSessionKey,
-      value: jsonEncode(session),
-    );
+    await _storage.write(key: _authSessionKey, value: jsonEncode(session));
   }
 
   static Future<void> _deleteLegacySessionKeys() async {

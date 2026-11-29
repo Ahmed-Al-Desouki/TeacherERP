@@ -3,6 +3,14 @@ import 'package:flutter/material.dart';
 /// Semantic color values shared by the application's light and dark themes.
 abstract final class AppColors {
   static const Color primary = Color(0xFF1E40AF);
+  static const Color royalHeroStart = Color(0xFF1E3A8A);
+  static const Color royalHeroEnd = Color(0xFF2563EB);
+  static const Color authHeroStart = Color(0xFF1E40AF);
+  static const Color authHeroEnd = Color(0xFF0F766E);
+  static const Color criticalHeroStart = Color(0xFFDC2626);
+  static const Color criticalHeroEnd = Color(0xFFEF4444);
+  static const Color successAccent = Color(0xFF16A34A);
+  static const Color warningAccent = Color(0xFFD97706);
   static const Color primaryContainer = Color(0xFFDBEAFE);
   static const Color onPrimaryContainer = Color(0xFF1E3A8A);
   static const Color primaryDark = Color(0xFF1E3A8A);
@@ -35,11 +43,11 @@ abstract final class AppColors {
 
   static const Color error = Color(0xFFB91C1C);
   static const Color darkError = Color(0xFFF87171);
-  static const Color success = Color(0xFF15803D);
+  static const Color success = successAccent;
   static const Color darkSuccess = Color(0xFF4ADE80);
   static const Color successContainer = Color(0xFFDCFCE7);
   static const Color darkSuccessContainer = Color(0xFF14532D);
-  static const Color warning = Color(0xFFB45309);
+  static const Color warning = warningAccent;
   static const Color darkWarning = Color(0xFFFBBF24);
   static const Color warningContainer = Color(0xFFFEF3C7);
   static const Color darkWarningContainer = Color(0xFF713F12);

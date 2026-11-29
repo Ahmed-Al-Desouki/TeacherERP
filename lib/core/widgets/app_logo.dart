@@ -9,6 +9,7 @@ class AppLogo extends StatelessWidget {
     this.markSize = 52,
     this.compact = false,
     this.brandMark,
+    this.foregroundColor,
     this.alignment = MainAxisAlignment.center,
   });
 
@@ -17,6 +18,7 @@ class AppLogo extends StatelessWidget {
   final double markSize;
   final bool compact;
   final Widget? brandMark;
+  final Color? foregroundColor;
   final MainAxisAlignment alignment;
 
   @override
@@ -52,7 +54,7 @@ class AppLogo extends StatelessWidget {
                               ? theme.textTheme.titleMedium
                               : theme.textTheme.titleLarge)
                           ?.copyWith(
-                            color: scheme.onSurface,
+                            color: foregroundColor ?? scheme.onSurface,
                             fontWeight: FontWeight.w700,
                           ),
                 ),

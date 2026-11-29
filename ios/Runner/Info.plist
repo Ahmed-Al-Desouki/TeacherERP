@@ -24,6 +24,12 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a profile picture or scan a teacher access request QR code.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your teacher activation QR code to Photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a profile picture or save your teacher activation QR code to Photos.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
