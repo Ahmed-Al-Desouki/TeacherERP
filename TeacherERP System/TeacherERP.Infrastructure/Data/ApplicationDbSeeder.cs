@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TeacherERP.Application.Common;
+using TeacherERP.Application.Interfaces;
 using TeacherERP.Domain.Entities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -36,7 +37,7 @@ namespace TeacherERP.Infrastructure.Data
                 }
 
                 // 1.5 مدير النظام (حساب واحد) من قسم AdministratorSettings، مستقل عن إعدادات المدرس
-                await EnsureAdministratorAsync(userManager, configuration.GetSection("AdministratorSettings"), logger);
+                await EnsureAdministratorAsync(userManager, configuration.GetSection("AdministratorSettings"), services, logger);
 
                 // 2. قراءة بيانات الـ Super Admin من ملف الإعدادات (أو الـ Environment Variables)
                 var adminConfig = configuration.GetSection("SuperAdminSettings");
@@ -86,6 +87,7 @@ namespace TeacherERP.Infrastructure.Data
         private static async Task EnsureAdministratorAsync(
             UserManager<ApplicationUser> userManager,
             IConfigurationSection adminConfig,
+            IServiceProvider services,
             ILogger logger)
         {
             var email = adminConfig["Email"];
@@ -95,6 +97,13 @@ namespace TeacherERP.Infrastructure.Data
             var existing = await userManager.GetUsersInRoleAsync(RoleNames.Administrator);
             if (existing.Count > 0)
             {
+                // مزامنة صريحة فقط (SyncOnStartup=true): الإعدادات تصبح المرجع لإيميل الحساب الوحيد وباسورده
+                if (bool.TryParse(adminConfig["SyncOnStartup"], out var syncRequested) && syncRequested)
+                {
+                    await SyncAdministratorAsync(userManager, services, existing, email, password, logger);
+                    return;
+                }
+
                 if (!string.IsNullOrEmpty(email)
                     && !existing.Any(u => string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase)))
                 {
@@ -129,6 +138,92 @@ namespace TeacherERP.Infrastructure.Data
 
             await userManager.AddToRoleAsync(administrator, RoleNames.Administrator);
             logger.LogInformation("The Administrator account was created successfully.");
+        }
+
+        // مزامنة صريحة (AdministratorSettings:SyncOnStartup=true): إيميل وباسورد مدير النظام الوحيد يتبعان الإعدادات.
+        // لا تعمل إلا بطلب صريح، حتى لا يعيد أي restart الباسورد بعد تغييره من التطبيق
+        private static async Task SyncAdministratorAsync(
+            UserManager<ApplicationUser> userManager,
+            IServiceProvider services,
+            IList<ApplicationUser> administrators,
+            string? email,
+            string? password,
+            ILogger logger)
+        {
+            if (administrators.Count != 1)
+            {
+                logger.LogWarning("Administrator sync skipped: exactly one Administrator account is expected but {Count} were found.", administrators.Count);
+                return;
+            }
+
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+            {
+                logger.LogWarning("Administrator sync skipped: AdministratorSettings Email and Password must both be set.");
+                return;
+            }
+
+            var administrator = administrators[0];
+            var emailChanged = !string.Equals(administrator.Email, email, StringComparison.OrdinalIgnoreCase);
+            var passwordChanged = !await userManager.CheckPasswordAsync(administrator, password);
+
+            if (!emailChanged && !passwordChanged)
+            {
+                logger.LogInformation("Administrator sync: the account already matches the configuration.");
+                return;
+            }
+
+            if (emailChanged)
+            {
+                var holder = await userManager.FindByEmailAsync(email);
+                if (holder is not null && holder.Id != administrator.Id)
+                {
+                    logger.LogWarning("Administrator sync skipped: the configured email already belongs to another account.");
+                    return;
+                }
+            }
+
+            // نتحقق من الباسورد قبل أي تغيير، حتى لا يبقى الحساب بنصف تحديث
+            if (passwordChanged)
+            {
+                foreach (var validator in userManager.PasswordValidators)
+                {
+                    var validation = await validator.ValidateAsync(userManager, administrator, password);
+                    if (!validation.Succeeded)
+                    {
+                        var errors = string.Join(", ", validation.Errors.Select(e => e.Description));
+                        logger.LogError("Administrator sync skipped: the configured password is not valid: {Errors}", errors);
+                        return;
+                    }
+                }
+            }
+
+            if (emailChanged)
+            {
+                administrator.Email = email;
+                administrator.UserName = email;
+                administrator.EmailConfirmed = true;
+            }
+
+            if (passwordChanged)
+            {
+                administrator.PasswordHash = userManager.PasswordHasher.HashPassword(administrator, password);
+            }
+
+            var updateResult = await userManager.UpdateAsync(administrator);
+            if (!updateResult.Succeeded)
+            {
+                var errors = string.Join(", ", updateResult.Errors.Select(e => e.Description));
+                logger.LogError("Administrator sync failed: {Errors}", errors);
+                return;
+            }
+
+            // الباسورد/الإيميل اتغيّروا: أي توكن أو جلسة قديمة لازم تقف فوراً
+            await userManager.UpdateSecurityStampAsync(administrator);
+            await services.GetRequiredService<ISessionManager>()
+                .RevokeAllForUserAsync(administrator.Id, SessionRevokeReason.AdminAction, CancellationToken.None);
+
+            logger.LogInformation("Administrator account synced from configuration. Email changed: {EmailChanged}, password changed: {PasswordChanged}. All sessions were revoked.",
+                emailChanged, passwordChanged);
         }
 
         // سنتر المدرس: الاسم والتوقيت من الإعدادات (CenterName وTimeZoneId) أو القيم الافتراضية

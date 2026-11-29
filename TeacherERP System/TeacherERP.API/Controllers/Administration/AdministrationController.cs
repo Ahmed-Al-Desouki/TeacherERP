@@ -5,6 +5,9 @@ using TeacherERP.API.Security;
 using TeacherERP.Application.Features.Administration.CreateCenter;
 using TeacherERP.Application.Features.Administration.CreateTeacher;
 using TeacherERP.Application.Features.Administration.LinkTeacherToCenter;
+using TeacherERP.Application.Features.Administration.ListCenterTeachers;
+using TeacherERP.Application.Features.Administration.ListCenters;
+using TeacherERP.Application.Features.Administration.ListTeachers;
 using TeacherERP.Application.Features.TeacherRequests.Admin;
 
 namespace TeacherERP.API.Controllers
@@ -18,6 +21,27 @@ namespace TeacherERP.API.Controllers
         public AdministrationController(IMediator mediator)
         {
             _mediator = mediator;
+        }
+
+        [HttpGet("teachers")]
+        public async Task<IActionResult> ListTeachers([FromQuery] ListTeachersQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return ToResponse(result);
+        }
+
+        [HttpGet("centers")]
+        public async Task<IActionResult> ListCenters([FromQuery] ListCentersQuery query, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return ToResponse(result);
+        }
+
+        [HttpGet("centers/{centerId:guid}/teachers")]
+        public async Task<IActionResult> ListCenterTeachers(Guid centerId, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new ListCenterTeachersQuery(centerId), cancellationToken);
+            return ToResponse(result);
         }
 
         // يضيف مدرساً بإيميله: حساب بباسورد مؤقت يصله على الإيميل + مساحته الخاصة

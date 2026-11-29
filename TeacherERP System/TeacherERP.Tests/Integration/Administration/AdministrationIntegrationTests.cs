@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -56,10 +57,71 @@ public class AdministrationIntegrationTests : IClassFixture<CustomWebApplication
         var createCenter = await client.PostAsJsonAsync("api/Administration/centers", new { name = "X", ownerUserId = Guid.NewGuid() });
         var createTeacher = await client.PostAsJsonAsync("api/Administration/teachers", new { fullName = "Ali", email = "ali@x.com" });
         var link = await client.PostAsJsonAsync($"api/Administration/centers/{Guid.NewGuid()}/teachers", new { teacherUserId = Guid.NewGuid() });
+        var teachers = await client.GetAsync("api/Administration/teachers?page=1&pageSize=20");
+        var centers = await client.GetAsync("api/Administration/centers?page=1&pageSize=20");
+        var centerTeachers = await client.GetAsync($"api/Administration/centers/{Guid.NewGuid()}/teachers");
 
         Assert.Equal(HttpStatusCode.Forbidden, createCenter.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, createTeacher.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, link.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, teachers.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, centers.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, centerTeachers.StatusCode);
+    }
+
+    [Fact]
+    public async Task AdminDirectories_ReturnAllTeachersCentersAndCenterMembershipsWithPaging()
+    {
+        var owner = await SeedTeacherAsync();
+        var linkedTeacher = await SeedTeacherAsync();
+        var admin = AdministratorClient();
+        var centerName = $"Directory Center {Guid.NewGuid():N}";
+        var createCenter = await admin.PostAsJsonAsync("api/Administration/centers", new
+        {
+            name = centerName,
+            ownerUserId = owner.OwnerId,
+            address = "Nasr City",
+            latitude = 30.1,
+            longitude = 31.5,
+            geofenceRadiusMeters = 75
+        });
+        Assert.Equal(HttpStatusCode.OK, createCenter.StatusCode);
+        using var createdCenterJson = JsonDocument.Parse(await createCenter.Content.ReadAsStringAsync());
+        var centerId = createdCenterJson.RootElement.GetProperty("id").GetGuid();
+
+        var link = await admin.PostAsJsonAsync(
+            $"api/Administration/centers/{centerId}/teachers",
+            new { teacherUserId = linkedTeacher.OwnerId });
+        Assert.Equal(HttpStatusCode.OK, link.StatusCode);
+
+        var teacherResponse = await admin.GetAsync("api/Administration/teachers?page=1&pageSize=1");
+        Assert.Equal(HttpStatusCode.OK, teacherResponse.StatusCode);
+        using var teachersJson = JsonDocument.Parse(await teacherResponse.Content.ReadAsStringAsync());
+        Assert.Equal(1, teachersJson.RootElement.GetProperty("items").GetArrayLength());
+        Assert.True(teachersJson.RootElement.GetProperty("totalCount").GetInt32() >= 2);
+        Assert.Equal(1, teachersJson.RootElement.GetProperty("pageSize").GetInt32());
+
+        var centerResponse = await admin.GetAsync($"api/Administration/centers?term={Uri.EscapeDataString(centerName)}");
+        Assert.Equal(HttpStatusCode.OK, centerResponse.StatusCode);
+        using var centersJson = JsonDocument.Parse(await centerResponse.Content.ReadAsStringAsync());
+        var center = Assert.Single(centersJson.RootElement.GetProperty("items").EnumerateArray());
+        Assert.Equal(centerId, center.GetProperty("id").GetGuid());
+        Assert.Equal(owner.OwnerId, center.GetProperty("ownerUserId").GetGuid());
+        Assert.Equal(2, center.GetProperty("activeTeacherCount").GetInt32());
+
+        var membershipResponse = await admin.GetAsync($"api/Administration/centers/{centerId}/teachers");
+        Assert.Equal(HttpStatusCode.OK, membershipResponse.StatusCode);
+        using var membershipsJson = JsonDocument.Parse(await membershipResponse.Content.ReadAsStringAsync());
+        Assert.Equal(2, membershipsJson.RootElement.GetArrayLength());
+        Assert.All(membershipsJson.RootElement.EnumerateArray(), item =>
+        {
+            Assert.Equal("Active", item.GetProperty("status").GetString());
+            Assert.True(item.TryGetProperty("email", out _));
+        });
+
+        var missingCenter = await admin.GetAsync(
+            $"api/Administration/centers/{Guid.NewGuid()}/teachers");
+        Assert.Equal(HttpStatusCode.NotFound, missingCenter.StatusCode);
     }
 
     [Fact]

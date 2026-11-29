@@ -79,6 +79,7 @@ namespace TeacherERP.Infrastructure
             services.AddScoped<IExternalLoginService, ExternalLoginService>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ITenantRepository, TenantRepository>();
+            services.AddScoped<IAdministrationRepository, AdministrationRepository>();
             services.AddScoped<ITeamRepository, TeamRepository>();
             services.AddScoped<IStudentRepository, StudentRepository>();
             services.AddScoped<IAuditRepository, AuditRepository>();

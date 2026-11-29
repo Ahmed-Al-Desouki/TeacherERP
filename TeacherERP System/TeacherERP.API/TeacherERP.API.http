@@ -267,6 +267,18 @@ Content-Type: application/json
 @newTeacherUserId = 00000000-0000-0000-0000-000000000000
 @centerId = 00000000-0000-0000-0000-000000000000
 
+### A3: مدير النظام: قائمة المدرسين كاملة مع بحث وترقيم صفحات
+GET {{TeacherERP.API_HostAddress}}/api/Administration/teachers?term=Ahmed&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+### A3: مدير النظام: قائمة السناتر كاملة مع بحث وترقيم صفحات
+GET {{TeacherERP.API_HostAddress}}/api/Administration/centers?term=Cairo&page=1&pageSize=20
+Authorization: Bearer {{adminToken}}
+
+### A3: مدير النظام: المدرسون المرتبطون بسنتر وحالة كل ربط
+GET {{TeacherERP.API_HostAddress}}/api/Administration/centers/{{centerId}}/teachers
+Authorization: Bearer {{adminToken}}
+
 ### A3: إضافة مدرس بإيميله (باسورد مؤقت يصله على الإيميل). TimeZoneId اختياري (الافتراضي Africa/Cairo)
 POST {{TeacherERP.API_HostAddress}}/api/Administration/teachers
 Authorization: Bearer {{adminToken}}
