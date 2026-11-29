@@ -1,9 +1,9 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import 'package:smart_teacher_erp/core/storage/secure_storage_helper.dart';
+import 'package:smart_teacher_erp/core/utils/show_snack_bar.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 abstract final class TeacherRequestQrSaver {
@@ -59,21 +59,19 @@ abstract final class TeacherRequestQrSaver {
       );
       await SecureStorageHelper.markPendingTeacherRequestQrImageSaved(token);
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('تم تنزيل صورة رمز QR وحفظها في الصور')),
-          );
+        showAppSnackBar(
+          context,
+          message: 'تم تنزيل صورة رمز QR وحفظها في الصور',
+          type: AppSnackBarType.success,
+        );
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text('تعذر حفظ الصورة. يمكنك المحاولة مرة أخرى من زر التنزيل.'),
-            ),
-          );
+        showAppSnackBar(
+          context,
+          message: 'تعذر حفظ الصورة. يمكنك المحاولة مرة أخرى من زر التنزيل.',
+          type: AppSnackBarType.error,
+        );
       }
     }
   }

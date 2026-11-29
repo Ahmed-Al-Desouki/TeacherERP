@@ -15,6 +15,24 @@ abstract final class AppGradients {
     colors: [AppColors.authHeroStart, AppColors.authHeroEnd],
   );
 
+  static const LinearGradient dashboardHero = LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [AppColors.dashboardHeroStart, AppColors.dashboardHeroEnd],
+  );
+
+  static const LinearGradient workspaceHero = LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [AppColors.workspaceHeroStart, AppColors.workspaceHeroEnd],
+  );
+
+  static const LinearGradient spotlight = LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [AppColors.spotlightStart, AppColors.spotlightEnd],
+  );
+
   static const LinearGradient criticalHero = LinearGradient(
     begin: AlignmentDirectional.topStart,
     end: AlignmentDirectional.bottomEnd,

@@ -44,6 +44,7 @@ class _DesignPreviewScreenState extends State<DesignPreviewScreen> {
 
     return AppScaffold(
       appBar: AppBar(
+        leading: const BackButton(),
         title: AppLogo(compact: true, markSize: 44, name: l10n.appName),
         actions: [
           AppLanguageSelector(

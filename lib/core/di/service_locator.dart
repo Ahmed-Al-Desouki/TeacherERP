@@ -13,6 +13,19 @@ import 'package:smart_teacher_erp/features/auth/presentation/controllers/passwor
 import 'package:smart_teacher_erp/features/auth/presentation/controllers/profile_cubit/profile_cubit.dart';
 import 'package:smart_teacher_erp/features/auth/presentation/controllers/role_discovery_cubit/role_discovery_cubit.dart';
 import 'package:smart_teacher_erp/features/auth/presentation/controllers/teacher_request_cubit/teacher_request_cubit.dart';
+import 'package:smart_teacher_erp/features/workspace/data/workspace_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/workspace/data/workspace_repository_impl.dart';
+import 'package:smart_teacher_erp/features/workspace/domain/workspace_repository.dart';
+import 'package:smart_teacher_erp/features/workspace/presentation/workspace_cubit.dart';
+import 'package:smart_teacher_erp/features/workspace/presentation/workspace_management_cubit.dart';
+import 'package:smart_teacher_erp/features/centers/data/centers_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/centers/data/centers_repository_impl.dart';
+import 'package:smart_teacher_erp/features/centers/domain/centers_repository.dart';
+import 'package:smart_teacher_erp/features/centers/presentation/centers_cubit.dart';
+import 'package:smart_teacher_erp/features/administration/data/administration_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/administration/data/administration_repository_impl.dart';
+import 'package:smart_teacher_erp/features/administration/domain/administration_repository.dart';
+import 'package:smart_teacher_erp/features/administration/presentation/administration_cubit.dart';
 import '../networking/api_service.dart';
 import '../storage/read_only_offline_cache.dart';
 import '../storage/device_identity.dart';
@@ -64,12 +77,40 @@ Future<void> setupServiceLocator() async {
     () => TeacherRequestRemoteDataSourceImpl(getIt<ApiService>()),
   );
   getIt.registerLazySingleton<TeacherRequestRepository>(
-    () => TeacherRequestRepositoryImpl(
-      getIt<TeacherRequestRemoteDataSource>(),
-    ),
+    () => TeacherRequestRepositoryImpl(getIt<TeacherRequestRemoteDataSource>()),
   );
   getIt.registerFactory<TeacherRequestCubit>(
     () => TeacherRequestCubit(getIt<TeacherRequestRepository>()),
+  );
+  getIt.registerLazySingleton<WorkspaceRemoteDataSource>(
+    () => WorkspaceRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<WorkspaceRepository>(
+    () => WorkspaceRepositoryImpl(getIt<WorkspaceRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<CentersRemoteDataSource>(
+    () => CentersRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<CentersRepository>(
+    () => CentersRepositoryImpl(getIt<CentersRemoteDataSource>()),
+  );
+  getIt.registerFactory<CentersCubit>(
+    () => CentersCubit(getIt<CentersRepository>()),
+  );
+  getIt.registerLazySingleton<AdministrationRemoteDataSource>(
+    () => AdministrationRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<AdministrationRepository>(
+    () => AdministrationRepositoryImpl(getIt<AdministrationRemoteDataSource>()),
+  );
+  getIt.registerFactory<AdministrationCubit>(
+    () => AdministrationCubit(getIt<AdministrationRepository>()),
+  );
+  getIt.registerFactory<WorkspaceCubit>(
+    () => WorkspaceCubit(getIt<WorkspaceRepository>(), getIt<SessionManager>()),
+  );
+  getIt.registerFactory<WorkspaceManagementCubit>(
+    () => WorkspaceManagementCubit(getIt<WorkspaceRepository>()),
   );
   getIt.registerFactory<DeviceSessionsCubit>(
     () => DeviceSessionsCubit(getIt<AuthRepository>()),

@@ -15,6 +15,7 @@ import '../controllers/profile_cubit/profile_state.dart';
 import '../widgets/auth_error_notice.dart';
 import '../widgets/auth_feedback_notice.dart';
 import '../widgets/auth_page_shell.dart';
+import '../widgets/onboarding_logout_action.dart';
 import '../widgets/profile_completion_fields.dart';
 
 class ProfileCompletionScreen extends StatefulWidget {
@@ -71,11 +72,11 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       builder: (context, state) {
         if (state.status == ProfileStatus.initial ||
             state.status == ProfileStatus.loading) {
-          return const Scaffold(body: AppLoadingState());
+          return const OnboardingLogoutScaffold(body: AppLoadingState());
         }
         final profile = state.profile;
         if (state.status == ProfileStatus.failure && profile == null) {
-          return Scaffold(
+          return OnboardingLogoutScaffold(
             body: AppErrorState(
               title: strings.profileCompletionTitle,
               message: AuthErrorNotice.localizedMessage(
@@ -87,17 +88,18 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
             ),
           );
         }
-        if (profile == null) return const Scaffold(body: AppLoadingState());
+        if (profile == null) {
+          return const OnboardingLogoutScaffold(body: AppLoadingState());
+        }
 
         return AuthPageShell(
           title: strings.profileCompletionTitle,
           subtitle: strings.profileCompletionSubtitle,
+          showLogoutAction: true,
           overlapWidget: AppAvatar(
             semanticLabel: strings.profile,
             displayName: profile.fullName,
-            image: _imageBytes != null
-                ? MemoryImage(_imageBytes!)
-                : null,
+            image: _imageBytes != null ? MemoryImage(_imageBytes!) : null,
             imageUrl: profile.profileImageUrl,
             showCamera: true,
             onTap: state.status == ProfileStatus.saving ? null : _chooseImage,
@@ -187,10 +189,10 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       final bytes = await image.readAsBytes();
       if (!mounted) return;
       if (bytes.length > 5 * 1024 * 1024) {
-        showSnackBar(
+        showAppSnackBar(
           context,
           message: strings.profileImageTooLarge,
-          isError: true,
+          type: AppSnackBarType.error,
         );
         return;
       }
@@ -200,10 +202,10 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
       });
     } on PlatformException {
       if (mounted) {
-        showSnackBar(
+        showAppSnackBar(
           context,
           message: strings.profileImagePickFailed,
-          isError: true,
+          type: AppSnackBarType.error,
         );
       }
     }
@@ -225,9 +227,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
 
   void _updateCompletionPercentage() {
     final completedFields = [
-      ProfileCompletionInputRules.isValidEgyptianPhone(
-        _phoneController.text,
-      ),
+      ProfileCompletionInputRules.isValidEgyptianPhone(_phoneController.text),
       _guardianNameController.text.trim().length >= 2 &&
           _guardianNameController.text.trim().length <= 100,
       ProfileCompletionInputRules.isValidEgyptianPhone(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_router.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -12,6 +11,7 @@ import '../controllers/role_discovery_cubit/role_discovery_state.dart';
 import '../widgets/auth_error_notice.dart';
 import '../widgets/auth_feedback_notice.dart';
 import '../widgets/auth_page_shell.dart';
+import '../widgets/onboarding_logout_action.dart';
 
 class RoleDiscoveryScreen extends StatelessWidget {
   const RoleDiscoveryScreen({super.key});
@@ -23,11 +23,11 @@ class RoleDiscoveryScreen extends StatelessWidget {
       builder: (context, state) {
         if (state.status == RoleDiscoveryStatus.initial ||
             state.status == RoleDiscoveryStatus.loading) {
-          return const Scaffold(body: AppLoadingState());
+          return const OnboardingLogoutScaffold(body: AppLoadingState());
         }
         if (state.status == RoleDiscoveryStatus.failure &&
             state.assignedRoles == null) {
-          return Scaffold(
+          return OnboardingLogoutScaffold(
             body: AppErrorState(
               title: strings.roleDiscoveryTitle,
               message: AuthErrorNotice.localizedMessage(
@@ -46,6 +46,7 @@ class RoleDiscoveryScreen extends StatelessWidget {
         return AuthPageShell(
           title: strings.roleDiscoveryTitle,
           subtitle: strings.roleDiscoverySubtitle,
+          showLogoutAction: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -106,7 +107,7 @@ class RoleDiscoveryScreen extends StatelessWidget {
 
   Future<void> _continue(BuildContext context) async {
     final success = await context.read<RoleDiscoveryCubit>().continueWithRole();
-    if (success && context.mounted) context.go(AppRouter.kSplash);
+    if (success && context.mounted) AppRouter.routeUserByRole(context);
   }
 
   bool _isSupportedRole(String role) => switch (role.toLowerCase()) {

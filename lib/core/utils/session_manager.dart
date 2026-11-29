@@ -32,6 +32,9 @@ class SessionManager extends ChangeNotifier {
       userRole.toLowerCase() == 'teacher';
   bool get isTenantStaff => userRole.toLowerCase() == 'assistant';
   bool get isTenantStudent => userRole.toLowerCase() == 'student';
+  bool get canUseTeacherOnlyEndpoints => _tokenRoles.any(
+    (role) => role.toLowerCase() == 'superadmin',
+  );
 
   Future<String?> get activeWorkspaceId =>
       SecureStorageHelper.getActiveTeacherId();

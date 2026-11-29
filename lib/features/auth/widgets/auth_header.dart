@@ -10,11 +10,13 @@ class AuthHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.showBackButton = true,
+    this.trailingAction,
   });
 
   final String title;
   final String subtitle;
   final bool showBackButton;
+  final Widget? trailingAction;
 
   @override
   Widget build(BuildContext context) {
@@ -39,18 +41,24 @@ class AuthHeader extends StatelessWidget {
               children: [
                 SizedBox(
                   height: 44,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: canGoBack
-                        ? IconButton(
-                            tooltip: MaterialLocalizations.of(
-                              context,
-                            ).backButtonTooltip,
-                            onPressed: () => Navigator.maybePop(context),
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            color: Colors.white,
-                          )
-                        : null,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      canGoBack
+                          ? IconButton(
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
+                              onPressed: () => Navigator.maybePop(context),
+                              icon: const Icon(Icons.arrow_back_rounded),
+                              color: Colors.white,
+                            )
+                          : const SizedBox(width: 48),
+                      if (trailingAction != null)
+                        Flexible(child: trailingAction!)
+                      else
+                        const SizedBox(width: 48),
+                    ],
                   ),
                 ),
                 AppLogo(

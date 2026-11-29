@@ -21,6 +21,7 @@ class DeviceSessionsScreen extends StatelessWidget {
     return AppScaffold(
       appBar: AppBar(
         title: Text(strings.sessionsTitle),
+        leading: const BackButton(),
         actions: [
           IconButton(
             tooltip: strings.sessionsRefresh,

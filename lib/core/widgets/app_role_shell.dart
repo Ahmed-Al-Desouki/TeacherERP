@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../theme/app_colors.dart';
+import '../theme/app_gradients.dart';
 import '../utils/responsive_helper.dart';
 import 'app_language_selector.dart';
 import 'app_logo.dart';
@@ -26,7 +29,12 @@ class AppRoleShell extends StatefulWidget {
   final String languageTooltip;
   final ValueChanged<Locale> onLocaleSelected;
   final List<AppRoleDestination> destinations;
-  final Widget Function(BuildContext context, int selectedIndex) bodyBuilder;
+  final Widget Function(
+    BuildContext context,
+    int selectedIndex,
+    ValueChanged<int> onDestinationSelected,
+  )
+  bodyBuilder;
   final String sessionsTooltip;
   final VoidCallback onSessionsPressed;
   final String passwordTooltip;
@@ -51,53 +59,72 @@ class _AppRoleShellState extends State<AppRoleShell> {
     final isMobile = width < AppBreakpoints.tablet;
     final isTablet =
         width >= AppBreakpoints.tablet && width < AppBreakpoints.desktop;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: AppLogo(compact: true, markSize: 44, name: widget.appName),
-        actions: [
-          IconButton(
-            tooltip: widget.passwordTooltip,
-            onPressed: widget.onPasswordPressed,
-            icon: const Icon(Icons.lock_outline),
-          ),
-          IconButton(
-            tooltip: widget.sessionsTooltip,
-            onPressed: widget.onSessionsPressed,
-            icon: const Icon(Icons.devices_outlined),
-          ),
-          AppLanguageSelector(
-            locale: widget.locale,
-            tooltip: widget.languageTooltip,
-            onSelected: widget.onLocaleSelected,
-          ),
-        ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isMobile
+          ? SystemUiOverlayStyle(
+              statusBarColor: AppColors.workspaceHeroStart,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+              systemNavigationBarColor: colorScheme.surface,
+              systemNavigationBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+            )
+          : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        appBar: isMobile
+            ? null
+            : AppBar(
+                toolbarHeight: 48,
+                title: const SizedBox.shrink(),
+                actions: [
+                  IconButton(
+                    tooltip: widget.passwordTooltip,
+                    onPressed: widget.onPasswordPressed,
+                    icon: const Icon(Icons.lock_outline),
+                  ),
+                  IconButton(
+                    tooltip: widget.sessionsTooltip,
+                    onPressed: widget.onSessionsPressed,
+                    icon: const Icon(Icons.devices_outlined),
+                  ),
+                  AppLanguageSelector(
+                    locale: widget.locale,
+                    tooltip: widget.languageTooltip,
+                    onSelected: widget.onLocaleSelected,
+                  ),
+                ],
+              ),
+        body: SafeArea(
+          // The home hero is full-bleed behind the status bar; other tabs keep
+          // the regular top inset.
+          top: isMobile && _selectedIndex != 0,
+          child: isMobile
+              ? SingleChildScrollView(
+                  child: widget.bodyBuilder(
+                    context,
+                    _selectedIndex,
+                    _selectDestination,
+                  ),
+                )
+              : isTablet
+              ? _tabletLayout(context)
+              : _desktopLayout(context),
+        ),
+        bottomNavigationBar: isMobile ? _mobileNavigation(context) : null,
       ),
-      body: SafeArea(
-        top: false,
-        child: isMobile
-            ? _content(context)
-            : isTablet
-            ? _tabletLayout(context)
-            : _desktopLayout(context),
-      ),
-      bottomNavigationBar: isMobile ? _mobileNavigation() : null,
     );
   }
 
-  Widget _content(BuildContext context) => ResponsiveContent(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(top: 20, bottom: 16),
-          child: Text(
-            widget.roleTitle,
-            style: Theme.of(context).textTheme.headlineLarge,
-          ),
-        ),
-        Expanded(child: widget.bodyBuilder(context, _selectedIndex)),
-      ],
+  Widget _content(BuildContext context) => Expanded(
+    child: SingleChildScrollView(
+      child: ResponsiveContent(
+        child: widget.bodyBuilder(context, _selectedIndex, _selectDestination),
+      ),
     ),
   );
 
@@ -155,17 +182,143 @@ class _AppRoleShellState extends State<AppRoleShell> {
     ],
   );
 
-  Widget _mobileNavigation() => NavigationBar(
-    selectedIndex: _selectedIndex,
-    onDestinationSelected: _selectDestination,
-    destinations: [
-      for (final destination in widget.destinations)
-        NavigationDestination(
-          icon: Icon(destination.icon),
-          selectedIcon: Icon(destination.selectedIcon ?? destination.icon),
-          label: destination.label,
+  Widget _mobileNavigation(BuildContext context) {
+    final primaryIndex = widget.destinations.indexWhere(
+      (destination) => destination.isPrimaryAction,
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        BottomAppBar(
+          height: 68,
+          color: Theme.of(context).colorScheme.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 8,
+          shadowColor: Theme.of(
+            context,
+          ).colorScheme.shadow.withValues(alpha: .16),
+          padding: EdgeInsets.zero,
+          child: SafeArea(
+            top: false,
+            child: Row(
+              children: [
+                for (var index = 0; index < widget.destinations.length; index++)
+                  if (widget.destinations[index].isPrimaryAction)
+                    const SizedBox(width: 64)
+                  else
+                    Expanded(
+                      child: _navigationItem(
+                        context,
+                        widget.destinations[index],
+                        index,
+                      ),
+                    ),
+              ],
+            ),
+          ),
         ),
-    ],
+        if (primaryIndex >= 0)
+          Positioned(
+            top: -16,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: _floatingAttendanceBadge(
+                context,
+                widget.destinations[primaryIndex],
+                primaryIndex,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _navigationItem(
+    BuildContext context,
+    AppRoleDestination destination,
+    int index,
+  ) {
+    final selected = _selectedIndex == index;
+    final color = selected
+        ? Theme.of(context).colorScheme.primary
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Semantics(
+      label: destination.label,
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: () => _selectDestination(index),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(destination.selectedIcon ?? destination.icon, color: color),
+            const SizedBox(height: 4),
+            Text(
+              destination.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _floatingAttendanceBadge(
+    BuildContext context,
+    AppRoleDestination destination,
+    int index,
+  ) => SizedBox(
+    width: 58,
+    height: 58,
+    child: Semantics(
+      label: destination.label,
+      button: true,
+      selected: _selectedIndex == index,
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        elevation: 6,
+        shadowColor: AppColors.primary.withValues(alpha: .35),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: AppGradients.authHero,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => _selectDestination(index),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.qr_code_2_rounded, color: Colors.white, size: 22),
+                const SizedBox(height: 1),
+                Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 
@@ -175,9 +328,13 @@ class AppRoleDestination {
     required this.label,
     required this.icon,
     this.selectedIcon,
+    this.isPrimaryAction = false,
+    this.badgeLabel,
   });
 
   final String label;
   final IconData icon;
   final IconData? selectedIcon;
+  final bool isPrimaryAction;
+  final String? badgeLabel;
 }

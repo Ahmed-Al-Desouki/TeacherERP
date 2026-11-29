@@ -15,6 +15,7 @@ import '../../features/auth/presentation/controllers/role_discovery_cubit/role_d
 import '../../features/auth/presentation/controllers/teacher_request_cubit/teacher_request_cubit.dart';
 import '../../features/auth/presentation/screens/assistant_activation_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/onboarding_fallback_screen.dart';
 import '../../features/auth/presentation/screens/student_otp_screen.dart';
 import '../../features/auth/presentation/screens/student_registration_screen.dart';
 import '../../features/auth/presentation/screens/device_sessions_screen.dart';
@@ -24,6 +25,13 @@ import '../../features/auth/presentation/screens/role_discovery_screen.dart';
 import '../../features/auth/presentation/screens/teacher_access_request_screen.dart';
 import '../../features/auth/presentation/screens/teacher_request_scanner_screen.dart';
 import '../../features/home/presentation/role_home_screen.dart';
+import '../../features/workspace/presentation/workspace_management_cubit.dart';
+import '../../features/workspace/presentation/workspace_management_screens.dart';
+import '../../features/workspace/presentation/workspace_teacher_profile_screen.dart';
+import '../../features/centers/domain/center_models.dart';
+import '../../features/centers/presentation/center_editor_screen.dart';
+import '../../features/centers/presentation/centers_cubit.dart';
+import '../../features/centers/presentation/centers_hub_screen.dart';
 
 abstract class AppRouter {
   // 1. مسارات المصادقة والبداية (Auth & Onboarding)
@@ -45,6 +53,13 @@ abstract class AppRouter {
   static const kSessions = '/sessions';
   static const kPasswordReset = '/password-reset';
   static const kPasswordSettings = '/account/password';
+  static const kWorkspaceSettings = '/workspace/settings';
+  static const kTeacherProfile = '/workspace/profile';
+  static const kAssistantTeam = '/workspace/team';
+  static const kAttendanceSettings = '/workspace/attendance-settings';
+  static const kCenters = '/workspace/centers';
+  static const kCenterCreate = '/workspace/centers/new';
+  static const kCenterEdit = '/workspace/centers/:id/edit';
 
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -70,6 +85,62 @@ abstract class AppRouter {
         builder: (context, state) => BlocProvider(
           create: (_) => getIt<DeviceSessionsCubit>()..loadSessions(),
           child: const DeviceSessionsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kWorkspaceSettings,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              getIt<WorkspaceManagementCubit>()..loadTeacherSettings(),
+          child: const WorkspaceTeacherSettingsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kTeacherProfile,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              getIt<WorkspaceManagementCubit>()..loadTeacherProfile(),
+          child: const WorkspaceTeacherProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kAssistantTeam,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<WorkspaceManagementCubit>()..loadAssistants(),
+          child: const AssistantTeamScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kAttendanceSettings,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              getIt<WorkspaceManagementCubit>()..loadAttendanceSettings(),
+          child: const AttendanceSettingsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kCenters,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<CentersCubit>()..loadCenters(),
+          child: const CentersHubScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kCenterCreate,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<CentersCubit>(),
+          child: const CenterEditorScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kCenterEdit,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<CentersCubit>(),
+          child: CenterEditorScreen(
+            center: state.extra is CenterProfile
+                ? state.extra! as CenterProfile
+                : null,
+          ),
         ),
       ),
       GoRoute(
@@ -120,7 +191,7 @@ abstract class AppRouter {
               child: const RoleDiscoveryScreen(),
             );
           }
-          return const Scaffold(body: Center(child: Text('Onboarding View')));
+          return const OnboardingFallbackScreen();
         },
       ),
       GoRoute(
@@ -220,6 +291,10 @@ abstract class AppRouter {
           location == kSessions ||
           location == kTeacherRequestScanner ||
           location == kPasswordSettings ||
+          location == kWorkspaceSettings ||
+          location == kAssistantTeam ||
+          location == kAttendanceSettings ||
+          location == kCenters ||
           (location == kOnboarding && _isProtectedOnboardingFlow(flow))) {
         return _loginLocation(state.uri.toString());
       }
@@ -244,6 +319,24 @@ abstract class AppRouter {
 
     if (location == kTeacherRequestScanner && !session.isTenantOwner) {
       return _roleHomeLocation(session);
+    }
+    if ((location == kWorkspaceSettings ||
+            location == kAssistantTeam ||
+            location == kAttendanceSettings) &&
+        !session.isTenantOwner) {
+      return _roleHomeLocation(session);
+    }
+    if (location == kCenters &&
+        !session.isTenantOwner &&
+        !session.isTenantStaff) {
+      return _roleHomeLocation(session);
+    }
+    if ((location == kCenterCreate || location.endsWith('/edit')) &&
+        !session.canUseTeacherOnlyEndpoints) {
+      return location == kCenterCreate ? kCenters : _roleHomeLocation(session);
+    }
+    if (location.endsWith('/edit') && state.extra is! CenterProfile) {
+      return kCenters;
     }
 
     if (location == kOnboarding) {
@@ -291,10 +384,6 @@ abstract class AppRouter {
     if (session.requiresPasswordSetup) return 'password';
     if (session.requiresProfileCompletion) return 'profile';
     if (session.requiresRoleDiscovery) return 'role';
-    if (session.isTenantOwner || session.isTenantStaff) {
-      final workspaceId = await session.activeWorkspaceId;
-      if (workspaceId == null || workspaceId.isEmpty) return 'workspace';
-    }
     return null;
   }
 

@@ -80,7 +80,12 @@ class AppKpiTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(label, style: theme.textTheme.titleSmall),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
+          ),
           if (caption != null) ...[
             const SizedBox(height: 4),
             Text(

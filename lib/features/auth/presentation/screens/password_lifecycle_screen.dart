@@ -51,6 +51,7 @@ class _PasswordLifecycleScreenState extends State<PasswordLifecycleScreen> {
           return AuthPageShell(
             title: title,
             subtitle: subtitle,
+            showLogoutAction: widget.updateMode != null,
             child: Form(
               key: _formKey,
               child: Column(

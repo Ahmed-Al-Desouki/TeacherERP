@@ -878,6 +878,300 @@ abstract class AppLocalizations {
   /// **'This section will appear when its services are connected.'**
   String get sectionComingSoon;
 
+  /// No description provided for @workspaceSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch workspace'**
+  String get workspaceSwitch;
+
+  /// No description provided for @teacherSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher workspaces'**
+  String get teacherSpaces;
+
+  /// No description provided for @centersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Centers'**
+  String get centersSection;
+
+  /// No description provided for @activeWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Current workspace'**
+  String get activeWorkspace;
+
+  /// No description provided for @activeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeStatus;
+
+  /// No description provided for @suspendedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get suspendedStatus;
+
+  /// No description provided for @ownerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get ownerRole;
+
+  /// No description provided for @assistantRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get assistantRole;
+
+  /// No description provided for @studentRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get studentRole;
+
+  /// No description provided for @centerDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Center details'**
+  String get centerDetails;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'An unread notification count is not available yet.'**
+  String get notificationsUnavailable;
+
+  /// No description provided for @workspaceSelectBeforeDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an active workspace to load its dashboard and continue.'**
+  String get workspaceSelectBeforeDashboard;
+
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get dashboardGreeting;
+
+  /// No description provided for @teacherDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher workspace overview'**
+  String get teacherDashboardTitle;
+
+  /// No description provided for @assistantDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant workspace'**
+  String get assistantDashboardTitle;
+
+  /// No description provided for @studentDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Student workspace'**
+  String get studentDashboardTitle;
+
+  /// No description provided for @administratorDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform pulse'**
+  String get administratorDashboardTitle;
+
+  /// No description provided for @openAttendanceQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Open attendance and QR log'**
+  String get openAttendanceQr;
+
+  /// No description provided for @scanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get scanQr;
+
+  /// No description provided for @attendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendance;
+
+  /// No description provided for @qrNavigationBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get qrNavigationBadge;
+
+  /// No description provided for @liveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Live session'**
+  String get liveSession;
+
+  /// No description provided for @noLiveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'No live session right now'**
+  String get noLiveSession;
+
+  /// No description provided for @activeGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Active groups'**
+  String get activeGroups;
+
+  /// No description provided for @activeStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Active students'**
+  String get activeStudents;
+
+  /// No description provided for @students.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get students;
+
+  /// No description provided for @pendingEnrollments.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending enrollment requests'**
+  String get pendingEnrollments;
+
+  /// No description provided for @pendingPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending payment reviews'**
+  String get pendingPayments;
+
+  /// No description provided for @sessionsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sessions'**
+  String get sessionsToday;
+
+  /// No description provided for @collectedThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected this month'**
+  String get collectedThisMonth;
+
+  /// No description provided for @pendingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending payments'**
+  String get pendingAmount;
+
+  /// No description provided for @outstandingDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debt'**
+  String get outstandingDebt;
+
+  /// No description provided for @platformCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform commission due'**
+  String get platformCommission;
+
+  /// No description provided for @upcomingSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming sessions'**
+  String get upcomingSessions;
+
+  /// No description provided for @noUpcomingSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming sessions.'**
+  String get noUpcomingSessions;
+
+  /// No description provided for @pendingTeacherRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending teacher requests'**
+  String get pendingTeacherRequests;
+
+  /// No description provided for @pendingCenterRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Center join requests'**
+  String get pendingCenterRequests;
+
+  /// No description provided for @pendingReceiptReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts awaiting review'**
+  String get pendingReceiptReviews;
+
+  /// No description provided for @pendingPaymobReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Paymob reviews'**
+  String get pendingPaymobReviews;
+
+  /// No description provided for @workspaceRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get workspaceRetry;
+
+  /// No description provided for @noTeacherSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'No teacher workspaces are linked to your account.'**
+  String get noTeacherSpaces;
+
+  /// No description provided for @noCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'No centers are linked to your account.'**
+  String get noCenters;
+
+  /// No description provided for @assistantDashboardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Work summary will appear when dashboard data is provided by the service.'**
+  String get assistantDashboardUnavailable;
+
+  /// No description provided for @studentDashboardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Student summary will appear when dashboard data is provided by the service.'**
+  String get studentDashboardUnavailable;
+
+  /// No description provided for @roleMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get roleMore;
+
+  /// No description provided for @onboardingFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup could not be opened'**
+  String get onboardingFallbackTitle;
+
+  /// No description provided for @onboardingFallbackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out, then sign in again to continue.'**
+  String get onboardingFallbackDescription;
+
+  /// No description provided for @authLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authLogout;
+
   /// No description provided for @sessionsTitle.
   ///
   /// In en, this message translates to:
@@ -1376,6 +1670,12 @@ abstract class AppLocalizations {
   /// **'Scan an applicant’s one-time QR to review their teaching request.'**
   String get teacherRequestHomeDescription;
 
+  /// No description provided for @dashboardBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Teacher'**
+  String get dashboardBrand;
+
   /// No description provided for @teacherRequestCancel.
   ///
   /// In en, this message translates to:
@@ -1387,6 +1687,1230 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle flashlight'**
   String get teacherRequestToggleTorch;
+
+  /// No description provided for @outstandingDebtCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debts'**
+  String get outstandingDebtCount;
+
+  /// No description provided for @moreWorkspaceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher workspace settings'**
+  String get moreWorkspaceSettings;
+
+  /// No description provided for @moreWorkspaceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning workspace'**
+  String get moreWorkspaceSection;
+
+  /// No description provided for @moreAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get moreAccountSection;
+
+  /// No description provided for @moreSecuritySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Security and devices'**
+  String get moreSecuritySection;
+
+  /// No description provided for @moreWorkspaceSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility, join requests, and group administration'**
+  String get moreWorkspaceSettingsSubtitle;
+
+  /// No description provided for @moreWorkspaceSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch the active teaching workspace'**
+  String get moreWorkspaceSwitchSubtitle;
+
+  /// No description provided for @morePasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your password and secure your account'**
+  String get morePasswordSubtitle;
+
+  /// No description provided for @moreAssistantTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant team'**
+  String get moreAssistantTeam;
+
+  /// No description provided for @moreAssistantTeamSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite assistants and manage their access'**
+  String get moreAssistantTeamSubtitle;
+
+  /// No description provided for @moreAttendanceSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance settings'**
+  String get moreAttendanceSettings;
+
+  /// No description provided for @moreAttendanceSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance method and scan options'**
+  String get moreAttendanceSettingsSubtitle;
+
+  /// No description provided for @moreCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'Centers'**
+  String get moreCenters;
+
+  /// No description provided for @moreCentersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning spaces linked to your account'**
+  String get moreCentersSubtitle;
+
+  /// No description provided for @moreDeviceSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices and security'**
+  String get moreDeviceSecurity;
+
+  /// No description provided for @moreDeviceSecuritySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active sessions and account security'**
+  String get moreDeviceSecuritySubtitle;
+
+  /// No description provided for @moreLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get moreLogout;
+
+  /// No description provided for @workspaceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher workspace settings'**
+  String get workspaceSettingsTitle;
+
+  /// No description provided for @workspaceListedInSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'List the teacher workspace in search'**
+  String get workspaceListedInSearch;
+
+  /// No description provided for @workspaceAutoApproveJoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically approve join requests'**
+  String get workspaceAutoApproveJoins;
+
+  /// No description provided for @workspaceAutoApproveGroupAdmins.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically approve group administrator changes'**
+  String get workspaceAutoApproveGroupAdmins;
+
+  /// No description provided for @workspaceSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get workspaceSave;
+
+  /// No description provided for @workspaceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace settings saved.'**
+  String get workspaceSaved;
+
+  /// No description provided for @teacherProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher profile'**
+  String get teacherProfileTitle;
+
+  /// No description provided for @teacherProfileDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your name and teaching subject for this workspace.'**
+  String get teacherProfileDescription;
+
+  /// No description provided for @teacherProfileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher name'**
+  String get teacherProfileName;
+
+  /// No description provided for @teacherProfileSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching subject'**
+  String get teacherProfileSubject;
+
+  /// No description provided for @teacherProfileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher profile updated.'**
+  String get teacherProfileSaved;
+
+  /// No description provided for @teacherProfileNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the teacher name.'**
+  String get teacherProfileNameRequired;
+
+  /// No description provided for @teacherProfileNameLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be 150 characters or fewer.'**
+  String get teacherProfileNameLimit;
+
+  /// No description provided for @teacherProfileSubjectRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the teaching subject.'**
+  String get teacherProfileSubjectRequired;
+
+  /// No description provided for @teacherProfileSubjectLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject must be 100 characters or fewer.'**
+  String get teacherProfileSubjectLimit;
+
+  /// No description provided for @teamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant team'**
+  String get teamTitle;
+
+  /// No description provided for @teamAddAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Add assistant'**
+  String get teamAddAssistant;
+
+  /// No description provided for @teamEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no assistants in this workspace yet.'**
+  String get teamEmpty;
+
+  /// No description provided for @teamFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant name'**
+  String get teamFullName;
+
+  /// No description provided for @teamEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant email'**
+  String get teamEmail;
+
+  /// No description provided for @teamCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get teamCreate;
+
+  /// No description provided for @teamCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant invitation sent.'**
+  String get teamCreated;
+
+  /// No description provided for @teamExistingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already exists and was linked to the workspace.'**
+  String get teamExistingAccount;
+
+  /// No description provided for @teamPendingActivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for account activation'**
+  String get teamPendingActivation;
+
+  /// No description provided for @teamActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get teamActive;
+
+  /// No description provided for @teamSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get teamSuspended;
+
+  /// No description provided for @teamFinancialDelegation.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial delegation'**
+  String get teamFinancialDelegation;
+
+  /// No description provided for @teamNotDelegated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not delegated'**
+  String get teamNotDelegated;
+
+  /// No description provided for @teamResendWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend activation message'**
+  String get teamResendWelcome;
+
+  /// No description provided for @teamSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend assistant'**
+  String get teamSuspend;
+
+  /// No description provided for @teamActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate assistant'**
+  String get teamActivate;
+
+  /// No description provided for @teamRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove assistant'**
+  String get teamRemove;
+
+  /// No description provided for @teamRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this assistant from the teacher workspace?'**
+  String get teamRemoveConfirm;
+
+  /// No description provided for @teamActionSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant details updated.'**
+  String get teamActionSuccess;
+
+  /// No description provided for @teamManageCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage centers'**
+  String get teamManageCenters;
+
+  /// No description provided for @teamNoAssignedCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'No center assigned'**
+  String get teamNoAssignedCenters;
+
+  /// No description provided for @teamAdditionalCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more centers'**
+  String teamAdditionalCenters(int count);
+
+  /// No description provided for @assistantCentersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant center access'**
+  String get assistantCentersTitle;
+
+  /// No description provided for @assistantCentersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which centers this assistant can work in.'**
+  String get assistantCentersDescription;
+
+  /// No description provided for @assistantSelectedCentersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} centers selected'**
+  String assistantSelectedCentersCount(int count);
+
+  /// No description provided for @assistantCentersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No centers are linked to this teacher workspace.'**
+  String get assistantCentersEmpty;
+
+  /// No description provided for @assistantCentersSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get assistantCentersSave;
+
+  /// No description provided for @assistantCentersSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant center access updated.'**
+  String get assistantCentersSaved;
+
+  /// No description provided for @centerDashboardFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter teacher dashboard by center'**
+  String get centerDashboardFilter;
+
+  /// No description provided for @allCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'All centers'**
+  String get allCenters;
+
+  /// No description provided for @teamCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get teamCancel;
+
+  /// No description provided for @attendanceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance settings'**
+  String get attendanceSettingsTitle;
+
+  /// No description provided for @attendanceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance method'**
+  String get attendanceMode;
+
+  /// No description provided for @attendanceStaticQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Static QR code'**
+  String get attendanceStaticQr;
+
+  /// No description provided for @attendanceDynamicQr.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen QR code'**
+  String get attendanceDynamicQr;
+
+  /// No description provided for @attendanceAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator only'**
+  String get attendanceAdminOnly;
+
+  /// No description provided for @attendanceRejectMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject mock locations'**
+  String get attendanceRejectMock;
+
+  /// No description provided for @attendanceAutoRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically register attendance after scanning'**
+  String get attendanceAutoRegister;
+
+  /// No description provided for @attendanceAutoApproveAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically approve group administrator scans'**
+  String get attendanceAutoApproveAdmin;
+
+  /// No description provided for @attendanceSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save attendance settings'**
+  String get attendanceSave;
+
+  /// No description provided for @attendanceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance settings saved.'**
+  String get attendanceSaved;
+
+  /// No description provided for @attendanceStaticCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Static attendance code'**
+  String get attendanceStaticCode;
+
+  /// No description provided for @attendanceRevealCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show code'**
+  String get attendanceRevealCode;
+
+  /// No description provided for @attendanceHideCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide code'**
+  String get attendanceHideCode;
+
+  /// No description provided for @attendanceRegenerateCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate attendance code'**
+  String get attendanceRegenerateCode;
+
+  /// No description provided for @attendanceRegenerateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The current code will stop working. Issue a new code?'**
+  String get attendanceRegenerateConfirm;
+
+  /// No description provided for @attendanceCodeRegenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'A new attendance code was issued.'**
+  String get attendanceCodeRegenerated;
+
+  /// No description provided for @centersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked centers'**
+  String get centersTitle;
+
+  /// No description provided for @centersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no centers linked to your account right now.'**
+  String get centersEmpty;
+
+  /// No description provided for @centerOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Center owner'**
+  String get centerOwner;
+
+  /// No description provided for @centerTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning space'**
+  String get centerTeacher;
+
+  /// No description provided for @centerGeofenceRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance radius'**
+  String get centerGeofenceRadius;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to sign out on this device?'**
+  String get logoutConfirmBody;
+
+  /// No description provided for @logoutConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get logoutConfirmAction;
+
+  /// No description provided for @centerHubDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your learning spaces and center collaboration requests.'**
+  String get centerHubDescription;
+
+  /// No description provided for @centerCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a center'**
+  String get centerCreate;
+
+  /// No description provided for @centerAcceptInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept invitation'**
+  String get centerAcceptInvite;
+
+  /// No description provided for @centerMyCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'My centers'**
+  String get centerMyCenters;
+
+  /// No description provided for @centerRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get centerRequests;
+
+  /// No description provided for @centerDiscover.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a center'**
+  String get centerDiscover;
+
+  /// No description provided for @centerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by center or subject'**
+  String get centerSearchHint;
+
+  /// No description provided for @centerSearchNeedTwoChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least two characters to search.'**
+  String get centerSearchNeedTwoChars;
+
+  /// No description provided for @centerSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No centers match your search.'**
+  String get centerSearchEmpty;
+
+  /// No description provided for @centerJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get centerJoin;
+
+  /// No description provided for @centerJoinSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your center join request was sent.'**
+  String get centerJoinSuccess;
+
+  /// No description provided for @centerSentRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent requests'**
+  String get centerSentRequests;
+
+  /// No description provided for @centerReceivedRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming requests'**
+  String get centerReceivedRequests;
+
+  /// No description provided for @centerNoCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'No centers are linked to your account yet.'**
+  String get centerNoCenters;
+
+  /// No description provided for @centerNoSentRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not sent any join requests yet.'**
+  String get centerNoSentRequests;
+
+  /// No description provided for @centerNoReceivedRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no incoming join requests.'**
+  String get centerNoReceivedRequests;
+
+  /// No description provided for @centerLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get centerLoadMore;
+
+  /// No description provided for @centerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit center details'**
+  String get centerEdit;
+
+  /// No description provided for @centerIssueInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a center invitation'**
+  String get centerIssueInvite;
+
+  /// No description provided for @centerInvitationCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'A new invitation was issued.'**
+  String get centerInvitationCreated;
+
+  /// No description provided for @centerInvitationToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code'**
+  String get centerInvitationToken;
+
+  /// No description provided for @centerInvitationExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation expires'**
+  String get centerInvitationExpires;
+
+  /// No description provided for @centerCopyToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get centerCopyToken;
+
+  /// No description provided for @centerTokenCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code copied.'**
+  String get centerTokenCopied;
+
+  /// No description provided for @centerCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the code. Long-press it to copy manually.'**
+  String get centerCopyFailed;
+
+  /// No description provided for @centerInvitationAcceptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept a center invitation'**
+  String get centerInvitationAcceptTitle;
+
+  /// No description provided for @centerInvitationTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code'**
+  String get centerInvitationTokenLabel;
+
+  /// No description provided for @centerInvitationAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'The center is now linked to your account.'**
+  String get centerInvitationAccepted;
+
+  /// No description provided for @centerCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Center details'**
+  String get centerCreateTitle;
+
+  /// No description provided for @centerEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit center details'**
+  String get centerEditTitle;
+
+  /// No description provided for @centerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Center name'**
+  String get centerName;
+
+  /// No description provided for @centerAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get centerAddressLabel;
+
+  /// No description provided for @centerLatitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get centerLatitude;
+
+  /// No description provided for @centerLongitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get centerLongitude;
+
+  /// No description provided for @centerRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance radius in meters'**
+  String get centerRadius;
+
+  /// No description provided for @centerUseCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get centerUseCurrentLocation;
+
+  /// No description provided for @centerChooseMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose on map'**
+  String get centerChooseMap;
+
+  /// No description provided for @centerMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set center location'**
+  String get centerMapTitle;
+
+  /// No description provided for @centerMapInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map and tap the desired location.'**
+  String get centerMapInstructions;
+
+  /// No description provided for @centerMapTapToSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to select a location'**
+  String get centerMapTapToSelect;
+
+  /// No description provided for @centerMapChooseFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a center location on the map or use your current location first.'**
+  String get centerMapChooseFirst;
+
+  /// No description provided for @centerMapConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this location'**
+  String get centerMapConfirm;
+
+  /// No description provided for @centerMapAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap contributors'**
+  String get centerMapAttribution;
+
+  /// No description provided for @centerLocationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is needed to set the center coordinates.'**
+  String get centerLocationPermission;
+
+  /// No description provided for @centerLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not determine your location. Enter coordinates manually.'**
+  String get centerLocationUnavailable;
+
+  /// No description provided for @centerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Center created.'**
+  String get centerSaved;
+
+  /// No description provided for @centerUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Center details updated.'**
+  String get centerUpdated;
+
+  /// No description provided for @centerRadiusRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value from 10 to 500 meters.'**
+  String get centerRadiusRange;
+
+  /// No description provided for @centerLatitudeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude must be between -90 and 90.'**
+  String get centerLatitudeRange;
+
+  /// No description provided for @centerLongitudeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude must be between -180 and 180.'**
+  String get centerLongitudeRange;
+
+  /// No description provided for @centerRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get centerRequestPending;
+
+  /// No description provided for @centerRequestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get centerRequestApproved;
+
+  /// No description provided for @centerRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get centerRequestRejected;
+
+  /// No description provided for @centerRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get centerRequestCancelled;
+
+  /// No description provided for @centerResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend request'**
+  String get centerResend;
+
+  /// No description provided for @centerCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get centerCancelRequest;
+
+  /// No description provided for @centerApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve request'**
+  String get centerApprove;
+
+  /// No description provided for @centerReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject request'**
+  String get centerReject;
+
+  /// No description provided for @centerRejectReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection (optional)'**
+  String get centerRejectReasonTitle;
+
+  /// No description provided for @centerRejectReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short reason, up to 300 characters.'**
+  String get centerRejectReasonHint;
+
+  /// No description provided for @centerResendSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was sent again.'**
+  String get centerResendSuccess;
+
+  /// No description provided for @centerCancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was cancelled.'**
+  String get centerCancelSuccess;
+
+  /// No description provided for @centerApproveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The join request was approved.'**
+  String get centerApproveSuccess;
+
+  /// No description provided for @centerRejectSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The join request was rejected.'**
+  String get centerRejectSuccess;
+
+  /// No description provided for @centerConfirmApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this teacher\'s request to join?'**
+  String get centerConfirmApprove;
+
+  /// No description provided for @centerConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this join request?'**
+  String get centerConfirmCancel;
+
+  /// No description provided for @centerTeacherSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get centerTeacherSubject;
+
+  /// No description provided for @adminWorkspaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage teachers, centers, and requests in one place.'**
+  String get adminWorkspaceSubtitle;
+
+  /// No description provided for @adminCreateTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Add teacher'**
+  String get adminCreateTeacher;
+
+  /// No description provided for @adminCreateCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Create center'**
+  String get adminCreateCenter;
+
+  /// No description provided for @adminLinkTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Link teacher to center'**
+  String get adminLinkTeacher;
+
+  /// No description provided for @adminTeacherFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher full name'**
+  String get adminTeacherFullName;
+
+  /// No description provided for @adminTeacherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get adminTeacherEmail;
+
+  /// No description provided for @adminTeacherTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone (optional)'**
+  String get adminTeacherTimeZone;
+
+  /// No description provided for @adminCenterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Center name'**
+  String get adminCenterName;
+
+  /// No description provided for @adminOwnerTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Center owner'**
+  String get adminOwnerTeacher;
+
+  /// No description provided for @adminCenterAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get adminCenterAddress;
+
+  /// No description provided for @adminCenterRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance radius in meters'**
+  String get adminCenterRadius;
+
+  /// No description provided for @adminSelectLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose location on map'**
+  String get adminSelectLocation;
+
+  /// No description provided for @adminLocationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the center location on the map.'**
+  String get adminLocationRequired;
+
+  /// No description provided for @adminSearchDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search teachers or centers'**
+  String get adminSearchDirectory;
+
+  /// No description provided for @adminDirectoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a teacher or center by name (at least two characters).'**
+  String get adminDirectoryHint;
+
+  /// No description provided for @adminDirectoryVisibilityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists include all teachers and centers registered on the platform.'**
+  String get adminDirectoryVisibilityNote;
+
+  /// No description provided for @adminNoDirectoryResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching results.'**
+  String get adminNoDirectoryResults;
+
+  /// No description provided for @adminNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests in this status.'**
+  String get adminNoRequests;
+
+  /// No description provided for @adminRequestsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get adminRequestsAll;
+
+  /// No description provided for @adminRequestsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get adminRequestsPending;
+
+  /// No description provided for @adminRequestsApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get adminRequestsApproved;
+
+  /// No description provided for @adminRequestsRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get adminRequestsRejected;
+
+  /// No description provided for @adminRequestsExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get adminRequestsExpired;
+
+  /// No description provided for @adminRequestSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get adminRequestSubmitted;
+
+  /// No description provided for @adminRequestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher note'**
+  String get adminRequestNote;
+
+  /// No description provided for @adminApproveTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve teacher'**
+  String get adminApproveTeacher;
+
+  /// No description provided for @adminRejectTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject request'**
+  String get adminRejectTeacher;
+
+  /// No description provided for @adminConfirmApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'This creates the teacher account and emails activation details. Continue?'**
+  String get adminConfirmApprove;
+
+  /// No description provided for @adminRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection (optional)'**
+  String get adminRejectReason;
+
+  /// No description provided for @adminRejectReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short reason for the teacher.'**
+  String get adminRejectReasonHint;
+
+  /// No description provided for @adminTeacherCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher account created.'**
+  String get adminTeacherCreated;
+
+  /// No description provided for @adminCenterCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Center created and linked to the teacher.'**
+  String get adminCenterCreated;
+
+  /// No description provided for @adminTeacherApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Request approved and teacher account created.'**
+  String get adminTeacherApproved;
+
+  /// No description provided for @adminTeacherRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected.'**
+  String get adminTeacherRejected;
+
+  /// No description provided for @adminTeacherLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher linked to center.'**
+  String get adminTeacherLinked;
+
+  /// No description provided for @adminChooseTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a teacher from directory results'**
+  String get adminChooseTeacher;
+
+  /// No description provided for @adminChooseCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a center'**
+  String get adminChooseCenter;
+
+  /// No description provided for @adminRadiusDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default radius is 50 meters'**
+  String get adminRadiusDefault;
+
+  /// No description provided for @adminTeacherPickerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by teacher or center name'**
+  String get adminTeacherPickerSearch;
+
+  /// No description provided for @adminTeacherAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This teacher appears in the center directory.'**
+  String get adminTeacherAlreadyLinked;
+
+  /// No description provided for @adminReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get adminReviewAction;
+
+  /// No description provided for @adminCreateCenterForTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to create a center for this teacher now?'**
+  String get adminCreateCenterForTeacher;
+
+  /// No description provided for @adminTeacherNameRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name between 2 and 100 characters.'**
+  String get adminTeacherNameRange;
+
+  /// No description provided for @adminCenterNameRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a center name between 2 and 100 characters.'**
+  String get adminCenterNameRange;
+
+  /// No description provided for @adminTeacherTimeZoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: Africa/Cairo'**
+  String get adminTeacherTimeZoneHint;
+
+  /// No description provided for @adminAccountActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account activated'**
+  String get adminAccountActivated;
+
+  /// No description provided for @adminAccountNeedsActivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting account activation'**
+  String get adminAccountNeedsActivation;
+
+  /// No description provided for @adminTenantActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace active'**
+  String get adminTenantActive;
+
+  /// No description provided for @adminTenantSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace suspended'**
+  String get adminTenantSuspended;
+
+  /// No description provided for @adminCenterOwnerAndTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {owner} · Active teachers: {count}'**
+  String adminCenterOwnerAndTeachers(Object owner, int count);
 }
 
 class _AppLocalizationsDelegate

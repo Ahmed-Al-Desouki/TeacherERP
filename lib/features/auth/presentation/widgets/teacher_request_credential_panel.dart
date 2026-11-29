@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/theme/app_semantic_colors.dart';
+import '../../../../core/utils/show_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/teacher_access_request.dart';
@@ -30,8 +31,8 @@ class TeacherRequestCredentialPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final terminal = status != null &&
-        status!.status != TeacherAccessRequestStatus.pending;
+    final terminal =
+        status != null && status!.status != TeacherAccessRequestStatus.pending;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -105,10 +106,8 @@ class TeacherRequestCredentialPanel extends StatelessWidget {
             variant: AppButtonVariant.secondary,
             icon: Icons.download_rounded,
             isExpanded: true,
-            onPressed: () => TeacherRequestQrSaver.save(
-              context,
-              credential.token,
-            ),
+            onPressed: () =>
+                TeacherRequestQrSaver.save(context, credential.token),
           ),
           const SizedBox(height: 10),
           AppButton(
@@ -120,9 +119,11 @@ class TeacherRequestCredentialPanel extends StatelessWidget {
               await Clipboard.setData(ClipboardData(text: credential.token));
               await HapticFeedback.selectionClick();
               if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(const SnackBar(content: Text('تم نسخ رمز التفعيل. يمكنك إرساله لزميلك.')));
+                showAppSnackBar(
+                  context,
+                  message: 'تم نسخ رمز التفعيل. يمكنك إرساله لزميلك.',
+                  type: AppSnackBarType.success,
+                );
               }
             },
           ),
@@ -225,10 +226,7 @@ class _RequestStatusCard extends StatelessWidget {
           if (isChecking)
             SizedBox.square(
               dimension: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: color,
-              ),
+              child: CircularProgressIndicator(strokeWidth: 2, color: color),
             ),
         ],
       ),

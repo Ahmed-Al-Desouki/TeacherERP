@@ -25,6 +25,24 @@ class ApiConstants {
   static const String logoutAll = 'Auth/logout-all';
   static const String sessions = 'Sessions';
   static const String teacherRequests = 'TeacherRequests';
+  static const String myTeachers = 'Teachers/mine';
+  static const String currentTeacher = 'Teachers/current';
+  static const String currentTeacherSettings = 'Teachers/current/settings';
+  static const String currentTeacherProfile = 'Teachers/current/profile';
+  static const String team = 'Team';
+  static const String teamAssistants = 'Team/assistants';
+  static const String attendanceSettings = 'Attendance/settings';
+  static const String myCenters = 'Centers/mine';
+  static const String centers = 'Centers';
+  static const String directorySearch = 'Directory/search';
+  static const String teacherDashboard = 'dashboard/teacher';
+  static const String administratorDashboard = 'dashboard/administrator';
+  static const String administrationCreateTeacher = 'Administration/teachers';
+  static const String administrationCreateCenter = 'Administration/centers';
+  static const String administrationCenterTeachers = 'Administration/centers';
+  static const String administrationTeacherRequests =
+      'Administration/teacher-requests';
+  static const String notifications = 'Notifications';
 
   // Secure Storage Keys
   static const String tokenKey = 'access_token';

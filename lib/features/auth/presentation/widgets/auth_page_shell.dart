@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/responsive_helper.dart';
 import '../../widgets/auth_header.dart';
 import '../../widgets/auth_footer.dart';
+import 'onboarding_logout_action.dart';
 
 class AuthPageShell extends StatelessWidget {
   const AuthPageShell({
@@ -11,12 +12,14 @@ class AuthPageShell extends StatelessWidget {
     required this.subtitle,
     required this.child,
     this.overlapWidget,
+    this.showLogoutAction = false,
   });
 
   final String title;
   final String subtitle;
   final Widget child;
   final Widget? overlapWidget;
+  final bool showLogoutAction;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,13 @@ class AuthPageShell extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            AuthHeader(title: title, subtitle: subtitle),
+            AuthHeader(
+              title: title,
+              subtitle: subtitle,
+              trailingAction: showLogoutAction
+                  ? const OnboardingLogoutAction()
+                  : null,
+            ),
             Transform.translate(
               offset: const Offset(0, -24),
               child: Center(

@@ -201,10 +201,10 @@ class _StudentRegistrationScreenState extends State<StudentRegistrationScreen> {
       final bytes = await picked.readAsBytes();
       if (!mounted) return;
       if (bytes.length > 5 * 1024 * 1024) {
-        showSnackBar(
+        showAppSnackBar(
           context,
           message: strings.profileImageTooLarge,
-          isError: true,
+          type: AppSnackBarType.error,
         );
         return;
       }
@@ -214,10 +214,10 @@ class _StudentRegistrationScreenState extends State<StudentRegistrationScreen> {
       });
     } on PlatformException {
       if (mounted) {
-        showSnackBar(
+        showAppSnackBar(
           context,
           message: strings.profileImagePickFailed,
-          isError: true,
+          type: AppSnackBarType.error,
         );
       }
     }
