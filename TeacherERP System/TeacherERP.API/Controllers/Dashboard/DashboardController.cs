@@ -17,9 +17,9 @@ public sealed class DashboardController : BaseApiController
 
     [HttpGet("teacher")]
     [Authorize(Policy = AuthPolicies.TenantOwner)]
-    public async Task<IActionResult> GetTeacherDashboard(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetTeacherDashboard([FromQuery] Guid? centerId, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetTeacherDashboardQuery(), cancellationToken);
+        var result = await _mediator.Send(new GetTeacherDashboardQuery(centerId), cancellationToken);
         return ToResponse(result);
     }
 

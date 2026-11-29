@@ -9,6 +9,7 @@ using TeacherERP.Application.Features.Team.RemoveAssistant;
 using TeacherERP.Application.Features.Team.ResendWelcome;
 using TeacherERP.Application.Features.Team.SetAssistantSuspension;
 using TeacherERP.Application.Features.Team.SetFinancialDelegation;
+using TeacherERP.Application.Features.Team.SetAssistantCenters;
 
 namespace TeacherERP.API.Controllers
 {
@@ -58,6 +59,14 @@ namespace TeacherERP.API.Controllers
             return ToResponse(result, new { Message = "The financial delegation was updated." });
         }
 
+        [HttpPut("{userId:guid}/centers")]
+        [Authorize(Policy = AuthPolicies.TenantOwner)]
+        public async Task<IActionResult> SetAssistantCenters(Guid userId, [FromBody] SetAssistantCentersRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(new SetAssistantCentersCommand(userId, request.CenterIds), cancellationToken);
+            return ToResponse(result);
+        }
+
         // إيقاف مؤقت: المساعد يُمنع فوراً عند هذا المدرس فقط
         [HttpPost("{userId:guid}/suspend")]
         [Authorize(Policy = AuthPolicies.TenantOwner)]
@@ -84,4 +93,6 @@ namespace TeacherERP.API.Controllers
             return ToResponse(result, new { Message = "The assistant was removed from your team." });
         }
     }
+
+    public sealed record SetAssistantCentersRequest(IReadOnlyList<Guid> CenterIds);
 }

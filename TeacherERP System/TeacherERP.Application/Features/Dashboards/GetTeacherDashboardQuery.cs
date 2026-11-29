@@ -3,4 +3,4 @@ using TeacherERP.Domain.Shared;
 
 namespace TeacherERP.Application.Features.Dashboards;
 
-public sealed record GetTeacherDashboardQuery : IRequest<Result<TeacherDashboardDto>>;
+public sealed record GetTeacherDashboardQuery(Guid? CenterId = null) : IRequest<Result<TeacherDashboardDto>>;

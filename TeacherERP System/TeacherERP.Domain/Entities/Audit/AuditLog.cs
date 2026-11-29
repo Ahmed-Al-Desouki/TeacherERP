@@ -70,6 +70,7 @@ namespace TeacherERP.Domain.Entities
         AssistantSuspended,
         AssistantUnsuspended,
         AssistantRemoved,
+        AssistantCenterScopeUpdated,
         SessionCancelled,
         SessionRestored,
         SessionBulkCancelled,

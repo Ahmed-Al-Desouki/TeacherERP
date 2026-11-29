@@ -25,8 +25,14 @@ namespace TeacherERP.Application.Features.Team.GetTeam
             }
 
             var items = await _teamRepository.GetAssistantsAsync(cancellationToken);
+            var result = new List<TeamMemberDto>(items.Count);
+            foreach (var item in items)
+            {
+                var centerIds = await _teamRepository.GetAssistantCenterIdsAsync(item.UserId, cancellationToken);
+                result.Add(TeamMemberDto.From(item with { CenterIds = centerIds }));
+            }
 
-            return Result<List<TeamMemberDto>>.Success(items.Select(TeamMemberDto.From).ToList());
+            return Result<List<TeamMemberDto>>.Success(result);
         }
     }
 }

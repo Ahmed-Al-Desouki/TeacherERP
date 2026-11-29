@@ -13,7 +13,7 @@ namespace TeacherERP.Application.Interfaces
     {
         void Add(Group group);
 
-        // للعرض فقط (بدون تتبع) مع حصص القالب بصفحات: كل مجموعات المدرس الحالي (المدرس ومساعدوه يرونها كلها). مرتبة بالاسم ثم الـ Id
+        // للعرض فقط (بدون تتبع) مع حصص القالب بصفحات: كل مجموعات المدرس الحالي، أو مراكز المساعد المعيّنة له.
         Task<PagedResult<Group>> GetPageWithSlotsAsync(PageRequest page, CancellationToken cancellationToken);
 
         // لتوليد الحصص

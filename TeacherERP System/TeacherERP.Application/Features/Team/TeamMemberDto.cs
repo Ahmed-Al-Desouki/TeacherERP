@@ -12,9 +12,11 @@ namespace TeacherERP.Application.Features.Team
         MembershipStatus Status,
         bool HasFinancialDelegation,
         bool IsActivated,
-        DateTime JoinedAt)
+        DateTime JoinedAt,
+        IReadOnlyList<Guid> CenterIds)
     {
         public static TeamMemberDto From(TeamMemberItem item)
-            => new(item.UserId, item.FullName, item.Email, item.Status, item.HasFinancialDelegation, item.IsActivated, item.JoinedAt);
+            => new(item.UserId, item.FullName, item.Email, item.Status, item.HasFinancialDelegation, item.IsActivated, item.JoinedAt,
+                item.CenterIds ?? Array.Empty<Guid>());
     }
 }

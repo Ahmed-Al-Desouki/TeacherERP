@@ -124,7 +124,11 @@ namespace TeacherERP.API.Security
                 return TenantErrors.InsufficientRole;
             }
 
-            _currentTenant.Set(new TenantContext(membership.TenantId, membership.Role, membership.MemberStatus));
+            var allowedCenterIds = membership.Role == TenantRole.Assistant
+                ? await _tenantRepository.GetAssistantCenterIdsAsync(membership.TenantId, userId, cancellationToken)
+                : Array.Empty<Guid>();
+            _currentTenant.Set(new TenantContext(membership.TenantId, membership.Role, membership.MemberStatus,
+                userId, allowedCenterIds));
             return null;
         }
     }

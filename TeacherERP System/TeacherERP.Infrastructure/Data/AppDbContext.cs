@@ -33,11 +33,14 @@ namespace TeacherERP.Infrastructure.Data
 
         // السنتر الحالي للفلتر العام (يُقرأ لكل Query، وGuid.Empty يعني لا سنتر فلا نتائج)
         private Guid CurrentTenantId => _currentTenant?.TenantId ?? Guid.Empty;
+        private bool IsAssistant => _currentTenant?.Current?.Role == TenantRole.Assistant;
+        private IReadOnlyCollection<Guid> AllowedCenterIds => _currentTenant?.Current?.CenterIds ?? Array.Empty<Guid>();
 
         // تسجيل الجداول في قاعدة البيانات
         public DbSet<LoginSession> LoginSessions { get; set; }
         public DbSet<Tenant> Tenants { get; set; }
         public DbSet<TenantMember> TenantMembers { get; set; }
+        public DbSet<AssistantCenterAccess> AssistantCenterAccesses { get; set; }
         public DbSet<Center> Centers { get; set; }
         public DbSet<CenterTeacher> CenterTeachers { get; set; }
         public DbSet<CenterJoinRequest> CenterJoinRequests { get; set; }
@@ -58,6 +61,7 @@ namespace TeacherERP.Infrastructure.Data
         public DbSet<PlatformCommission> PlatformCommissions { get; set; }
         public DbSet<PlatformCommissionSettings> PlatformCommissionSettings { get; set; }
         public DbSet<FinancialObligation> FinancialObligations { get; set; }
+        public DbSet<FinancialPaymentAllocation> FinancialPaymentAllocations { get; set; }
         public DbSet<MonthlySubscription> MonthlySubscriptions { get; set; }
         public DbSet<TeacherPaymentSettings> TeacherPaymentSettings { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
@@ -213,6 +217,16 @@ namespace TeacherERP.Infrastructure.Data
 
                 entity.HasIndex(m => new { m.TenantId, m.UserId }).IsUnique();
                 entity.HasIndex(m => m.UserId);
+            });
+
+            builder.Entity<AssistantCenterAccess>(entity =>
+            {
+                entity.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.AssistantUserId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne<Center>().WithMany().HasForeignKey(x => x.CenterId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.GrantedByUserId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(x => new { x.TenantId, x.AssistantUserId, x.CenterId }).IsUnique();
+                entity.HasIndex(x => new { x.TenantId, x.CenterId });
             });
 
             // سر الحضور: طول ثابت (32 بايت Hex)
@@ -605,6 +619,18 @@ namespace TeacherERP.Infrastructure.Data
                 entity.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
             });
 
+            builder.Entity<FinancialPaymentAllocation>(entity =>
+            {
+                entity.Property(x => x.Amount).HasPrecision(18, 2);
+                entity.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<Transaction>().WithMany().HasForeignKey(x => x.TransactionId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<FinancialObligation>().WithMany().HasForeignKey(x => x.FinancialObligationId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne<Group>().WithMany().HasForeignKey(x => x.GroupId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(x => new { x.TransactionId, x.GroupId });
+                entity.HasIndex(x => new { x.FinancialObligationId, x.TransactionId }).IsUnique();
+                entity.HasIndex(x => new { x.TenantId, x.GroupId, x.CreatedAt });
+            });
+
             builder.Entity<MonthlySubscription>(entity =>
             {
                 entity.Property(x => x.Amount).HasPrecision(18, 2);
@@ -616,6 +642,7 @@ namespace TeacherERP.Infrastructure.Data
 
             // فلتر عزل السناتر على كل كيان يطبّق ITenantOwned (تلقائي، فلا يُنسى كيان جديد)
             ApplyTenantQueryFilters(builder);
+            ApplyCenterScopeFilters(builder);
 
             // آخر خطوة: تطبيق قاعدة UTC على كل خصائص DateTime في كل الكيانات
             ApplyUtcDateTimeConverters(builder);
@@ -641,6 +668,30 @@ namespace TeacherERP.Infrastructure.Data
         {
             builder.Entity<TEntity>()
                 .HasQueryFilter(e => EF.Property<Guid>(e, nameof(ITenantOwned.TenantId)) == CurrentTenantId);
+        }
+
+        private void ApplyCenterScopeFilters(ModelBuilder builder)
+        {
+            builder.Entity<Group>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(x.CenterId)));
+            builder.Entity<GroupScheduleSlot>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(x.Group.CenterId)));
+            builder.Entity<GroupEnrollment>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(x.Group.CenterId)));
+            builder.Entity<EnrollmentRequest>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(x.Group.CenterId)));
+            builder.Entity<GroupAdminRequest>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(x.Group.CenterId)));
+            builder.Entity<Session>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(x.Group.CenterId)));
+            builder.Entity<AttendanceRecord>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(x.Session.Group.CenterId)));
+            builder.Entity<FinancialObligation>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(Groups
+                .Where(group => group.Id == x.GroupId).Select(group => group.CenterId).FirstOrDefault())));
+            builder.Entity<MonthlySubscription>().HasQueryFilter(x => x.TenantId == CurrentTenantId
+                && (!IsAssistant || AllowedCenterIds.Contains(Groups
+                    .Where(group => group.Id == x.GroupId).Select(group => group.CenterId).FirstOrDefault())));
         }
 
         // شبكة أمان للكتابة: لو في سنتر محدد، يُمنع حفظ أي كيان تابع لسنتر آخر

@@ -104,6 +104,8 @@ public sealed class FinanceAuthorizationIntegrationTests : IClassFixture<CustomW
             var assistantMembership = TenantMember.Create(teacher.TenantId, assistant.Id, TenantRole.Assistant);
             assistantMembership.SetFinancialDelegation(true);
             db.TenantMembers.Add(assistantMembership);
+            db.AssistantCenterAccesses.Add(AssistantCenterAccess.Create(
+                teacher.TenantId, assistant.Id, teacher.CenterId, teacher.OwnerId));
             var group = await db.Groups.IgnoreQueryFilters().SingleAsync(x => x.Id == teacher.GroupId);
             group.UpdatePricing(50m, 500m);
             studentId = await TestData.AddStudentAsync(db, teacher.TenantId, teacher.GroupId);

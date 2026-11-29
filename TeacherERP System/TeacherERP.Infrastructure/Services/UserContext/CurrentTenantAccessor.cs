@@ -14,7 +14,11 @@ namespace TeacherERP.Infrastructure.Services
             ArgumentNullException.ThrowIfNull(context);
 
             // التكرار بنفس القيمة مقبول (أكثر من Policy في نفس الطلب)، أما تغيير السنتر فخطأ برمجي خطير
-            if (Current is not null && Current != context)
+            if (Current is not null && (Current.TenantId != context.TenantId
+                || Current.Role != context.Role
+                || Current.MemberStatus != context.MemberStatus
+                || Current.UserId != context.UserId
+                || !Current.CenterIds.OrderBy(id => id).SequenceEqual(context.CenterIds.OrderBy(id => id))))
             {
                 throw new InvalidOperationException("The current center was already set for this scope and cannot be changed.");
             }

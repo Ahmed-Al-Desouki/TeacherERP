@@ -252,6 +252,46 @@ namespace TeacherERP.Infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("TeacherERP.Domain.Entities.AssistantCenterAccess", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssistantUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CenterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("GrantedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssistantUserId");
+
+                    b.HasIndex("CenterId");
+
+                    b.HasIndex("GrantedByUserId");
+
+                    b.HasIndex("TenantId", "CenterId");
+
+                    b.HasIndex("TenantId", "AssistantUserId", "CenterId")
+                        .IsUnique();
+
+                    b.ToTable("AssistantCenterAccesses");
+                });
+
             modelBuilder.Entity("TeacherERP.Domain.Entities.AttendanceRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -643,6 +683,48 @@ namespace TeacherERP.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("FinancialObligations");
+                });
+
+            modelBuilder.Entity("TeacherERP.Domain.Entities.FinancialPaymentAllocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("FinancialObligationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TransactionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("FinancialObligationId", "TransactionId")
+                        .IsUnique();
+
+                    b.HasIndex("TransactionId", "GroupId");
+
+                    b.HasIndex("TenantId", "GroupId", "CreatedAt");
+
+                    b.ToTable("FinancialPaymentAllocations");
                 });
 
             modelBuilder.Entity("TeacherERP.Domain.Entities.Group", b =>
@@ -1904,6 +1986,33 @@ namespace TeacherERP.Infrastructure.Migrations
                     b.Navigation("Guardian");
                 });
 
+            modelBuilder.Entity("TeacherERP.Domain.Entities.AssistantCenterAccess", b =>
+                {
+                    b.HasOne("TeacherERP.Domain.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssistantUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TeacherERP.Domain.Entities.Center", null)
+                        .WithMany()
+                        .HasForeignKey("CenterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TeacherERP.Domain.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("GrantedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TeacherERP.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TeacherERP.Domain.Entities.AttendanceRecord", b =>
                 {
                     b.HasOne("TeacherERP.Domain.Entities.Session", null)
@@ -2033,6 +2142,33 @@ namespace TeacherERP.Infrastructure.Migrations
                     b.HasOne("TeacherERP.Domain.Entities.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TeacherERP.Domain.Entities.FinancialPaymentAllocation", b =>
+                {
+                    b.HasOne("TeacherERP.Domain.Entities.FinancialObligation", null)
+                        .WithMany()
+                        .HasForeignKey("FinancialObligationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TeacherERP.Domain.Entities.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TeacherERP.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TeacherERP.Domain.Entities.Transaction", null)
+                        .WithMany()
+                        .HasForeignKey("TransactionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

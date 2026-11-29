@@ -11,10 +11,12 @@ namespace TeacherERP.Infrastructure.Repositories
     public class AttendanceRepository : IAttendanceRepository
     {
         private readonly AppDbContext _context;
+        private readonly ICurrentTenantAccessor _currentTenant;
 
-        public AttendanceRepository(AppDbContext context)
+        public AttendanceRepository(AppDbContext context, ICurrentTenantAccessor currentTenant)
         {
             _context = context;
+            _currentTenant = currentTenant;
         }
 
         // ---- عبر المدرسين بقصد (IgnoreQueryFilters) مع tenantId صريح، لأن الطالب ليس عضواً بعد ----
@@ -33,6 +35,8 @@ namespace TeacherERP.Infrastructure.Repositories
             Guid tenantId, DateTime nowUtc, int earlyMinutes, Guid? onlyGroupId, CancellationToken cancellationToken)
         {
             var startLimit = nowUtc.AddMinutes(earlyMinutes);
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
+            var allowedCenterIds = _currentTenant.Current?.CenterIds.ToArray() ?? Array.Empty<Guid>();
 
             return (from s in _context.Sessions.IgnoreQueryFilters().AsNoTracking()
                     join g in _context.Groups.IgnoreQueryFilters().AsNoTracking() on s.GroupId equals g.Id
@@ -40,6 +44,7 @@ namespace TeacherERP.Infrastructure.Repositories
                     where s.TenantId == tenantId
                           && !s.IsCancelled
                           && g.IsActive
+                          && (!assistantScope || allowedCenterIds.Contains(g.CenterId))
                           && s.StartTime <= startLimit
                           && s.EndTime >= nowUtc
                           && (onlyGroupId == null || g.Id == onlyGroupId)
@@ -51,10 +56,13 @@ namespace TeacherERP.Infrastructure.Repositories
 
         public Task<AttendanceRecord?> GetRecordAsync(Guid sessionId, Guid studentId, CancellationToken cancellationToken)
         {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
             return _context.AttendanceRecords
                 .IgnoreQueryFilters()
                 .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.SessionId == sessionId && a.StudentId == studentId, cancellationToken);
+                .FirstOrDefaultAsync(a => a.SessionId == sessionId && a.StudentId == studentId
+                    && (!assistantScope
+                        || _context.Sessions.Any(session => session.Id == a.SessionId)), cancellationToken);
         }
 
         public async Task<AttendanceRecord?> SaveChangesForAttendanceAsync(
@@ -84,6 +92,7 @@ namespace TeacherERP.Infrastructure.Repositories
         {
             var from = nowUtc.AddDays(-windowDays);
             var to = nowUtc.AddDays(windowDays);
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
 
             // حصة لم يحضرها الطالب فعلاً (لا سجل حضور له فيها غير "غائب")، ولم يعوّضها بحضور آخر
             var candidates = await _context.Sessions
@@ -91,6 +100,8 @@ namespace TeacherERP.Infrastructure.Repositories
                 .AsNoTracking()
                 .Where(s => s.TenantId == tenantId
                             && s.GroupId == groupId
+                            && (!assistantScope
+                                || _context.Groups.Any(group => group.Id == s.GroupId))
                             && !s.IsCancelled
                             && s.StartTime >= from
                             && s.StartTime <= to

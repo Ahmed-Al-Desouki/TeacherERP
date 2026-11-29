@@ -4,7 +4,8 @@ using TeacherERP.Application.Common;
 namespace TeacherERP.Application.Interfaces
 {
     public sealed record FinancialSessionInfo(Guid TenantId, Guid StudentId, Guid GroupId, Guid SessionId,
-        string GroupName, string TenantTimeZoneId, DateTime SessionStartUtc, decimal? PerSessionPrice, decimal? MonthlyPrice);
+        string GroupName, string TenantTimeZoneId, DateTime SessionStartUtc, decimal? PerSessionPrice,
+        decimal? MonthlyPrice, Guid CenterId);
     public sealed record FinancialTransactionInfo(Guid Id, decimal Amount, PaymentType Type, TransactionStatus Status,
         DateTime CreatedAt, Guid? RelatedSessionId);
     public sealed record PendingExternalPaymentItem(Guid Id, Guid StudentId, string StudentName, string? ProfileImageUrl, decimal Amount,
@@ -27,10 +28,10 @@ namespace TeacherERP.Application.Interfaces
     public sealed record MonthlyCollectionItem(Guid TransactionId, Guid TenantId, string TenantName,
         Guid TeacherId, string TeacherName, Guid StudentId, string StudentName, PaymentType Type,
         string Method, TransactionStatus Status, decimal Amount, decimal RefundedAmount, DateTime CreatedAt,
-        DateTime? UpdatedAt, DateTime OccurredAtUtc, Guid? RelatedSessionId);
+        DateTime? UpdatedAt, DateTime OccurredAtUtc, Guid? RelatedSessionId, Guid? CenterId = null);
     public sealed record MonthlyOutstandingDebtItem(Guid TenantId, string TenantName, Guid TeacherId,
         string TeacherName, Guid StudentId, string StudentName, Guid SessionId, string GroupName,
-        DateTime SessionStartUtc, decimal Amount, decimal PaidAmount, decimal OutstandingAmount);
+        DateTime SessionStartUtc, decimal Amount, decimal PaidAmount, decimal OutstandingAmount, Guid? CenterId = null);
     public sealed record MonthlyCollectionReport(int Year, int Month, MonthlyCollectionTotals Totals,
         IReadOnlyList<MonthlyPaymentMethodSummary> ByMethodAndType,
         PagedResult<MonthlyCollectionItem> Transactions,
@@ -53,6 +54,7 @@ namespace TeacherERP.Application.Interfaces
         void AddObligation(FinancialObligation obligation);
         void AddSubscription(MonthlySubscription subscription);
         void AddPayment(Transaction transaction);
+        void AddPaymentAllocation(FinancialPaymentAllocation allocation);
 
         Task<TeacherPaymentSettings?> GetTeacherPaymentSettingsAsync(Guid tenantId, CancellationToken cancellationToken);
         void AddTeacherPaymentSettings(TeacherPaymentSettings settings);
@@ -87,15 +89,15 @@ namespace TeacherERP.Application.Interfaces
             CancellationToken cancellationToken);
         void AddPlatformCommission(PlatformCommission commission);
         Task<PagedResult<PlatformCommissionItem>> GetPlatformCommissionsPageAsync(int year, int month,
-            bool unsettledOnly, PageRequest page, CancellationToken cancellationToken, Guid? tenantId = null);
+            bool unsettledOnly, PageRequest page, CancellationToken cancellationToken, Guid? tenantId = null, Guid? centerId = null);
         Task<List<PlatformCommissionSummary>> GetPlatformCommissionSummariesAsync(int year, int month,
-            CancellationToken cancellationToken, Guid? tenantId = null);
+            CancellationToken cancellationToken, Guid? tenantId = null, Guid? centerId = null);
         Task<List<PlatformCommission>> GetUnsettledPlatformCommissionsAsync(Guid tenantId,
             DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken);
         Task<PlatformCommissionSettings?> GetPlatformCommissionSettingsAsync(CancellationToken cancellationToken);
         void AddPlatformCommissionSettings(PlatformCommissionSettings settings);
         Task<MonthlyCollectionReport> GetMonthlyCollectionReportAsync(int year, int month,
             PageRequest transactionPage, PageRequest debtPage, CancellationToken cancellationToken,
-            Guid? tenantId = null);
+            Guid? tenantId = null, Guid? centerId = null);
     }
 }

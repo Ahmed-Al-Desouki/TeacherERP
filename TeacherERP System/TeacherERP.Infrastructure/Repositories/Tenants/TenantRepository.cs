@@ -26,6 +26,13 @@ namespace TeacherERP.Infrastructure.Repositories
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyList<Guid>> GetAssistantCenterIdsAsync(Guid tenantId, Guid assistantUserId, CancellationToken cancellationToken)
+        {
+            return await _context.AssistantCenterAccesses.IgnoreQueryFilters().AsNoTracking()
+                .Where(x => x.TenantId == tenantId && x.AssistantUserId == assistantUserId)
+                .Select(x => x.CenterId).Distinct().ToListAsync(cancellationToken);
+        }
+
         public Task<Tenant?> GetByIdAsync(Guid tenantId, CancellationToken cancellationToken)
         {
             return _context.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken);

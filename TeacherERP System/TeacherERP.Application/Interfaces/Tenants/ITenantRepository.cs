@@ -10,6 +10,9 @@ namespace TeacherERP.Application.Interfaces
         // null لو المستخدم مش عضو أو السنتر غير موجود (نفس النتيجة عمداً، حتى لا نكشف وجود سناتر)
         Task<TenantMembershipInfo?> GetMembershipAsync(Guid userId, Guid tenantId, CancellationToken cancellationToken);
 
+        // السناتر الممنوحة للمساعد داخل مساحة المدرس الحالية فقط
+        Task<IReadOnlyList<Guid>> GetAssistantCenterIdsAsync(Guid tenantId, Guid assistantUserId, CancellationToken cancellationToken);
+
         // مساحة المدرس متتبَّعة للتعديل. الحفظ يتم عبر IUnitOfWork
         Task<Tenant?> GetByIdAsync(Guid tenantId, CancellationToken cancellationToken);
 

@@ -12,6 +12,7 @@ namespace TeacherERP.Application.Features.Students.UnsuspendStudent
         private readonly ICurrentUserService _currentUser;
         private readonly ICurrentTenantAccessor _currentTenant;
         private readonly IEnrollmentRepository _enrollmentRepository;
+        private readonly IStudentRepository _studentRepository;
         private readonly IAuditRepository _auditRepository;
         private readonly INotificationService _notificationService;
         private readonly IUnitOfWork _unitOfWork;
@@ -20,6 +21,7 @@ namespace TeacherERP.Application.Features.Students.UnsuspendStudent
             ICurrentUserService currentUser,
             ICurrentTenantAccessor currentTenant,
             IEnrollmentRepository enrollmentRepository,
+            IStudentRepository studentRepository,
             IAuditRepository auditRepository,
             INotificationService notificationService,
             IUnitOfWork unitOfWork)
@@ -27,6 +29,7 @@ namespace TeacherERP.Application.Features.Students.UnsuspendStudent
             _currentUser = currentUser;
             _currentTenant = currentTenant;
             _enrollmentRepository = enrollmentRepository;
+            _studentRepository = studentRepository;
             _auditRepository = auditRepository;
             _notificationService = notificationService;
             _unitOfWork = unitOfWork;
@@ -46,6 +49,12 @@ namespace TeacherERP.Application.Features.Students.UnsuspendStudent
 
             var member = await _enrollmentRepository.GetMemberAsync(tenant.TenantId, request.StudentId, cancellationToken);
             if (member is null || member.Role != TenantRole.Student)
+            {
+                return Result<bool>.Failure(StudentErrors.NotFound);
+            }
+
+            if (tenant.Role == TenantRole.Assistant
+                && await _studentRepository.GetStudentDetailsAsync(request.StudentId, cancellationToken) is null)
             {
                 return Result<bool>.Failure(StudentErrors.NotFound);
             }

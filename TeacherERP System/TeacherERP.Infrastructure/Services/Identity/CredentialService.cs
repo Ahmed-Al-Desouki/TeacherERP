@@ -100,6 +100,9 @@ namespace TeacherERP.Infrastructure.Services
             return Result<bool>.Success(true);
         }
 
+        public Task<bool> HasPasswordAsync(ApplicationUser user) =>
+            _userManager.HasPasswordAsync(user);
+
         public async Task<Result<bool>> ChangePasswordAsync(ApplicationUser user, string currentPassword, string newPassword, CancellationToken cancellationToken)
         {
             // نفس حماية الدخول: توكن مسروق لا يُستخدم لتخمين الباسورد الحالي

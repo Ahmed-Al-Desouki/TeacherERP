@@ -14,6 +14,9 @@ namespace TeacherERP.Application.Interfaces
         // إضافة كلمة مرور أولى لحساب مرتبط بـ Google ولا يملك كلمة مرور محلية
         Task<Result<bool>> SetPasswordAsync(ApplicationUser user, string newPassword, CancellationToken cancellationToken);
 
+        // يحدد ما إذا كان المستخدم ما زال يحتاج إلى تعيين كلمة مرور محلية أولى.
+        Task<bool> HasPasswordAsync(ApplicationUser user);
+
         // تغيير الباسورد للمسجّل دخوله بالباسورد الحالي (لا يعمل لحساب بلا باسورد)
         Task<Result<bool>> ChangePasswordAsync(ApplicationUser user, string currentPassword, string newPassword, CancellationToken cancellationToken);
     }

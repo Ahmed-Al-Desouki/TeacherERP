@@ -12,36 +12,45 @@ public sealed class TeacherPlatformCommissionsController : BaseApiController
 {
     private readonly ICurrentTenantAccessor _tenant;
     private readonly IPlatformCommissionService _commissions;
+    private readonly ICenterRepository _centers;
 
     public TeacherPlatformCommissionsController(ICurrentTenantAccessor tenant,
-        IPlatformCommissionService commissions)
+        IPlatformCommissionService commissions, ICenterRepository centers)
     {
         _tenant = tenant;
         _commissions = commissions;
+        _centers = centers;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetMonth([FromQuery] int year, [FromQuery] int month,
         [FromQuery] bool unsettledOnly = false, [FromQuery] int page = 1,
-        [FromQuery] int pageSize = PageRequest.DefaultPageSize, CancellationToken cancellationToken = default)
+        [FromQuery] int pageSize = PageRequest.DefaultPageSize, [FromQuery] Guid? centerId = null,
+        CancellationToken cancellationToken = default)
     {
         if (year is < 2000 or > 9999 || month is < 1 or > 12 || page < 1
             || pageSize is < 1 or > PageRequest.MaxPageSize)
             return ToErrorResponse("Finance.InvalidCommissionPeriod", "A valid month and page are required.");
 
+        if (centerId.HasValue && !await _centers.IsActiveTeacherAtAsync(centerId.Value, _tenant.TenantId, cancellationToken))
+            return ToErrorResponse("Tenant.Forbidden", "The selected center is not available in this teacher space.");
+
         var result = await _commissions.GetTeacherPageAsync(_tenant.TenantId, year, month,
-            unsettledOnly, new PageRequest(page, pageSize), cancellationToken);
+            unsettledOnly, new PageRequest(page, pageSize), cancellationToken, centerId);
         return Ok(result);
     }
 
     [HttpGet("summary")]
     public async Task<IActionResult> GetSummary([FromQuery] int year, [FromQuery] int month,
-        CancellationToken cancellationToken)
+        [FromQuery] Guid? centerId = null, CancellationToken cancellationToken = default)
     {
         if (year is < 2000 or > 9999 || month is < 1 or > 12)
             return ToErrorResponse("Finance.InvalidCommissionPeriod", "A valid month is required.");
 
-        var summary = (await _commissions.GetSummariesAsync(year, month, cancellationToken, _tenant.TenantId))
+        if (centerId.HasValue && !await _centers.IsActiveTeacherAtAsync(centerId.Value, _tenant.TenantId, cancellationToken))
+            return ToErrorResponse("Tenant.Forbidden", "The selected center is not available in this teacher space.");
+
+        var summary = (await _commissions.GetSummariesAsync(year, month, cancellationToken, _tenant.TenantId, centerId))
             .SingleOrDefault();
         if (summary is not null) return Ok(summary);
         return Ok(new

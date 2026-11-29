@@ -13,36 +13,55 @@ public sealed class DashboardRepository : IDashboardRepository
 
     public async Task<TeacherDashboardOperationalStats> GetTeacherStatsAsync(
         Guid tenantId, DateTime dayStartUtc, DateTime dayEndUtc, DateTime nowUtc,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, Guid? centerId = null)
     {
         var activeGroups = await _context.Groups
-            .CountAsync(group => group.TenantId == tenantId && group.IsActive, cancellationToken);
+            .CountAsync(group => group.TenantId == tenantId && group.IsActive
+                && (centerId == null || group.CenterId == centerId.Value), cancellationToken);
 
         var activeStudents = await _context.TenantMembers
             .CountAsync(member => member.TenantId == tenantId
                 && member.Role == TenantRole.Student
                 && member.Status == MembershipStatus.Active
-                && member.User.Status == StudentStatus.Active, cancellationToken);
+                && member.User.Status == StudentStatus.Active
+                && (centerId == null || _context.GroupEnrollments.Any(enrollment => enrollment.StudentId == member.UserId
+                    && enrollment.Status == EnrollmentStatus.Active
+                    && _context.Groups.Any(group => group.Id == enrollment.GroupId && group.CenterId == centerId.Value))),
+                cancellationToken);
 
         var sessionsToday = await _context.Sessions
             .CountAsync(session => session.TenantId == tenantId
                 && !session.IsCancelled
                 && session.StartTime >= dayStartUtc
-                && session.StartTime < dayEndUtc, cancellationToken);
+                && session.StartTime < dayEndUtc
+                && (centerId == null || _context.Groups.Any(group => group.Id == session.GroupId && group.CenterId == centerId.Value)),
+                cancellationToken);
 
         var pendingEnrollmentRequests = await _context.EnrollmentRequests
             .CountAsync(request => request.TenantId == tenantId
-                && request.Status == EnrollmentRequestStatus.Pending, cancellationToken);
+                && request.Status == EnrollmentRequestStatus.Pending
+                && (centerId == null || _context.Groups.Any(group => group.Id == request.GroupId && group.CenterId == centerId.Value)),
+                cancellationToken);
 
         var pendingPaymentReviews = await _context.Transactions
             .CountAsync(transaction => transaction.TenantId == tenantId
-                && transaction.Status == TransactionStatus.PendingApproval, cancellationToken);
+                && transaction.Status == TransactionStatus.PendingApproval
+                && (centerId == null
+                    || (transaction.RelatedSessionId.HasValue && _context.Sessions.IgnoreQueryFilters().Any(session =>
+                        session.Id == transaction.RelatedSessionId.Value
+                        && _context.Groups.IgnoreQueryFilters().Any(group => group.Id == session.GroupId && group.CenterId == centerId.Value)))
+                    || (transaction.PaymentContextSessionId.HasValue && _context.Sessions.IgnoreQueryFilters().Any(session =>
+                        session.Id == transaction.PaymentContextSessionId.Value
+                        && _context.Groups.IgnoreQueryFilters().Any(group => group.Id == session.GroupId && group.CenterId == centerId.Value)))),
+                cancellationToken);
 
         var upcomingSessions = await _context.Sessions
             .AsNoTracking()
             .Where(session => session.TenantId == tenantId
                 && !session.IsCancelled
                 && session.StartTime >= nowUtc)
+                .Where(session => centerId == null || _context.Groups.Any(group =>
+                    group.Id == session.GroupId && group.CenterId == centerId.Value))
             .OrderBy(session => session.StartTime)
             .ThenBy(session => session.Id)
             .Take(5)

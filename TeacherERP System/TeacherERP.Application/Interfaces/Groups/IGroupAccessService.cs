@@ -6,7 +6,7 @@ namespace TeacherERP.Application.Interfaces
     public enum GroupAccessLevel { Staff, GroupAdmin }
 
     // صلاحية إدارة مجموعة (حضور ومحتوى) للمستخدم الحالي في المدرس الحالي:
-    // المدرس والمساعد على كل المجموعات، والطالب المسؤول على مجموعته فقط (وهو غير موقوف)
+    // المدرس على كل المجموعات، والمساعد على مراكزه المعيّنة، والطالب المسؤول على مجموعته فقط (وهو غير موقوف)
     public interface IGroupAccessService
     {
         Task<Result<GroupAccessLevel>> EnsureCanManageGroupAsync(Guid groupId, CancellationToken cancellationToken);

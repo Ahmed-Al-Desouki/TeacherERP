@@ -33,20 +33,20 @@ public sealed class PlatformCommissionService : IPlatformCommissionService
     }
 
     public Task<List<PlatformCommissionSummary>> GetSummariesAsync(int year, int month,
-        CancellationToken cancellationToken, Guid? tenantId = null)
+        CancellationToken cancellationToken, Guid? tenantId = null, Guid? centerId = null)
     {
         if (year is < 2000 or > 9999 || month is < 1 or > 12)
             throw new ArgumentOutOfRangeException(nameof(month), "A valid year and month are required.");
-        return _repository.GetPlatformCommissionSummariesAsync(year, month, cancellationToken, tenantId);
+        return _repository.GetPlatformCommissionSummariesAsync(year, month, cancellationToken, tenantId, centerId);
     }
 
     public Task<PagedResult<PlatformCommissionItem>> GetTeacherPageAsync(Guid tenantId, int year, int month,
-        bool unsettledOnly, PageRequest page, CancellationToken cancellationToken)
+        bool unsettledOnly, PageRequest page, CancellationToken cancellationToken, Guid? centerId = null)
     {
         if (tenantId == Guid.Empty || year is < 2000 or > 9999 || month is < 1 or > 12)
             throw new ArgumentOutOfRangeException(nameof(month), "A valid teacher and month are required.");
         return _repository.GetPlatformCommissionsPageAsync(year, month, unsettledOnly, page,
-            cancellationToken, tenantId);
+            cancellationToken, tenantId, centerId);
     }
 
     public Task<Result<PlatformCommissionCollectionRequestResult>> RequestMonthlyCollectionAsync(

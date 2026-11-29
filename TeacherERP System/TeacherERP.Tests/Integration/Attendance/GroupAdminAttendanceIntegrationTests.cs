@@ -136,6 +136,8 @@ public sealed class GroupAdminAttendanceIntegrationTests : IClassFixture<CustomW
             var assistant = ApplicationUser.CreateAssistant("Assistant", $"assistant-{Guid.NewGuid():N}@test.local");
             db.Users.Add(assistant);
             db.TenantMembers.Add(TenantMember.Create(s.Teacher.TenantId, assistant.Id, TenantRole.Assistant));
+            db.AssistantCenterAccesses.Add(AssistantCenterAccess.Create(
+                s.Teacher.TenantId, assistant.Id, s.Teacher.CenterId, s.Teacher.OwnerId));
             await db.SaveChangesAsync();
             assistantId = assistant.Id;
         });

@@ -22,6 +22,8 @@ public sealed class CompensationStaffIntegrationTests : IClassFixture<CustomWebA
             db.Users.Add(assistant);
             assistantId = assistant.Id;
             db.TenantMembers.Add(TenantMember.Create(teacher.TenantId, assistantId, TenantRole.Assistant));
+            db.AssistantCenterAccesses.Add(AssistantCenterAccess.Create(
+                teacher.TenantId, assistantId, teacher.CenterId, teacher.OwnerId));
             studentId = await TestData.AddStudentAsync(db, teacher.TenantId, teacher.GroupId);
             var groupId = await TestData.AddGroupAsync(db, teacher);
             var firstSession = await TestData.AddSessionAsync(db, teacher.TenantId, groupId, DateTime.UtcNow.AddDays(-2));

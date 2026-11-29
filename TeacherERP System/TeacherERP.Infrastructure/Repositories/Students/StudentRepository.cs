@@ -12,15 +12,18 @@ namespace TeacherERP.Infrastructure.Repositories
     public class StudentRepository : IStudentRepository
     {
         private readonly AppDbContext _context;
+        private readonly ICurrentTenantAccessor _currentTenant;
 
-        public StudentRepository(AppDbContext context)
+        public StudentRepository(AppDbContext context, ICurrentTenantAccessor currentTenant)
         {
             _context = context;
+            _currentTenant = currentTenant;
         }
 
         public async Task<PagedResult<StudentListItem>> GetStudentsPageAsync(
             MembershipStatus? status, Guid? groupId, PageRequest page, CancellationToken cancellationToken)
         {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
             var activeEnrollments = _context.GroupEnrollments
                 .AsNoTracking()
                 .Where(e => e.Status == EnrollmentStatus.Active);
@@ -30,6 +33,7 @@ namespace TeacherERP.Infrastructure.Repositories
                         from e in enrollments.DefaultIfEmpty()
                         where m.Role == TenantRole.Student
                               && (status == null || m.Status == status)
+                              && (!assistantScope || e != null)
                               && (groupId == null || e.GroupId == groupId)
                         orderby m.User.FullName, m.UserId
                         select new
@@ -104,6 +108,11 @@ namespace TeacherERP.Infrastructure.Repositories
                                       select new StudentActiveGroupItem(
                     studentGroup.Id, studentGroup.Name, enrollment.EnrolledAt))
                 .ToListAsync(cancellationToken);
+
+            if (_currentTenant.Current?.Role == TenantRole.Assistant && activeGroups.Count == 0)
+            {
+                return null;
+            }
 
             var completedProfileFields = 0;
             if (!string.IsNullOrWhiteSpace(student.PhoneNumber)) completedProfileFields++;

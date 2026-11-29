@@ -14,17 +14,20 @@ namespace TeacherERP.Application.Features.Users.Commands.Auth.GoogleSignIn
         private readonly IGoogleAuthService _googleAuthService;
         private readonly IUserAccountService _userAccountService;
         private readonly IExternalLoginService _externalLoginService;
+        private readonly ICredentialService _credentialService;
         private readonly ISessionManager _sessionManager;
 
         public GoogleSignInCommandHandler(
             IGoogleAuthService googleAuthService,
             IUserAccountService userAccountService,
             IExternalLoginService externalLoginService,
+            ICredentialService credentialService,
             ISessionManager sessionManager)
         {
             _googleAuthService = googleAuthService;
             _userAccountService = userAccountService;
             _externalLoginService = externalLoginService;
+            _credentialService = credentialService;
             _sessionManager = sessionManager;
         }
 
@@ -71,7 +74,9 @@ namespace TeacherERP.Application.Features.Users.Commands.Auth.GoogleSignIn
 
             // 6. إصدار الجلسة
             var response = await _sessionManager.IssueAsync(user, request.DeviceId, request.DeviceInfo, cancellationToken);
-            return Result<AuthResponseDto>.Success(response);
+            var requiresPasswordSetup = !await _credentialService.HasPasswordAsync(user);
+            return Result<AuthResponseDto>.Success(
+                response with { RequiresPasswordSetup = requiresPasswordSetup });
         }
     }
 }

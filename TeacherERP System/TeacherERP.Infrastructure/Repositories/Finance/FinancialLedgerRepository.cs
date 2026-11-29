@@ -10,19 +10,27 @@ namespace TeacherERP.Infrastructure.Repositories
     public sealed class FinancialLedgerRepository : IFinancialLedgerRepository
     {
         private readonly AppDbContext _context;
-        public FinancialLedgerRepository(AppDbContext context) => _context = context;
+        private readonly ICurrentTenantAccessor _currentTenant;
+        public FinancialLedgerRepository(AppDbContext context, ICurrentTenantAccessor currentTenant)
+        {
+            _context = context;
+            _currentTenant = currentTenant;
+        }
 
         public Task<FinancialSessionInfo?> GetSessionInfoAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken)
         {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
+            var allowedCenterIds = _currentTenant.Current?.CenterIds.ToArray() ?? Array.Empty<Guid>();
             return (from s in _context.Sessions.IgnoreQueryFilters().AsNoTracking()
                     join g in _context.Groups.IgnoreQueryFilters().AsNoTracking()
                         on new { s.TenantId, s.GroupId } equals new { g.TenantId, GroupId = g.Id }
                     where s.Id == sessionId && s.TenantId == tenantId && !s.IsCancelled
+                        && (!assistantScope || allowedCenterIds.Contains(g.CenterId))
                         && _context.TenantMembers.IgnoreQueryFilters().Any(m => m.TenantId == tenantId
                             && m.UserId == studentId && m.Role == TenantRole.Student)
                     select new FinancialSessionInfo(s.TenantId, studentId, s.GroupId, s.Id,
                         g.Name, _context.Tenants.Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).First(),
-                        s.StartTime, g.PerSessionPrice, g.MonthlyPrice))
+                        s.StartTime, g.PerSessionPrice, g.MonthlyPrice, g.CenterId))
                 .SingleOrDefaultAsync(cancellationToken);
         }
 
@@ -30,33 +38,101 @@ namespace TeacherERP.Infrastructure.Repositories
             _context.AttendanceRecords.IgnoreQueryFilters().AnyAsync(x => x.TenantId == tenantId && x.StudentId == studentId && x.SessionId == sessionId
                 && x.Status == AttendanceStatus.Present, cancellationToken);
 
-        public Task<List<FinancialObligation>> GetOutstandingObligationsAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken) =>
-            _context.FinancialObligations.IgnoreQueryFilters()
-                .Where(x => x.TenantId == tenantId && x.StudentId == studentId && x.PaidAmount < x.Amount)
+        public Task<List<FinancialObligation>> GetOutstandingObligationsAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken)
+        {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
+            var allowedCenterIds = _currentTenant.Current?.CenterIds.ToArray() ?? Array.Empty<Guid>();
+            return _context.FinancialObligations.IgnoreQueryFilters()
+                .Where(x => x.TenantId == tenantId && x.StudentId == studentId && x.PaidAmount < x.Amount
+                    && (!assistantScope || _context.Groups.IgnoreQueryFilters().Any(group =>
+                        group.Id == x.GroupId && allowedCenterIds.Contains(group.CenterId))))
                 .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
                 .ToListAsync(cancellationToken);
+        }
 
-        public Task<FinancialObligation?> GetObligationAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken) =>
-            _context.FinancialObligations.IgnoreQueryFilters().FirstOrDefaultAsync(x =>
-                x.TenantId == tenantId && x.StudentId == studentId && x.SessionId == sessionId, cancellationToken);
+        public Task<FinancialObligation?> GetObligationAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken)
+        {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
+            var allowedCenterIds = _currentTenant.Current?.CenterIds.ToArray() ?? Array.Empty<Guid>();
+            return _context.FinancialObligations.IgnoreQueryFilters().FirstOrDefaultAsync(x =>
+                x.TenantId == tenantId && x.StudentId == studentId && x.SessionId == sessionId
+                && (!assistantScope || _context.Groups.IgnoreQueryFilters().Any(group =>
+                    group.Id == x.GroupId && allowedCenterIds.Contains(group.CenterId))), cancellationToken);
+        }
 
-        public Task<bool> HasMonthlySubscriptionAsync(Guid tenantId, Guid studentId, Guid groupId, int year, int month, CancellationToken cancellationToken) =>
-            _context.MonthlySubscriptions.IgnoreQueryFilters().AnyAsync(x => x.TenantId == tenantId
+        public Task<bool> HasMonthlySubscriptionAsync(Guid tenantId, Guid studentId, Guid groupId, int year, int month, CancellationToken cancellationToken)
+        {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
+            var allowedCenterIds = _currentTenant.Current?.CenterIds.ToArray() ?? Array.Empty<Guid>();
+            return _context.MonthlySubscriptions.IgnoreQueryFilters().AnyAsync(x => x.TenantId == tenantId
                 && x.StudentId == studentId && x.GroupId == groupId && x.Year == year && x.Month == month
+                && (!assistantScope || _context.Groups.IgnoreQueryFilters().Any(group =>
+                    group.Id == x.GroupId && allowedCenterIds.Contains(group.CenterId)))
                 && _context.Transactions.IgnoreQueryFilters().Any(payment => payment.Id == x.PaymentTransactionId
                     && (payment.Status == TransactionStatus.Successful
                         || payment.Status == TransactionStatus.PartiallyRefunded
                         || payment.Status == TransactionStatus.PaymobAdjustmentReview)), cancellationToken);
+        }
 
-        public Task<List<FinancialTransactionInfo>> GetRecentPaymentsAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken) =>
-            _context.Transactions.IgnoreQueryFilters().AsNoTracking().Where(x => x.TenantId == tenantId && x.StudentId == studentId)
+        public Task<List<FinancialTransactionInfo>> GetRecentPaymentsAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken)
+        {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
+            var allowedCenterIds = _currentTenant.Current?.CenterIds.ToArray() ?? Array.Empty<Guid>();
+            return _context.Transactions.IgnoreQueryFilters().AsNoTracking()
+                .Where(x => x.TenantId == tenantId && x.StudentId == studentId
+                    && (!assistantScope
+                        || _context.FinancialPaymentAllocations.IgnoreQueryFilters().Any(allocation =>
+                            allocation.TransactionId == x.Id && _context.Groups.IgnoreQueryFilters().Any(group =>
+                                group.Id == allocation.GroupId && allowedCenterIds.Contains(group.CenterId)))
+                        || (x.RelatedSessionId.HasValue
+                            && !_context.FinancialPaymentAllocations.IgnoreQueryFilters().Any(allocation => allocation.TransactionId == x.Id)
+                            && (x.Type != PaymentType.DebtSettlement
+                                || x.Status == TransactionStatus.PendingApproval
+                                || x.Status == TransactionStatus.PaymobPending
+                                || x.Status == TransactionStatus.PaymobAdjustmentReview
+                                || x.Status == TransactionStatus.Failed
+                                || x.Status == TransactionStatus.Voided)
+                            && _context.Sessions.IgnoreQueryFilters().Any(session =>
+                            session.Id == x.RelatedSessionId.Value && _context.Groups.IgnoreQueryFilters().Any(group =>
+                                group.Id == session.GroupId && allowedCenterIds.Contains(group.CenterId))))
+                        || _context.MonthlySubscriptions.IgnoreQueryFilters().Any(subscription =>
+                            subscription.TenantId == x.TenantId && subscription.PaymentTransactionId == x.Id
+                            && allowedCenterIds.Contains(_context.Groups.IgnoreQueryFilters()
+                                .Where(group => group.Id == subscription.GroupId)
+                                .Select(group => group.CenterId).FirstOrDefault()))
+                        || (x.PaymentContextSessionId.HasValue
+                            && !_context.FinancialPaymentAllocations.IgnoreQueryFilters().Any(allocation => allocation.TransactionId == x.Id)
+                            && (x.Status == TransactionStatus.PendingApproval
+                                || x.Status == TransactionStatus.PaymobPending
+                                || x.Status == TransactionStatus.PaymobAdjustmentReview
+                                || x.Status == TransactionStatus.Failed
+                                || x.Status == TransactionStatus.Voided)
+                            && (x.Type != PaymentType.DebtSettlement
+                                || x.Status == TransactionStatus.PendingApproval
+                                || x.Status == TransactionStatus.PaymobPending
+                                || x.Status == TransactionStatus.PaymobAdjustmentReview
+                                || x.Status == TransactionStatus.Failed
+                                || x.Status == TransactionStatus.Voided)
+                            && _context.Sessions.IgnoreQueryFilters().Any(session =>
+                            session.Id == x.PaymentContextSessionId.Value && _context.Groups.IgnoreQueryFilters().Any(group =>
+                                group.Id == session.GroupId && allowedCenterIds.Contains(group.CenterId))))))
                 .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id).Take(20)
-                .Select(x => new FinancialTransactionInfo(x.Id, x.Amount, x.Type, x.Status, x.CreatedAt, x.RelatedSessionId))
+                .Select(x => new FinancialTransactionInfo(x.Id,
+                    assistantScope && x.Type == PaymentType.DebtSettlement
+                        ? (_context.FinancialPaymentAllocations.IgnoreQueryFilters()
+                            .Where(allocation => allocation.TransactionId == x.Id
+                                && _context.Groups.IgnoreQueryFilters().Any(group => group.Id == allocation.GroupId
+                                    && allowedCenterIds.Contains(group.CenterId)))
+                            .Select(allocation => (decimal?)allocation.Amount).Sum() ?? x.Amount)
+                        : x.Amount,
+                    x.Type, x.Status, x.CreatedAt, x.RelatedSessionId))
                 .ToListAsync(cancellationToken);
+        }
 
         public void AddObligation(FinancialObligation obligation) => _context.FinancialObligations.Add(obligation);
         public void AddSubscription(MonthlySubscription subscription) => _context.MonthlySubscriptions.Add(subscription);
         public void AddPayment(Transaction transaction) => _context.Transactions.Add(transaction);
+        public void AddPaymentAllocation(FinancialPaymentAllocation allocation) => _context.FinancialPaymentAllocations.Add(allocation);
 
         public Task<TeacherPaymentSettings?> GetTeacherPaymentSettingsAsync(Guid tenantId, CancellationToken cancellationToken) =>
             _context.TeacherPaymentSettings.IgnoreQueryFilters()
@@ -185,13 +261,16 @@ namespace TeacherERP.Infrastructure.Repositories
             _context.PlatformCommissions.Add(commission);
 
         public Task<PagedResult<PlatformCommissionItem>> GetPlatformCommissionsPageAsync(int year, int month,
-            bool unsettledOnly, PageRequest page, CancellationToken cancellationToken, Guid? tenantId = null)
+            bool unsettledOnly, PageRequest page, CancellationToken cancellationToken, Guid? tenantId = null,
+            Guid? centerId = null)
         {
             var fromUtc = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
             var toUtc = fromUtc.AddMonths(1);
             var commissions = _context.PlatformCommissions.IgnoreQueryFilters().AsNoTracking()
                 .Where(commission => commission.CreatedAt >= fromUtc && commission.CreatedAt < toUtc
                     && (tenantId == null || commission.TenantId == tenantId.Value)
+                    && (centerId == null || _context.Groups.IgnoreQueryFilters().Any(group =>
+                        group.Id == commission.GroupId && group.CenterId == centerId.Value))
                     && (!unsettledOnly || commission.SettledAtUtc == null));
 
             if (unsettledOnly && !IsSqliteProvider())
@@ -229,7 +308,7 @@ namespace TeacherERP.Infrastructure.Repositories
         }
 
         public async Task<List<PlatformCommissionSummary>> GetPlatformCommissionSummariesAsync(int year, int month,
-            CancellationToken cancellationToken, Guid? tenantId = null)
+            CancellationToken cancellationToken, Guid? tenantId = null, Guid? centerId = null)
         {
             var fromUtc = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
             var toUtc = fromUtc.AddMonths(1);
@@ -240,6 +319,8 @@ namespace TeacherERP.Infrastructure.Repositories
                             on tenant.OwnerId equals teacher.Id
                         where commission.CreatedAt >= fromUtc && commission.CreatedAt < toUtc
                             && (tenantId == null || commission.TenantId == tenantId.Value)
+                            && (centerId == null || _context.Groups.IgnoreQueryFilters().Any(candidateGroup =>
+                                candidateGroup.Id == commission.GroupId && candidateGroup.CenterId == centerId.Value))
                         group commission by new { TenantId = tenant.Id, TenantName = tenant.Name,
                             TeacherId = teacher.Id, TeacherName = teacher.FullName } into grouped
                         orderby grouped.Key.TenantName
@@ -259,6 +340,8 @@ namespace TeacherERP.Infrastructure.Repositories
                                       on tenant.OwnerId equals teacher.Id
                                   where commission.CreatedAt >= fromUtc && commission.CreatedAt < toUtc
                                       && (tenantId == null || commission.TenantId == tenantId.Value)
+                                      && (centerId == null || _context.Groups.IgnoreQueryFilters().Any(candidateGroup =>
+                                          candidateGroup.Id == commission.GroupId && candidateGroup.CenterId == centerId.Value))
                                   select new { Commission = commission, Tenant = tenant, Teacher = teacher })
                     .ToListAsync(cancellationToken);
 
@@ -329,12 +412,52 @@ namespace TeacherERP.Infrastructure.Repositories
 
         public async Task<MonthlyCollectionReport> GetMonthlyCollectionReportAsync(int year, int month,
             PageRequest transactionPage, PageRequest debtPage, CancellationToken cancellationToken,
-            Guid? tenantId = null)
+            Guid? tenantId = null, Guid? centerId = null)
         {
             var fromUtc = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
             var toUtc = fromUtc.AddMonths(1);
             var transactions = _context.Transactions.IgnoreQueryFilters().AsNoTracking()
                 .Where(x => tenantId == null || x.TenantId == tenantId.Value);
+            if (centerId is { } scopedCenterId)
+            {
+                transactions = transactions.Where(transaction =>
+                    (transaction.RelatedSessionId.HasValue
+                        && !_context.FinancialPaymentAllocations.IgnoreQueryFilters().Any(allocation => allocation.TransactionId == transaction.Id)
+                        && (transaction.Type != PaymentType.DebtSettlement
+                            || transaction.Status == TransactionStatus.PendingApproval
+                            || transaction.Status == TransactionStatus.PaymobPending
+                            || transaction.Status == TransactionStatus.PaymobAdjustmentReview
+                            || transaction.Status == TransactionStatus.Failed
+                            || transaction.Status == TransactionStatus.Voided)
+                        && _context.Sessions.IgnoreQueryFilters().Any(session =>
+                        session.Id == transaction.RelatedSessionId.Value && session.TenantId == transaction.TenantId
+                        && _context.Groups.IgnoreQueryFilters().Any(group => group.Id == session.GroupId && group.CenterId == scopedCenterId)))
+                    || _context.MonthlySubscriptions.IgnoreQueryFilters().Any(subscription =>
+                        subscription.TenantId == transaction.TenantId
+                        && subscription.PaymentTransactionId == transaction.Id
+                        && _context.Groups.IgnoreQueryFilters().Any(group =>
+                            group.Id == subscription.GroupId && group.CenterId == scopedCenterId))
+                    || (transaction.PaymentContextSessionId.HasValue
+                        && !_context.FinancialPaymentAllocations.IgnoreQueryFilters().Any(allocation => allocation.TransactionId == transaction.Id)
+                        && (transaction.Status == TransactionStatus.PendingApproval
+                            || transaction.Status == TransactionStatus.PaymobPending
+                            || transaction.Status == TransactionStatus.PaymobAdjustmentReview
+                            || transaction.Status == TransactionStatus.Failed
+                            || transaction.Status == TransactionStatus.Voided)
+                        && (transaction.Type != PaymentType.DebtSettlement
+                            || transaction.Status == TransactionStatus.PendingApproval
+                            || transaction.Status == TransactionStatus.PaymobPending
+                            || transaction.Status == TransactionStatus.PaymobAdjustmentReview
+                            || transaction.Status == TransactionStatus.Failed
+                            || transaction.Status == TransactionStatus.Voided)
+                        && _context.Sessions.IgnoreQueryFilters().Any(session =>
+                        session.Id == transaction.PaymentContextSessionId.Value && session.TenantId == transaction.TenantId
+                        && _context.Groups.IgnoreQueryFilters().Any(group => group.Id == session.GroupId && group.CenterId == scopedCenterId)))
+                    || _context.FinancialPaymentAllocations.IgnoreQueryFilters().Any(allocation =>
+                        allocation.TransactionId == transaction.Id && allocation.TenantId == transaction.TenantId
+                        && allocation.GroupId != Guid.Empty && _context.Groups.IgnoreQueryFilters().Any(group =>
+                            group.Id == allocation.GroupId && group.CenterId == scopedCenterId)));
+            }
             var occurred = transactions.Select(x => new
             {
                 Transaction = x,
@@ -354,13 +477,34 @@ namespace TeacherERP.Infrastructure.Repositories
                     || x.Transaction.Status == TransactionStatus.PartiallyRefunded
                     || x.Transaction.Status == TransactionStatus.Refunded));
 
+            var centeredTransactions = from entry in monthTransactions
+                                       let allAllocatedAmount = centerId == null ? (decimal?)null
+                                           : _context.FinancialPaymentAllocations.IgnoreQueryFilters()
+                                               .Where(allocation => allocation.TransactionId == entry.Transaction.Id
+                                                   && allocation.TenantId == entry.Transaction.TenantId)
+                                               .Select(allocation => (decimal?)allocation.Amount).Sum()
+                                       let allocatedAmount = centerId == null ? (decimal?)null
+                                           : _context.FinancialPaymentAllocations.IgnoreQueryFilters()
+                                               .Where(allocation => allocation.TransactionId == entry.Transaction.Id
+                                                   && allocation.TenantId == entry.Transaction.TenantId
+                                                   && _context.Groups.IgnoreQueryFilters().Any(candidateGroup =>
+                                                       candidateGroup.Id == allocation.GroupId && candidateGroup.CenterId == centerId.Value))
+                                               .Select(allocation => (decimal?)allocation.Amount).Sum()
+                                       select new
+                                       {
+                                           entry.Transaction,
+                                           entry.OccurredAtUtc,
+                                           Amount = centerId == null || allAllocatedAmount == null || allAllocatedAmount == 0
+                                               ? entry.Transaction.Amount : allocatedAmount ?? 0m
+                                       };
+
             // Keep the monthly aggregates provider-neutral. SQLite used by integration tests
             // cannot reliably translate the conditional GroupBy projection used by SQL Server.
-            var methodRows = await monthTransactions.Select(x => new
+            var methodRows = await centeredTransactions.Select(x => new
             {
                 x.Transaction.Type,
                 x.Transaction.Status,
-                x.Transaction.Amount,
+                x.Amount,
                 x.Transaction.ProviderRefundedAmount,
                 x.Transaction.Provider,
                 HasReceipt = x.Transaction.ReceiptImageUrl != null
@@ -391,7 +535,7 @@ namespace TeacherERP.Infrastructure.Repositories
                     group.Sum(x => x.ProviderRefundedAmount)))
                 .OrderBy(x => x.Method).ThenBy(x => x.Type).ToList();
 
-            var transactionQuery = from entry in monthTransactions
+            var transactionQuery = from entry in centeredTransactions
                                    join tenant in _context.Tenants.IgnoreQueryFilters().AsNoTracking()
                                        on entry.Transaction.TenantId equals tenant.Id
                                    join teacher in _context.Users.IgnoreQueryFilters().AsNoTracking()
@@ -406,21 +550,25 @@ namespace TeacherERP.Infrastructure.Repositories
                                            : entry.Transaction.Provider == PaymentProvider.Other ? "Other"
                                            : entry.Transaction.Provider == PaymentProvider.InstaPay
                                                || entry.Transaction.ReceiptImageUrl != null ? "InstaPay" : "Cash",
-                                       entry.Transaction.Status, entry.Transaction.Amount,
+                                       entry.Transaction.Status, entry.Amount,
                                        entry.Transaction.ProviderRefundedAmount,
                                        entry.Transaction.CreatedAt, entry.Transaction.UpdatedAt,
                                        entry.OccurredAtUtc,
-                                       entry.Transaction.RelatedSessionId);
+                                       entry.Transaction.RelatedSessionId, centerId);
             var transactionResult = await transactionQuery.ToPagedAsync(transactionPage, cancellationToken);
 
             var debtBase = _context.FinancialObligations.IgnoreQueryFilters().AsNoTracking()
                 .Where(x => x.SessionStartUtc >= fromUtc && x.SessionStartUtc < toUtc
                     && x.PaidAmount < x.Amount
-                    && (tenantId == null || x.TenantId == tenantId.Value));
+                    && (tenantId == null || x.TenantId == tenantId.Value)
+                    && (centerId == null || _context.Groups.IgnoreQueryFilters().Any(group =>
+                        group.Id == x.GroupId && group.CenterId == centerId.Value)));
             var debtCount = await debtBase.CountAsync(cancellationToken);
             var debtAmount = await debtBase.Select(x => (decimal?)(x.Amount - x.PaidAmount))
                 .SumAsync(cancellationToken) ?? 0m;
             var debtQuery = from debt in _context.FinancialObligations.IgnoreQueryFilters().AsNoTracking()
+                            join centerGroup in _context.Groups.IgnoreQueryFilters().AsNoTracking()
+                                on debt.GroupId equals centerGroup.Id
                             join tenant in _context.Tenants.IgnoreQueryFilters().AsNoTracking()
                                 on debt.TenantId equals tenant.Id
                             join teacher in _context.Users.IgnoreQueryFilters().AsNoTracking()
@@ -430,10 +578,12 @@ namespace TeacherERP.Infrastructure.Repositories
                             where debt.SessionStartUtc >= fromUtc && debt.SessionStartUtc < toUtc
                                 && debt.PaidAmount < debt.Amount
                                 && (tenantId == null || debt.TenantId == tenantId.Value)
+                                && (centerId == null || _context.Groups.IgnoreQueryFilters().Any(candidateGroup =>
+                                    candidateGroup.Id == debt.GroupId && candidateGroup.CenterId == centerId.Value))
                             orderby tenant.Name, debt.SessionStartUtc, student.FullName
                             select new MonthlyOutstandingDebtItem(tenant.Id, tenant.Name, teacher.Id,
                                 teacher.FullName, student.Id, student.FullName, debt.SessionId, debt.GroupName,
-                                debt.SessionStartUtc, debt.Amount, debt.PaidAmount, debt.Amount - debt.PaidAmount);
+                                debt.SessionStartUtc, debt.Amount, debt.PaidAmount, debt.Amount - debt.PaidAmount, centerGroup.CenterId);
             var debtResult = await debtQuery.ToPagedAsync(debtPage, cancellationToken);
 
             var totals = new MonthlyCollectionTotals(

@@ -11,7 +11,8 @@ namespace TeacherERP.Application.Interfaces
         MembershipStatus Status,
         bool HasFinancialDelegation,
         bool IsActivated,
-        DateTime JoinedAt);
+        DateTime JoinedAt,
+        IReadOnlyList<Guid>? CenterIds = null);
 
     // فريق المدرس الحالي (يتفلتر تلقائياً بالسنتر الحالي عبر الفلتر العام). الحفظ يتم عبر IUnitOfWork
     public interface ITeamRepository
@@ -29,6 +30,9 @@ namespace TeacherERP.Application.Interfaces
 
         // عضوية مساعد عند المدرس الحالي متتبَّعة للتعديل (null لو غير موجود أو ليس مساعداً)
         Task<TenantMember?> GetTrackedAssistantAsync(Guid userId, CancellationToken cancellationToken);
+
+        Task<List<Guid>> GetAssistantCenterIdsAsync(Guid userId, CancellationToken cancellationToken);
+        void ReplaceAssistantCenterIds(Guid tenantId, Guid assistantUserId, Guid grantedByUserId, IReadOnlyCollection<Guid> centerIds);
 
         void RemoveMember(TenantMember member);
 

@@ -13,7 +13,7 @@ public sealed class MonthlyCollectionReportService : IMonthlyCollectionReportSer
 
     public Task<Result<MonthlyCollectionReport>> GetAsync(int year, int month,
         PageRequest transactionPage, PageRequest debtPage, CancellationToken cancellationToken,
-        Guid? tenantId = null)
+        Guid? tenantId = null, Guid? centerId = null)
     {
         if (year is < 2000 or > 9999 || month is < 1 or > 12
             || transactionPage.Page < 1 || transactionPage.PageSize is < 1 or > PageRequest.MaxPageSize
@@ -22,15 +22,15 @@ public sealed class MonthlyCollectionReportService : IMonthlyCollectionReportSer
             return Task.FromResult(Result<MonthlyCollectionReport>.Failure(
                 new Error("Finance.InvalidCollectionReportRequest", "A valid month, tenant, and page are required.")));
 
-        return GetCoreAsync(year, month, transactionPage, debtPage, cancellationToken, tenantId);
+        return GetCoreAsync(year, month, transactionPage, debtPage, cancellationToken, tenantId, centerId);
     }
 
     private async Task<Result<MonthlyCollectionReport>> GetCoreAsync(int year, int month,
         PageRequest transactionPage, PageRequest debtPage, CancellationToken cancellationToken,
-        Guid? tenantId)
+        Guid? tenantId, Guid? centerId)
     {
         var report = await _repository.GetMonthlyCollectionReportAsync(year, month,
-            transactionPage, debtPage, cancellationToken, tenantId);
+            transactionPage, debtPage, cancellationToken, tenantId, centerId);
         return Result<MonthlyCollectionReport>.Success(report);
     }
 }

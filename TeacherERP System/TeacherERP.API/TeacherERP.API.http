@@ -715,6 +715,31 @@ Content-Type: application/json
   "granted": true
 }
 
+### C8: تقرير التحصيل والديون لسنتر بعينه؛ احذف centerId للحصول على مساحة المدرس كاملة
+GET {{TeacherERP.API_HostAddress}}/api/finance/monthly-collections?year=2026&month=11&centerId={{centerId}}&page=1&pageSize=20&debtPage=1&debtPageSize=20
+Authorization: Bearer {{teacherToken}}
+X-Teacher-Id: {{teacherId}}
+
+### C8: عمولات المنصة لسنتر محدد داخل مساحة المدرس
+GET {{TeacherERP.API_HostAddress}}/api/finance/platform-commissions?year=2026&month=11&centerId={{centerId}}&page=1&pageSize=20
+Authorization: Bearer {{teacherToken}}
+X-Teacher-Id: {{teacherId}}
+
+### C8: ملخص لوحة المدرس لسنتر واحد؛ احذف centerId للأرقام المجمعة
+GET {{TeacherERP.API_HostAddress}}/api/dashboard/teacher?centerId={{centerId}}
+Authorization: Bearer {{teacherToken}}
+X-Teacher-Id: {{teacherId}}
+
+### C8: تعيين السناتر التي يستطيع المساعد الوصول إليها (أرسل مصفوفة فارغة لسحب كل الصلاحيات)
+PUT {{TeacherERP.API_HostAddress}}/api/Team/{{assistantId}}/centers
+Authorization: Bearer {{teacherToken}}
+X-Teacher-Id: {{teacherId}}
+Content-Type: application/json
+
+{
+  "centerIds": ["{{centerId}}"]
+}
+
 ### C6: مدير النظام يعرض عمولات شهرية غير مسددة
 GET {{TeacherERP.API_HostAddress}}/api/administration/platform-commissions?year=2026&month=11&unsettledOnly=true&page=1&pageSize=20
 Authorization: Bearer {{adminToken}}

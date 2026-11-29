@@ -65,7 +65,7 @@ namespace TeacherERP.Tests.Unit
             var (service, repository, _, _) = CreateService();
             repository.GetSessionInfoAsync(TenantId, StudentId, SessionId, Arg.Any<CancellationToken>())
                 .Returns(new FinancialSessionInfo(TenantId, StudentId, GroupId, SessionId, "Math group", "Africa/Cairo",
-                    new DateTime(2026, 10, 31, 22, 30, 0, DateTimeKind.Utc), 50m, 500m));
+                    new DateTime(2026, 10, 31, 22, 30, 0, DateTimeKind.Utc), 50m, 500m, Guid.Empty));
             repository.HasMonthlySubscriptionAsync(TenantId, StudentId, GroupId, 2026, 11, Arg.Any<CancellationToken>()).Returns(true);
 
             await service.RecordPresentAttendanceAsync(TenantId, StudentId, SessionId, null, CancellationToken.None);
@@ -184,6 +184,6 @@ namespace TeacherERP.Tests.Unit
         }
 
         private static FinancialSessionInfo SessionInfo(decimal? perSession, decimal? monthly = null) =>
-            new(TenantId, StudentId, GroupId, SessionId, "Math group", "UTC", DateTime.SpecifyKind(new DateTime(2026, 11, 18), DateTimeKind.Utc), perSession, monthly);
+            new(TenantId, StudentId, GroupId, SessionId, "Math group", "UTC", DateTime.SpecifyKind(new DateTime(2026, 11, 18), DateTimeKind.Utc), perSession, monthly, Guid.Empty);
     }
 }

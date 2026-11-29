@@ -58,7 +58,7 @@ namespace TeacherERP.API.Controllers
             return ToResponse(result);
         }
 
-        // ?page=1&pageSize=20 : المدرس والمساعد يريان كل المجموعات
+        // ?page=1&pageSize=20 : المدرس يرى كل مجموعاته، والمساعد يرى المجموعات في مراكزه المعيّنة
         [HttpGet]
         [Authorize(Policy = AuthPolicies.TenantStaff)]
         public async Task<IActionResult> GetGroups(

@@ -42,7 +42,8 @@ namespace TeacherERP.Infrastructure.Repositories
                     m.Status,
                     m.HasFinancialDelegation,
                     m.User.EmailConfirmed,
-                    m.CreatedAt))
+                    m.CreatedAt,
+                    null))
                 .ToListAsync(cancellationToken);
         }
 
@@ -52,7 +53,41 @@ namespace TeacherERP.Infrastructure.Repositories
                 m => m.UserId == userId && m.Role == TenantRole.Assistant, cancellationToken);
         }
 
-        public void RemoveMember(TenantMember member) => _context.TenantMembers.Remove(member);
+        public Task<List<Guid>> GetAssistantCenterIdsAsync(Guid userId, CancellationToken cancellationToken)
+        {
+            return _context.AssistantCenterAccesses.AsNoTracking()
+                .Where(x => x.AssistantUserId == userId)
+                .OrderBy(x => x.CenterId)
+                .Select(x => x.CenterId)
+                .ToListAsync(cancellationToken);
+        }
+
+        public void ReplaceAssistantCenterIds(Guid tenantId, Guid assistantUserId, Guid grantedByUserId, IReadOnlyCollection<Guid> centerIds)
+        {
+            var existing = _context.AssistantCenterAccesses
+                .Where(x => x.TenantId == tenantId && x.AssistantUserId == assistantUserId)
+                .ToList();
+            _context.AssistantCenterAccesses.RemoveRange(existing);
+
+            foreach (var centerId in centerIds.Distinct())
+            {
+                _context.AssistantCenterAccesses.Add(AssistantCenterAccess.Create(
+                    tenantId, assistantUserId, centerId, grantedByUserId));
+            }
+        }
+
+        public void RemoveMember(TenantMember member)
+        {
+            if (member.Role == TenantRole.Assistant)
+            {
+                var access = _context.AssistantCenterAccesses
+                    .Where(x => x.TenantId == member.TenantId && x.AssistantUserId == member.UserId)
+                    .ToList();
+                _context.AssistantCenterAccesses.RemoveRange(access);
+            }
+
+            _context.TenantMembers.Remove(member);
+        }
 
         // IgnoreQueryFilters مقصود: السؤال عن عضويات الحساب عند مدرسين آخرين (الفلتر العام يخفيهم)
         public Task<bool> HasOtherMembershipsAsync(Guid userId, Guid exceptTenantId, CancellationToken cancellationToken)

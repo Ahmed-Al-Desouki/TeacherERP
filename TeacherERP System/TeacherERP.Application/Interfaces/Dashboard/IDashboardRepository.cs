@@ -24,7 +24,7 @@ public interface IDashboardRepository
 {
     Task<TeacherDashboardOperationalStats> GetTeacherStatsAsync(
         Guid tenantId, DateTime dayStartUtc, DateTime dayEndUtc, DateTime nowUtc,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, Guid? centerId = null);
 
     Task<AdministratorDashboardOperationalStats> GetAdministratorStatsAsync(
         DateTime nowUtc, CancellationToken cancellationToken);

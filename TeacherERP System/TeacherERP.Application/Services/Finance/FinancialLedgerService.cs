@@ -11,13 +11,16 @@ namespace TeacherERP.Application.Finance
         private readonly IEnrollmentRepository _enrollmentRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditRepository _auditRepository;
+        private readonly ICurrentTenantAccessor? _currentTenant;
 
-        public FinancialLedgerService(IFinancialLedgerRepository repository, IEnrollmentRepository enrollmentRepository, IUnitOfWork unitOfWork, IAuditRepository auditRepository)
+        public FinancialLedgerService(IFinancialLedgerRepository repository, IEnrollmentRepository enrollmentRepository,
+            IUnitOfWork unitOfWork, IAuditRepository auditRepository, ICurrentTenantAccessor? currentTenant = null)
         {
             _repository = repository;
             _enrollmentRepository = enrollmentRepository;
             _unitOfWork = unitOfWork;
             _auditRepository = auditRepository;
+            _currentTenant = currentTenant;
         }
 
         public async Task<Result<FinancialPaymentOptions>> GetOptionsAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken)
@@ -32,10 +35,12 @@ namespace TeacherERP.Application.Finance
                 x.Amount, x.PaidAmount, x.OutstandingAmount)).ToList();
             var member = await _enrollmentRepository.GetMemberAsync(info.TenantId, studentId, cancellationToken);
             var recent = await _repository.GetRecentPaymentsAsync(tenantId, studentId, cancellationToken);
+            var currentBalance = _currentTenant?.Current?.Role == TenantRole.Assistant
+                ? 0m : member?.CurrentBalance ?? 0m;
             return Result<FinancialPaymentOptions>.Success(new FinancialPaymentOptions(
                 studentId, info.GroupId, info.SessionId, info.GroupName, info.PerSessionPrice, info.MonthlyPrice,
-                items, items.Sum(x => x.OutstandingAmount), member?.CurrentBalance ?? 0m,
-                Math.Max(0m, member?.CurrentBalance ?? 0m),
+                items, items.Sum(x => x.OutstandingAmount), currentBalance,
+                Math.Max(0m, currentBalance),
                 recent.Select(x => new FinancialTransactionItem(x.Id, x.Amount, x.Type, x.Status, x.CreatedAt, x.RelatedSessionId)).ToList(),
                 hasSubscription, year, month));
         }
@@ -110,6 +115,8 @@ namespace TeacherERP.Application.Finance
 
             var member = await _enrollmentRepository.GetMemberAsync(tenantId, request.StudentId, cancellationToken);
             if (member is null) return Result<CashPaymentResult>.Failure(FinanceErrors.StudentOrSessionNotFound);
+            var assistantScope = _currentTenant?.Current?.Role == TenantRole.Assistant;
+            var availableMemberBalance = assistantScope ? 0m : member.CurrentBalance;
 
             var debts = await _repository.GetOutstandingObligationsAsync(tenantId, request.StudentId, cancellationToken);
             var currentDebt = await _repository.GetObligationAsync(tenantId, request.StudentId, request.SessionId, cancellationToken);
@@ -119,6 +126,7 @@ namespace TeacherERP.Application.Finance
             var paymentType = request.PaymentType;
             var cashAmount = request.Amount;
             var commissionableSessions = new List<Guid>();
+            var paymentAllocations = new List<(Guid ObligationId, Guid GroupId, decimal Amount)>();
             var commissionSettings = await _repository.GetPlatformCommissionSettingsAsync(cancellationToken)
                 ?? PlatformCommissionSettings.CreateDefault();
 
@@ -126,7 +134,7 @@ namespace TeacherERP.Application.Finance
             // important when this method participates in a larger webhook transaction that also
             // persists an immutable provider event.
             var previousOutstanding = previousDebts.Sum(x => x.OutstandingAmount);
-            var walletAfterPreviousDebts = Math.Max(0m, member.CurrentBalance) - previousOutstanding;
+            var walletAfterPreviousDebts = Math.Max(0m, availableMemberBalance) - previousOutstanding;
             walletAfterPreviousDebts = Math.Max(0m, walletAfterPreviousDebts);
             if (paymentType == PaymentType.DebtSettlement)
             {
@@ -135,14 +143,14 @@ namespace TeacherERP.Application.Finance
             }
             else if (paymentType == PaymentType.PerSession)
             {
-                if (walletAfterPreviousDebts == 0m && previousOutstanding > Math.Max(0m, member.CurrentBalance))
+                if (walletAfterPreviousDebts == 0m && previousOutstanding > Math.Max(0m, availableMemberBalance))
                     return Result<CashPaymentResult>.Failure(FinanceErrors.PreviousDebtMustBeSettled);
                 if (currentDebt is null || currentDebt.IsSettled)
                     return Result<CashPaymentResult>.Failure(FinanceErrors.SessionChargeNotFound);
             }
             else if (paymentType == PaymentType.MonthlySubscription)
             {
-                if (walletAfterPreviousDebts == 0m && previousOutstanding > Math.Max(0m, member.CurrentBalance))
+                if (walletAfterPreviousDebts == 0m && previousOutstanding > Math.Max(0m, availableMemberBalance))
                     return Result<CashPaymentResult>.Failure(FinanceErrors.PreviousDebtMustBeSettled);
                 if (info.MonthlyPrice is not { } configuredMonthlyPrice)
                     return Result<CashPaymentResult>.Failure(FinanceErrors.MonthlyPriceNotConfigured);
@@ -159,7 +167,7 @@ namespace TeacherERP.Application.Finance
             }
 
             // المحفظة تُستخدم أولاً لتغطية أقدم المديونيات قبل تحصيل رسوم جديدة.
-            var availableCredit = Math.Max(0m, member.CurrentBalance);
+            var availableCredit = Math.Max(0m, availableMemberBalance);
             var initialCredit = availableCredit;
             foreach (var debt in previousDebts)
             {
@@ -172,7 +180,7 @@ namespace TeacherERP.Application.Finance
             if (paymentType == PaymentType.DebtSettlement)
             {
                 var unpaidSessionIds = debts.Where(x => x.OutstandingAmount > 0).Select(x => x.SessionId).ToHashSet();
-                ApplyCashToDebts(debts, request.Amount);
+                paymentAllocations = ApplyCashToDebts(debts, request.Amount);
                 commissionableSessions.AddRange(debts.Where(x => x.IsSettled && unpaidSessionIds.Contains(x.SessionId))
                     .Select(x => x.SessionId));
                 member.AddBalance(request.Amount);
@@ -186,7 +194,7 @@ namespace TeacherERP.Application.Finance
             else if (paymentType == PaymentType.MonthlySubscription)
             {
                 var monthlyPrice = info.MonthlyPrice!.Value;
-                var walletCredit = Math.Max(0m, member.CurrentBalance);
+                var walletCredit = Math.Max(0m, availableMemberBalance);
                 var walletContribution = Math.Min(walletCredit, monthlyPrice);
                 var period = GetCalendarMonth(info);
 
@@ -234,6 +242,11 @@ namespace TeacherERP.Application.Finance
             {
                 CompleteExternalPayment(externalPayment, processorId);
                 transactionId = externalPayment.Id;
+            }
+            foreach (var allocation in paymentAllocations)
+            {
+                _repository.AddPaymentAllocation(FinancialPaymentAllocation.Create(
+                    tenantId, transactionId, allocation.ObligationId, allocation.GroupId, allocation.Amount));
             }
             foreach (var sessionId in commissionableSessions.Distinct())
             {
@@ -363,14 +376,21 @@ namespace TeacherERP.Application.Finance
                 payment.ApproveExternalPayment(processorId);
         }
 
-        private static void ApplyCashToDebts(IEnumerable<FinancialObligation> debts, decimal amount)
+        private static List<(Guid ObligationId, Guid GroupId, decimal Amount)> ApplyCashToDebts(
+            IEnumerable<FinancialObligation> debts, decimal amount)
         {
             var remaining = amount;
+            var allocations = new List<(Guid ObligationId, Guid GroupId, decimal Amount)>();
             foreach (var debt in debts)
             {
                 if (remaining <= 0) break;
-                remaining -= debt.ApplyPayment(remaining);
+                var applied = debt.ApplyPayment(remaining);
+                remaining -= applied;
+                if (applied > 0)
+                    allocations.Add((debt.Id, debt.GroupId, applied));
             }
+
+            return allocations;
         }
 
         private static (int Year, int Month) GetCalendarMonth(FinancialSessionInfo info)

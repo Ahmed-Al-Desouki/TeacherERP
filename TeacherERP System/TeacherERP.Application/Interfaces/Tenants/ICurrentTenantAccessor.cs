@@ -3,7 +3,11 @@
 namespace TeacherERP.Application.Interfaces
 {
     // السنتر الحالي للطلب (أو الـ Job) وصفة المستخدم فيه وحالة عضويته (لتتحقق منها قواعد الحضور وغيرها)
-    public record TenantContext(Guid TenantId, TenantRole Role, MembershipStatus MemberStatus);
+    public record TenantContext(Guid TenantId, TenantRole Role, MembershipStatus MemberStatus,
+        Guid? UserId = null, IReadOnlyCollection<Guid>? AllowedCenterIds = null)
+    {
+        public IReadOnlyCollection<Guid> CenterIds => AllowedCenterIds ?? Array.Empty<Guid>();
+    }
 
     // حاوية لكل Scope، بدون أي اعتماد على الداتابيز (لتفادي Circular Dependency مع AppDbContext).
     // من يحدد السنتر: الـ Policy في الـ API للطلبات، والـ Job صراحةً في الخلفية.

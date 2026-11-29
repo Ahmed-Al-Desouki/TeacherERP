@@ -11,6 +11,7 @@ public sealed class GetTeacherDashboardQueryHandler
 {
     private readonly ICurrentTenantAccessor _currentTenant;
     private readonly ITenantRepository _tenantRepository;
+    private readonly ICenterRepository _centerRepository;
     private readonly IDashboardRepository _dashboardRepository;
     private readonly IMonthlyCollectionReportService _collectionReports;
     private readonly IPlatformCommissionService _commissionService;
@@ -19,6 +20,7 @@ public sealed class GetTeacherDashboardQueryHandler
     public GetTeacherDashboardQueryHandler(
         ICurrentTenantAccessor currentTenant,
         ITenantRepository tenantRepository,
+        ICenterRepository centerRepository,
         IDashboardRepository dashboardRepository,
         IMonthlyCollectionReportService collectionReports,
         IPlatformCommissionService commissionService,
@@ -26,6 +28,7 @@ public sealed class GetTeacherDashboardQueryHandler
     {
         _currentTenant = currentTenant;
         _tenantRepository = tenantRepository;
+        _centerRepository = centerRepository;
         _dashboardRepository = dashboardRepository;
         _collectionReports = collectionReports;
         _commissionService = commissionService;
@@ -42,22 +45,25 @@ public sealed class GetTeacherDashboardQueryHandler
         var tenant = await _tenantRepository.GetByIdAsync(tenantId, cancellationToken);
         if (tenant is null)
             return Result<TeacherDashboardDto>.Failure(TenantErrors.Forbidden);
+        if (request.CenterId is { } centerId
+            && !await _centerRepository.IsActiveTeacherAtAsync(centerId, tenantId, cancellationToken))
+            return Result<TeacherDashboardDto>.Failure(TenantErrors.Forbidden);
 
         var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
         var (dayStartUtc, dayEndUtc) = GetTenantDayBounds(nowUtc, tenant.TimeZoneId);
         var operational = await _dashboardRepository.GetTeacherStatsAsync(
-            tenantId, dayStartUtc, dayEndUtc, nowUtc, cancellationToken);
+            tenantId, dayStartUtc, dayEndUtc, nowUtc, cancellationToken, request.CenterId);
 
         var periodYear = nowUtc.Year;
         var periodMonth = nowUtc.Month;
         var reportResult = await _collectionReports.GetAsync(
             periodYear, periodMonth, new PageRequest(1, 1), new PageRequest(1, 1),
-            cancellationToken, tenantId);
+            cancellationToken, tenantId, request.CenterId);
         if (reportResult.IsFailure)
             return Result<TeacherDashboardDto>.Failure(reportResult.Error);
 
         var commission = (await _commissionService.GetSummariesAsync(
-                periodYear, periodMonth, cancellationToken, tenantId))
+                periodYear, periodMonth, cancellationToken, tenantId, request.CenterId))
             .SingleOrDefault();
         var totals = reportResult.Value.Totals;
 
