@@ -29,6 +29,12 @@ class CentersState {
     this.directoryHasMore = false,
     this.directoryError,
     this.directoryTerm = '',
+    this.teacherProfileStatus = CenterContentStatus.initial,
+    this.teacherProfile,
+    this.teacherProfilePage = 0,
+    this.teacherProfileHasMore = false,
+    this.teacherProfileGradeLevel,
+    this.teacherProfileError,
     this.busyAction,
     this.errorMessage,
     this.invitation,
@@ -53,6 +59,12 @@ class CentersState {
   final bool directoryHasMore;
   final String? directoryError;
   final String directoryTerm;
+  final CenterContentStatus teacherProfileStatus;
+  final TeacherDirectoryProfile? teacherProfile;
+  final int teacherProfilePage;
+  final bool teacherProfileHasMore;
+  final String? teacherProfileGradeLevel;
+  final String? teacherProfileError;
   final String? busyAction;
   final String? errorMessage;
   final CenterInvitation? invitation;
@@ -81,6 +93,14 @@ class CentersState {
     String? directoryError,
     bool clearDirectoryError = false,
     String? directoryTerm,
+    CenterContentStatus? teacherProfileStatus,
+    TeacherDirectoryProfile? teacherProfile,
+    int? teacherProfilePage,
+    bool? teacherProfileHasMore,
+    String? teacherProfileGradeLevel,
+    bool clearTeacherProfileGradeLevel = false,
+    String? teacherProfileError,
+    bool clearTeacherProfileError = false,
     String? busyAction,
     bool clearBusyAction = false,
     String? errorMessage,
@@ -113,6 +133,16 @@ class CentersState {
         ? null
         : directoryError ?? this.directoryError,
     directoryTerm: directoryTerm ?? this.directoryTerm,
+    teacherProfileStatus: teacherProfileStatus ?? this.teacherProfileStatus,
+    teacherProfile: teacherProfile ?? this.teacherProfile,
+    teacherProfilePage: teacherProfilePage ?? this.teacherProfilePage,
+    teacherProfileHasMore: teacherProfileHasMore ?? this.teacherProfileHasMore,
+    teacherProfileGradeLevel: clearTeacherProfileGradeLevel
+        ? null
+        : teacherProfileGradeLevel ?? this.teacherProfileGradeLevel,
+    teacherProfileError: clearTeacherProfileError
+        ? null
+        : teacherProfileError ?? this.teacherProfileError,
     busyAction: clearBusyAction ? null : busyAction ?? this.busyAction,
     errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     invitation: clearInvitation ? null : invitation ?? this.invitation,
@@ -125,6 +155,7 @@ class CentersCubit extends Cubit<CentersState> {
   static const _pageSize = 20;
   final CentersRepository _repository;
   int _directorySequence = 0;
+  int _teacherProfileSequence = 0;
 
   Future<void> loadCenters() async {
     if (state.centersStatus == CenterContentStatus.loading || isClosed) return;
@@ -282,6 +313,86 @@ class CentersCubit extends Cubit<CentersState> {
           state.copyWith(
             directoryStatus: CenterContentStatus.failure,
             directoryError: _message(error),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> loadTeacherProfile(
+    String teacherId, {
+    String? gradeLevel,
+    bool append = false,
+  }) async {
+    final normalizedGrade = gradeLevel?.trim();
+    final filter = normalizedGrade?.isEmpty == true ? null : normalizedGrade;
+    if (filter != null && filter.length > 50) return;
+    if (isClosed) return;
+    final sequence = ++_teacherProfileSequence;
+    final page = append ? state.teacherProfilePage + 1 : 1;
+    final filterChanged = filter != state.teacherProfileGradeLevel;
+    final currentProfile = state.teacherProfile;
+    final profileForLoading = !append && filterChanged && currentProfile != null
+        ? TeacherDirectoryProfile(
+            teacherId: currentProfile.teacherId,
+            name: currentProfile.name,
+            profileImageUrl: currentProfile.profileImageUrl,
+            subject: currentProfile.subject,
+            timeZoneId: currentProfile.timeZoneId,
+            centers: currentProfile.centers,
+            groups: const PageResult(items: [], page: 0, hasMore: false),
+          )
+        : currentProfile;
+    emit(
+      state.copyWith(
+        teacherProfileStatus: CenterContentStatus.loading,
+        teacherProfile: profileForLoading,
+        teacherProfilePage: filterChanged ? 0 : state.teacherProfilePage,
+        teacherProfileHasMore: filterChanged
+            ? false
+            : state.teacherProfileHasMore,
+        teacherProfileGradeLevel: filter,
+        clearTeacherProfileGradeLevel: filter == null,
+        clearTeacherProfileError: true,
+      ),
+    );
+    try {
+      final result = await _repository.loadTeacherProfile(
+        teacherId,
+        PageRequest(page: page, pageSize: _pageSize),
+        gradeLevel: filter,
+      );
+      if (isClosed || sequence != _teacherProfileSequence) return;
+      final oldGroups = append ? state.teacherProfile?.groups.items ?? [] : [];
+      final profile = TeacherDirectoryProfile(
+        teacherId: result.teacherId,
+        name: result.name,
+        profileImageUrl: result.profileImageUrl,
+        subject: result.subject,
+        timeZoneId: result.timeZoneId,
+        centers: result.centers,
+        groups: PageResult(
+          items: [...oldGroups, ...result.groups.items],
+          page: result.groups.page,
+          hasMore: result.groups.hasMore,
+          totalCount: result.groups.totalCount,
+        ),
+      );
+      emit(
+        state.copyWith(
+          teacherProfileStatus: CenterContentStatus.success,
+          teacherProfile: profile,
+          teacherProfilePage: result.groups.page,
+          teacherProfileHasMore: result.groups.hasMore,
+          clearTeacherProfileError: true,
+        ),
+      );
+    } catch (error) {
+      if (!isClosed && sequence == _teacherProfileSequence) {
+        emit(
+          state.copyWith(
+            teacherProfileStatus: CenterContentStatus.failure,
+            teacherProfileError: _message(error),
           ),
         );
       }

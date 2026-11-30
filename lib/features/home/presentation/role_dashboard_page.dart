@@ -10,6 +10,7 @@ import 'package:smart_teacher_erp/core/widgets/shimmer_loading.dart';
 import 'package:smart_teacher_erp/features/home/presentation/role_home_kind.dart';
 import 'package:smart_teacher_erp/features/home/presentation/widgets/signature_dashboard_widgets.dart';
 import 'package:smart_teacher_erp/features/home/presentation/widgets/dashboard_center_filter.dart';
+import 'package:smart_teacher_erp/features/home/presentation/widgets/staff_session_spotlight.dart';
 import 'package:smart_teacher_erp/features/workspace/domain/workspace_models.dart';
 import 'package:smart_teacher_erp/features/workspace/presentation/workspace_cubit.dart';
 import 'package:smart_teacher_erp/l10n/app_localizations.dart';
@@ -118,10 +119,13 @@ class RoleDashboardPage extends StatelessWidget {
         onAction: () => onWorkspaceTap(null),
       );
     }
+    final featuredOwnerSession = owner
+        ? _featuredOwnerSession(dashboard!.upcomingSessions)
+        : null;
     final subtitle = owner
-        ? dashboard!.upcomingSessions.isEmpty
+        ? featuredOwnerSession == null
               ? l10n.noUpcomingSessions
-              : '${dashboard.upcomingSessions.first.groupName} · ${AppFormatters.time(dashboard.upcomingSessions.first.startTimeUtc, locale: Localizations.localeOf(context))}'
+              : '${featuredOwnerSession.groupName} · ${l10n.sessionScheduleTime(AppFormatters.time(featuredOwnerSession.startTimeUtc.toLocal(), locale: Localizations.localeOf(context)), AppFormatters.time(featuredOwnerSession.endTimeUtc.toLocal(), locale: Localizations.localeOf(context)))}'
         : kind == RoleHomeKind.administrator
         ? l10n.pendingTeacherRequests
         : kind == RoleHomeKind.tenantStaff
@@ -195,11 +199,11 @@ class RoleDashboardPage extends StatelessWidget {
               : l10n.requests,
           live:
               owner &&
-              dashboard!.upcomingSessions.any((session) {
-                final now = DateTime.now().toUtc();
-                return !now.isBefore(session.startTimeUtc) &&
-                    now.isBefore(session.endTimeUtc);
-              }),
+              featuredOwnerSession != null &&
+              !DateTime.now().toUtc().isBefore(
+                featuredOwnerSession.startTimeUtc,
+              ) &&
+              DateTime.now().toUtc().isBefore(featuredOwnerSession.endTimeUtc),
           onPressed: () => onSelect(kind == RoleHomeKind.administrator ? 3 : 2),
         ),
         const SizedBox(height: 12),
@@ -220,11 +224,7 @@ class RoleDashboardPage extends StatelessWidget {
             statusLabel: l10n.studentDashboardTitle,
           )
         else if (kind == RoleHomeKind.tenantStaff)
-          AppEmptyState(
-            title: l10n.assistantDashboardTitle,
-            description: l10n.assistantDashboardUnavailable,
-            icon: Icons.groups_outlined,
-          )
+          StaffSessionSpotlight(onOpenAttendance: () => onSelect(2))
         else ...[
           DashboardMetricGrid(
             metrics: dashboard!.metrics,
@@ -241,6 +241,27 @@ class RoleDashboardPage extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  UpcomingSession? _featuredOwnerSession(List<UpcomingSession> sessions) {
+    if (sessions.isEmpty) return null;
+    final now = DateTime.now().toUtc();
+    final ordered = [...sessions]
+      ..sort((left, right) => left.startTimeUtc.compareTo(right.startTimeUtc));
+    for (final session in ordered) {
+      if (!now.isBefore(session.startTimeUtc) &&
+          now.isBefore(session.endTimeUtc)) {
+        return session;
+      }
+    }
+    final soonLimit = now.add(const Duration(hours: 1));
+    for (final session in ordered) {
+      if (!session.startTimeUtc.isBefore(now) &&
+          !session.startTimeUtc.isAfter(soonLimit)) {
+        return session;
+      }
+    }
+    return ordered.first;
   }
 
   Widget _adminQuickActions(BuildContext context, Map<String, double> metrics) {

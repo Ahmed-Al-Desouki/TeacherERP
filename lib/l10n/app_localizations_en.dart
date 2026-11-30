@@ -18,6 +18,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authFooterLearning => 'Learn with confidence';
 
   @override
+  String get sessionContentTitle => 'Publish learning materials';
+
+  @override
+  String get sessionContentType => 'Material type';
+
+  @override
+  String get sessionContentBoard => 'Board';
+
+  @override
+  String get sessionContentHomework => 'Homework';
+
+  @override
+  String get sessionContentAnswer => 'Answer key';
+
+  @override
+  String get sessionContentExplanation => 'Explanation';
+
+  @override
+  String get sessionContentOther => 'Other';
+
+  @override
+  String get sessionContentDropHint =>
+      'Choose photos from your device or take a new photo';
+
+  @override
+  String get sessionContentFileRules =>
+      'Up to 10 photos, maximum 10 MB per photo';
+
+  @override
+  String get sessionContentGallery => 'Gallery';
+
+  @override
+  String get sessionContentCamera => 'Camera';
+
+  @override
+  String get sessionContentPublishOnSelect =>
+      'Publish immediately after selection';
+
+  @override
+  String get sessionContentPublishOnSelectHint =>
+      'Photos upload and publish to students immediately';
+
+  @override
+  String sessionContentQueued(int count) {
+    return 'Photos ready to upload: $count';
+  }
+
+  @override
+  String get sessionContentCaption => 'Optional description';
+
+  @override
+  String get sessionContentUploading => 'Uploading and publishing...';
+
+  @override
+  String get sessionContentUploadPublish => 'Upload and publish materials';
+
+  @override
+  String get sessionContentLimitReached =>
+      'This session has reached the limit of 30 materials';
+
+  @override
+  String get sessionContentInvalidImage =>
+      'Image rejected. Check its format and ensure it is no larger than 10 MB';
+
+  @override
+  String get sessionContentPickerFailed =>
+      'Could not open the gallery or camera';
+
+  @override
+  String get sessionContentSession => 'Session';
+
+  @override
+  String get sessionContentPublished => 'Published materials';
+
+  @override
+  String get sessionContentFilter => 'Filter by type';
+
+  @override
+  String get sessionContentAll => 'All materials';
+
+  @override
+  String get sessionContentLoadFailed => 'Could not load materials';
+
+  @override
+  String get sessionContentEmpty =>
+      'No materials have been published for this session yet';
+
+  @override
+  String get sessionContentLoadMore => 'Load more';
+
+  @override
+  String get sessionContentDeleteTitle => 'Delete material?';
+
+  @override
+  String get sessionContentDeleteBody =>
+      'This file will be removed from the session materials.';
+
+  @override
+  String get sessionContentDeleteAction => 'Delete';
+
+  @override
+  String get sessionContentRemove => 'Remove from upload queue';
+
+  @override
+  String get sessionContentRetry => 'Retry';
+
+  @override
   String get appName => 'Smart Teacher ERP';
 
   @override
@@ -490,6 +597,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveSession => 'Live session';
+
+  @override
+  String get noLiveOrSoonSessions =>
+      'No session is running or starting within the next hour.';
+
+  @override
+  String sessionScheduleTime(Object start, Object end) {
+    return 'Time: $start – $end';
+  }
 
   @override
   String get noLiveSession => 'No live session right now';
@@ -1053,7 +1169,385 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teamCancel => 'Cancel';
 
   @override
+  String get attendanceScannerTitle => 'Scan student attendance';
+
+  @override
+  String get attendanceScannerSubtitle =>
+      'Scan the QR code on a student card to record attendance for a current session.';
+
+  @override
+  String get attendanceManualFallback =>
+      'Or enter the student card code manually';
+
+  @override
+  String get attendanceStudentCodeLabel => 'Student code';
+
+  @override
+  String get attendanceStudentCodeHint =>
+      'Enter the code contained in the student card QR';
+
+  @override
+  String get attendanceSubmitCode => 'Record attendance';
+
+  @override
+  String get attendanceCameraStarting => 'Starting camera…';
+
+  @override
+  String get attendanceRecorded => 'Student attendance recorded.';
+
+  @override
+  String get attendanceAlreadyRecorded =>
+      'Student attendance is already recorded.';
+
+  @override
+  String get attendancePendingApproval =>
+      'The student request was sent for review.';
+
+  @override
+  String get attendancePendingCompensation =>
+      'A compensation attendance request was sent for review.';
+
+  @override
+  String get attendanceScanCompleted => 'Student card scanned.';
+
+  @override
+  String get attendanceReviewCardTitle => 'Review attendance';
+
+  @override
+  String get attendanceStudentActive => 'Student is active';
+
+  @override
+  String get attendanceStudentWalkIn =>
+      'Student is not enrolled with this teacher';
+
+  @override
+  String get attendanceStudentStatus => 'Membership status';
+
+  @override
+  String get attendanceCenterContext => 'Current center';
+
+  @override
+  String get attendanceSessionGroup => 'Group';
+
+  @override
+  String get attendanceStudentScanTitle => 'Record student attendance';
+
+  @override
+  String get attendanceStudentScanSubtitle =>
+      'Scan the attendance QR shown by the teacher. Location must be enabled to verify you are at the center.';
+
+  @override
+  String get attendanceStudentManualFallback =>
+      'Or enter attendance QR data manually';
+
+  @override
+  String get attendanceStudentPayloadLabel => 'QR payload';
+
+  @override
+  String get attendanceStudentPayloadHint =>
+      'Paste the copied attendance QR payload';
+
+  @override
+  String get attendanceStudentPayloadInvalid =>
+      'QR data is invalid. Scan the official code or paste its full value.';
+
+  @override
+  String get attendanceLocationServiceRequired =>
+      'Enable location services to record attendance.';
+
+  @override
+  String get attendanceLocationPermissionRequired =>
+      'Allow precise location access to record attendance.';
+
+  @override
+  String get attendanceDisplayQrTitle => 'Rotating attendance QR';
+
+  @override
+  String get attendanceShowDisplayQr => 'Show attendance QR to students';
+
+  @override
+  String get attendanceDisplayQrRefresh => 'Refresh code';
+
+  @override
+  String get attendanceDisplayQrUnavailable =>
+      'Attendance code could not be loaded. Check the settings and retry.';
+
+  @override
+  String attendanceDisplayQrExpires(int seconds) {
+    return 'Code refreshes in $seconds seconds';
+  }
+
+  @override
+  String get attendanceCurrentGroup => 'Current group';
+
+  @override
+  String attendanceAbsencesCount(int count) {
+    return 'Consecutive absences: $count';
+  }
+
+  @override
+  String get attendancePendingJoinExists =>
+      'The student already has a join request under review.';
+
+  @override
+  String get attendanceChooseSession =>
+      'Choose the group to record attendance for';
+
+  @override
+  String get attendanceWillBeCompensation =>
+      'This attendance will be recorded as compensation for an earlier session.';
+
+  @override
+  String get attendanceHasCompensableSession =>
+      'The student has an earlier session eligible for compensation.';
+
+  @override
+  String get attendanceAlreadyRecordedPreview =>
+      'Attendance is already recorded for this session.';
+
+  @override
+  String get attendanceNoSessionAvailable =>
+      'There is no session in progress right now.';
+
+  @override
+  String get attendanceConfirmScan => 'Accept attendance';
+
+  @override
+  String get attendanceRejectScan => 'Reject scan';
+
+  @override
+  String get attendanceScanRejected =>
+      'Scan rejected. No attendance was recorded.';
+
+  @override
+  String get attendanceScanAccepted => 'Attendance recording approved.';
+
+  @override
+  String get attendanceReviewUnavailable =>
+      'Attendance could not be confirmed. Scan the card again to review it.';
+
+  @override
+  String get attendanceCompensationDecision => 'Compensation session decision';
+
+  @override
+  String get attendanceApproveCompensation => 'Approve compensation';
+
+  @override
+  String get attendanceRejectCompensation => 'Reject compensation';
+
+  @override
+  String get attendanceConfirmCompensationDecision =>
+      'Approve this student\'s compensation attendance?';
+
+  @override
+  String get attendanceCompensationResolved => 'Compensation decision saved.';
+
+  @override
   String get attendanceSettingsTitle => 'Attendance settings';
+
+  @override
+  String get attendanceGeofenceTitle => 'Attendance location range';
+
+  @override
+  String get attendanceGeofenceDescription =>
+      'Self-scan checks the center location and range linked to the active session. Set the radius for each center.';
+
+  @override
+  String get attendanceGeofenceNoCenters =>
+      'There are no linked centers to show a location range for.';
+
+  @override
+  String get attendanceGeofenceManage => 'Manage centers and location ranges';
+
+  @override
+  String attendanceGeofenceRadius(int meters) {
+    return 'Check-in range: $meters m';
+  }
+
+  @override
+  String get attendanceSessionRecords => 'Session attendance';
+
+  @override
+  String get attendanceSessionRecordsEmpty =>
+      'There are no attendance records for this session yet.';
+
+  @override
+  String get attendanceStatusPresent => 'Present';
+
+  @override
+  String get attendanceStatusAbsent => 'Absent';
+
+  @override
+  String get attendanceStatusPendingCompensation =>
+      'Compensation pending review';
+
+  @override
+  String get attendanceStatusRejected => 'Rejected';
+
+  @override
+  String get attendanceMethodSelfScan => 'Student scan';
+
+  @override
+  String get attendanceMethodAdminScan => 'Group-admin scan';
+
+  @override
+  String get attendanceMethodManual => 'Manual entry';
+
+  @override
+  String get attendanceMethodSystem => 'System';
+
+  @override
+  String get groupAdminsTitle => 'Group admins';
+
+  @override
+  String get groupAdminsDescription =>
+      'A group can have up to two students assigned to manage attendance during a session.';
+
+  @override
+  String get groupAdminsEmpty => 'No admins are assigned to this group.';
+
+  @override
+  String get groupAdminsLimitReached =>
+      'This group has reached its limit of two student admins.';
+
+  @override
+  String get groupAdminAppoint => 'Appoint a student admin';
+
+  @override
+  String get groupAdminRemove => 'Remove group admin';
+
+  @override
+  String groupAdminConfirmRemove(String name) {
+    return 'Remove $name from this group\'s admins?';
+  }
+
+  @override
+  String get groupAdminChangeApplied => 'Group admins were updated.';
+
+  @override
+  String get groupAdminChangePending =>
+      'The request was sent to the teacher for approval.';
+
+  @override
+  String get groupAdminChooseStudent => 'Choose a student from this group';
+
+  @override
+  String get groupAdminLoadMoreStudents =>
+      'Load more students to choose an admin.';
+
+  @override
+  String get groupAdminNoEligibleStudents =>
+      'There are no active students available to appoint.';
+
+  @override
+  String get groupAdminRequestsTitle => 'Group-admin requests';
+
+  @override
+  String get groupAdminRequestsSubtitle =>
+      'Review assistant requests to appoint or remove a group admin.';
+
+  @override
+  String get groupAdminRequestFilter => 'Request status';
+
+  @override
+  String get groupAdminRequestAll => 'All statuses';
+
+  @override
+  String get groupAdminRequestPending => 'Pending';
+
+  @override
+  String get groupAdminRequestApproved => 'Approved';
+
+  @override
+  String get groupAdminRequestRejected => 'Rejected';
+
+  @override
+  String get groupAdminRequestsEmpty =>
+      'There are no requests with this status.';
+
+  @override
+  String get groupAdminApproveRequest => 'Approve';
+
+  @override
+  String groupAdminConfirmApprove(String name) {
+    return 'Approve the request affecting $name?';
+  }
+
+  @override
+  String get groupAdminRejectRequest => 'Reject request';
+
+  @override
+  String get groupAdminRejectNote => 'Rejection note (optional)';
+
+  @override
+  String get groupAdminRejectNoteHint => 'Enter a short reason for rejection';
+
+  @override
+  String get groupAdminRequestDecisionSaved =>
+      'The request decision was saved.';
+
+  @override
+  String get groupAdminRequestedBy => 'Requested by';
+
+  @override
+  String get groupAdminUnknownRequester => 'Unknown';
+
+  @override
+  String get groupAdminDecisionNote => 'Decision note';
+
+  @override
+  String get groupAdminRequestAppoint => 'Appoint admin';
+
+  @override
+  String get groupAdminRequestRemove => 'Remove admin';
+
+  @override
+  String get groupAdminAttendanceOpen => 'Record group attendance';
+
+  @override
+  String get groupAdminAttendanceTitle => 'Group attendance';
+
+  @override
+  String get groupAdminAttendanceSubtitle =>
+      'Scan a student card in your group. Your location is used to check the center range.';
+
+  @override
+  String get groupAdminSessionActive => 'Current session';
+
+  @override
+  String get groupAdminSessionAttendance => 'Recorded attendance';
+
+  @override
+  String get groupAdminSessionAttendanceEmpty => 'No attendance records yet.';
+
+  @override
+  String get groupAdminManualQrFallback => 'Enter a student card code manually';
+
+  @override
+  String get groupAdminManualQrHint =>
+      'Type or paste the code from the student card';
+
+  @override
+  String get groupAdminSubmitScan => 'Record attendance';
+
+  @override
+  String get groupAdminNoGroupAccess =>
+      'You are not assigned as a group admin.';
+
+  @override
+  String get groupAdminNoActiveSession =>
+      'There is no active session for your group right now.';
+
+  @override
+  String get groupAdminMyGroup => 'My group';
+
+  @override
+  String get groupAdminStudentScanned => 'Student card verified';
+
+  @override
+  String groupAdminStudentId(String id) {
+    return 'Student ID: $id';
+  }
 
   @override
   String get attendanceMode => 'Attendance method';
@@ -1148,7 +1642,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get centerDiscover => 'Find a center';
 
   @override
-  String get centerSearchHint => 'Search by center or subject';
+  String get centerSearchHint => 'Search by teacher, center, or subject';
+
+  @override
+  String get directoryTitle => 'Teacher and center directory';
+
+  @override
+  String get directorySubtitle =>
+      'Explore teachers, centers, groups, and their schedules.';
+
+  @override
+  String get teacherDirectoryProfile => 'Teacher profile and groups';
+
+  @override
+  String get teacherDirectoryBrowse => 'Browse directory';
+
+  @override
+  String get teacherTimezone => 'Time zone';
+
+  @override
+  String get teacherCenters => 'Teaching centers';
+
+  @override
+  String get teacherCentersEmpty => 'No centers are listed for this teacher.';
+
+  @override
+  String get teacherGroups => 'Groups and schedules';
+
+  @override
+  String get teacherGroupsEmpty => 'No groups match this search.';
+
+  @override
+  String get teacherGradeFilter => 'Filter by grade or stage';
+
+  @override
+  String get teacherGradeFilterHint => 'For example: Preparatory 1';
+
+  @override
+  String get teacherGradeFilterClear => 'Clear grade filter';
+
+  @override
+  String get teacherSchedule => 'Weekly schedule';
+
+  @override
+  String get teacherGroupRoom => 'Room';
+
+  @override
+  String teacherGroupAvailableSeats(int count) {
+    return 'Available seats: $count';
+  }
+
+  @override
+  String teacherGroupDuration(int minutes) {
+    return '$minutes min';
+  }
 
   @override
   String get centerSearchNeedTwoChars =>
@@ -1498,4 +2045,701 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminCenterOwnerAndTeachers(Object owner, int count) {
     return 'Owner: $owner · Active teachers: $count';
   }
+
+  @override
+  String get groupsStudentsTitle => 'Groups and students';
+
+  @override
+  String get groupsStudentsSubtitle =>
+      'Manage classes, schedules, and student membership.';
+
+  @override
+  String get groupsTab => 'Groups';
+
+  @override
+  String get studentsTab => 'Students';
+
+  @override
+  String get groupCreate => 'Create group';
+
+  @override
+  String get groupEdit => 'Edit group';
+
+  @override
+  String get groupDetails => 'Group details';
+
+  @override
+  String get groupLiveSession => 'In progress now';
+
+  @override
+  String groupSessionUntil(Object time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get groupSchedule => 'Weekly schedule';
+
+  @override
+  String get groupJoinCodes => 'Join codes';
+
+  @override
+  String get groupName => 'Group name';
+
+  @override
+  String get groupNameRequired => 'Enter a group name.';
+
+  @override
+  String get groupGrade => 'School grade';
+
+  @override
+  String get groupGradeRequired => 'Choose a school stage and grade.';
+
+  @override
+  String get groupStage => 'School stage';
+
+  @override
+  String get groupGradeNumber => 'Grade number';
+
+  @override
+  String get groupCenter => 'Center';
+
+  @override
+  String get groupCenterRequired => 'Choose a center.';
+
+  @override
+  String get groupNoCenters => 'Create or join a center before adding a group.';
+
+  @override
+  String get groupOpenCenters => 'Manage centers';
+
+  @override
+  String get groupSaved => 'Group saved.';
+
+  @override
+  String get groupRoom => 'Room (optional)';
+
+  @override
+  String get groupCapacity => 'Capacity (optional)';
+
+  @override
+  String get groupCapacityRange => 'Capacity must be between 1 and 500.';
+
+  @override
+  String get groupPerSessionPrice => 'Per-session price (optional)';
+
+  @override
+  String get groupMonthlyPrice => 'Monthly price (optional)';
+
+  @override
+  String get groupPriceInvalid =>
+      'Enter a non-negative amount with up to 2 decimal places.';
+
+  @override
+  String get groupWhatsapp => 'WhatsApp group link (optional)';
+
+  @override
+  String get groupWhatsappInvalid => 'Enter a valid HTTP or HTTPS link.';
+
+  @override
+  String get groupSlotAdd => 'Add weekly session';
+
+  @override
+  String get groupSlotRemove => 'Remove session';
+
+  @override
+  String get groupSlotDuration => 'Duration in minutes';
+
+  @override
+  String get groupSlotsRequired => 'Add at least one weekly session.';
+
+  @override
+  String get groupSlotsLimit => 'A group can have up to 14 weekly sessions.';
+
+  @override
+  String get groupSlotDurationRange =>
+      'Duration must be between 15 and 480 minutes.';
+
+  @override
+  String get groupSlotOverlap => 'Sessions in this group cannot overlap.';
+
+  @override
+  String get groupEffectiveFrom => 'Schedule starts from';
+
+  @override
+  String get groupEffectiveFromDefault => 'Use today';
+
+  @override
+  String get groupRoomConflict =>
+      'Another teacher has a session in this room. Continue anyway?';
+
+  @override
+  String get groupRoomConflictConfirm => 'Continue with room conflict';
+
+  @override
+  String get groupActive => 'Active';
+
+  @override
+  String get groupArchived => 'Archived';
+
+  @override
+  String get groupArchiveToggle => 'Keep this group active';
+
+  @override
+  String get groupNoGroups => 'No groups yet.';
+
+  @override
+  String get groupNoStudents => 'No students are enrolled in this group.';
+
+  @override
+  String groupCapacityValue(int count) {
+    return 'Capacity: $count';
+  }
+
+  @override
+  String get studentStatusFilter => 'Membership status';
+
+  @override
+  String get studentGroupFilter => 'Group';
+
+  @override
+  String get allItems => 'All';
+
+  @override
+  String get studentStatusActive => 'Active';
+
+  @override
+  String get studentStatusSuspended => 'Suspended';
+
+  @override
+  String get studentStatusBlacklisted => 'Blacklisted';
+
+  @override
+  String studentAbsenceCount(int count) {
+    return 'Consecutive absences: $count';
+  }
+
+  @override
+  String get studentNoGroup => 'No active group';
+
+  @override
+  String get studentsNoStudents => 'No students found.';
+
+  @override
+  String get studentDetails => 'Student details';
+
+  @override
+  String get studentEmail => 'Email';
+
+  @override
+  String get studentPhone => 'Phone number';
+
+  @override
+  String get studentGuardian => 'Guardian';
+
+  @override
+  String get studentGuardianPhone => 'Guardian phone';
+
+  @override
+  String studentProfileCompletion(int percentage) {
+    return 'Profile completion: $percentage%';
+  }
+
+  @override
+  String get studentActiveGroups => 'Active groups';
+
+  @override
+  String get studentReasonTitle => 'Reason for status change';
+
+  @override
+  String get studentReasonRequired => 'Enter a reason.';
+
+  @override
+  String get studentReasonLimit =>
+      'The reason must be no more than 500 characters.';
+
+  @override
+  String get studentUnsuspend => 'Remove suspension';
+
+  @override
+  String get studentBlacklist => 'Blacklist student';
+
+  @override
+  String get studentUnblacklist => 'Remove blacklist';
+
+  @override
+  String get studentStatusUpdated => 'Student status updated.';
+
+  @override
+  String get groupJoinStatic => 'Static join code';
+
+  @override
+  String get groupJoinDynamic => 'Dynamic join code';
+
+  @override
+  String get groupJoinStaticEnabled => 'Enable static code';
+
+  @override
+  String get groupJoinDynamicEnabled => 'Enable dynamic code';
+
+  @override
+  String get groupJoinRotateStatic => 'Rotate static code';
+
+  @override
+  String get groupJoinRotateDynamic => 'Refresh dynamic code';
+
+  @override
+  String groupJoinExpires(int seconds) {
+    return 'Expires in $seconds seconds';
+  }
+
+  @override
+  String get groupJoinUrl => 'Join link';
+
+  @override
+  String get groupJoinSave => 'Save join code settings';
+
+  @override
+  String get groupJoinCopied => 'Copied to clipboard.';
+
+  @override
+  String get groupJoinSaved => 'Join code settings saved.';
+
+  @override
+  String get dayLabel => 'Day';
+
+  @override
+  String get daySunday => 'Sunday';
+
+  @override
+  String get dayMonday => 'Monday';
+
+  @override
+  String get dayTuesday => 'Tuesday';
+
+  @override
+  String get dayWednesday => 'Wednesday';
+
+  @override
+  String get dayThursday => 'Thursday';
+
+  @override
+  String get dayFriday => 'Friday';
+
+  @override
+  String get daySaturday => 'Saturday';
+
+  @override
+  String get stagePrimary => 'Primary';
+
+  @override
+  String get stagePreparatory => 'Preparatory';
+
+  @override
+  String get stageSecondary => 'Secondary';
+
+  @override
+  String get studentGender => 'Gender';
+
+  @override
+  String get studentBirthDate => 'Date of birth';
+
+  @override
+  String get studentGuardianRelation => 'Relationship to guardian';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get qrOpenActions => 'Open QR code actions';
+
+  @override
+  String get qrCopy => 'Copy code';
+
+  @override
+  String get qrShare => 'Share QR';
+
+  @override
+  String get qrSave => 'Save to phone';
+
+  @override
+  String get qrCopied => 'QR payload copied.';
+
+  @override
+  String get qrSaved => 'QR image saved to your photos.';
+
+  @override
+  String get qrActionFailed =>
+      'Could not complete this QR action. Please try again.';
+
+  @override
+  String get qrScanInstruction => 'Scan to open or join.';
+
+  @override
+  String get groupWhatsApp => 'WhatsApp group';
+
+  @override
+  String get groupNoSchedule => 'No weekly sessions have been added yet.';
+
+  @override
+  String get linkCopy => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied.';
+
+  @override
+  String get linkOpenFailed => 'Could not open this link.';
+
+  @override
+  String get linkCopyFailed => 'Could not copy this link.';
+
+  @override
+  String get scheduleManagementTitle => 'Schedule';
+
+  @override
+  String get scheduleManagementSubtitle =>
+      'Manage one-off sessions and schedule changes.';
+
+  @override
+  String scheduleDurationSummary(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get scheduleDateRange => 'Date range';
+
+  @override
+  String get scheduleFilterGroups => 'Group';
+
+  @override
+  String get scheduleAllGroups => 'All groups';
+
+  @override
+  String get scheduleNoGroups => 'No groups are available.';
+
+  @override
+  String get scheduleExtraSession => 'Add extra session';
+
+  @override
+  String get scheduleExtraTitle => 'Add a one-off session';
+
+  @override
+  String get scheduleRescheduleTitle => 'Reschedule session';
+
+  @override
+  String get scheduleMoveTitle => 'Move session';
+
+  @override
+  String get scheduleSessionDate => 'Session date';
+
+  @override
+  String get scheduleSessionTime => 'Start time';
+
+  @override
+  String get scheduleDurationMinutes => 'Duration in minutes';
+
+  @override
+  String get scheduleOptionalDuration => 'Duration in minutes (optional)';
+
+  @override
+  String get scheduleActionReschedule => 'Change time';
+
+  @override
+  String get scheduleActionMove => 'Move to another group';
+
+  @override
+  String get scheduleActionCancel => 'Cancel session';
+
+  @override
+  String get scheduleActionRestore => 'Restore session';
+
+  @override
+  String get scheduleSessionExtraBadge => 'Extra session';
+
+  @override
+  String get scheduleSessionModifiedBadge => 'Modified';
+
+  @override
+  String get scheduleSessionCancelledBadge => 'Cancelled';
+
+  @override
+  String get scheduleSessionCancelledReason => 'Reason';
+
+  @override
+  String get scheduleAddSuccess => 'Extra session added.';
+
+  @override
+  String get scheduleRescheduleSuccess => 'Session time updated.';
+
+  @override
+  String get scheduleMoveSuccess => 'Session moved.';
+
+  @override
+  String get scheduleCancelSuccess => 'Session cancelled.';
+
+  @override
+  String get scheduleRestoreSuccess => 'Session restored.';
+
+  @override
+  String get scheduleNoSessions => 'No sessions in this date range.';
+
+  @override
+  String get scheduleNoSessionsDescription =>
+      'Try another date range or group.';
+
+  @override
+  String get scheduleLoadMore => 'Load more';
+
+  @override
+  String get scheduleBulkMenu => 'Bulk actions';
+
+  @override
+  String get scheduleBulkCancel => 'Cancel sessions in range';
+
+  @override
+  String get scheduleBulkShift => 'Shift sessions in range';
+
+  @override
+  String get scheduleBulkRange => 'Affected date range';
+
+  @override
+  String get scheduleBulkGroups => 'Groups (none selected means all groups)';
+
+  @override
+  String scheduleSelectedGroupCount(int count) {
+    return '$count groups selected';
+  }
+
+  @override
+  String get scheduleGroupLimit => 'Select no more than 100 groups.';
+
+  @override
+  String get scheduleShiftMinutes =>
+      'Shift in minutes (negative brings sessions earlier)';
+
+  @override
+  String get scheduleCancelReason => 'Reason (optional)';
+
+  @override
+  String get scheduleCancelReasonHint => 'Up to 300 characters';
+
+  @override
+  String get scheduleDurationRequired => 'Enter a duration.';
+
+  @override
+  String get scheduleDurationRange => 'Duration must be 15–480 minutes.';
+
+  @override
+  String get scheduleDateRangeInvalid =>
+      'Choose a valid range of no more than 62 days.';
+
+  @override
+  String get scheduleShiftInvalid =>
+      'Enter a non-zero shift between -720 and 720 minutes.';
+
+  @override
+  String get scheduleReasonLimit => 'Reason must be 300 characters or fewer.';
+
+  @override
+  String get scheduleConfirmCancelTitle => 'Cancel this session?';
+
+  @override
+  String get scheduleConfirmCancelBody =>
+      'The session will be marked cancelled. You can restore it later.';
+
+  @override
+  String get scheduleConfirmRestoreTitle => 'Restore this session?';
+
+  @override
+  String get scheduleConfirmRestoreBody =>
+      'This session will return to the schedule.';
+
+  @override
+  String get scheduleConfirmBulkCancelTitle => 'Cancel sessions in this range?';
+
+  @override
+  String get scheduleConfirmBulkCancelBody =>
+      'This applies to the selected groups, or all groups when none are selected.';
+
+  @override
+  String get scheduleConfirmBulkShiftTitle => 'Apply this schedule shift?';
+
+  @override
+  String get scheduleConfirmBulkShiftBody =>
+      'This shifts upcoming sessions in the selected date range.';
+
+  @override
+  String get scheduleRoomConflictBody =>
+      'The server found a room conflict. Continue only if you have checked and accept it.';
+
+  @override
+  String get scheduleBulkSuccess => 'Bulk schedule change completed.';
+
+  @override
+  String scheduleBulkResult(int affected, int skipped) {
+    return 'Affected: $affected; skipped: $skipped.';
+  }
+
+  @override
+  String get enrollmentTitle => 'Enrollments';
+
+  @override
+  String get enrollmentSubtitle =>
+      'Manage group enrollment and student requests.';
+
+  @override
+  String get enrollmentStaffRequests => 'Enrollment requests';
+
+  @override
+  String get enrollmentMyRequests => 'My enrollments and requests';
+
+  @override
+  String get enrollmentRequestByCode => 'Join with a group code';
+
+  @override
+  String get enrollmentCodeDialogTitle => 'Enter group code';
+
+  @override
+  String get enrollmentCodeLabel => 'Group code';
+
+  @override
+  String get enrollmentCodeHint => 'Paste or type the code';
+
+  @override
+  String get enrollmentCodeRequired => 'Enter a group code.';
+
+  @override
+  String get enrollmentCodeLimit => 'The code must be 160 characters or fewer.';
+
+  @override
+  String get enrollmentSendRequest => 'Send request';
+
+  @override
+  String get enrollmentActiveGroups => 'Current groups';
+
+  @override
+  String get enrollmentPendingRequests => 'Your requests';
+
+  @override
+  String get enrollmentNoActiveGroups => 'You are not enrolled in a group yet.';
+
+  @override
+  String get enrollmentNoMyRequests => 'You have no enrollment requests.';
+
+  @override
+  String get enrollmentNoStaffRequests => 'No requests match this filter.';
+
+  @override
+  String get enrollmentRequestTypeJoin => 'Join';
+
+  @override
+  String get enrollmentRequestTypeTransfer => 'Transfer';
+
+  @override
+  String get enrollmentRequestStatusPending => 'Pending';
+
+  @override
+  String get enrollmentRequestStatusApproved => 'Approved';
+
+  @override
+  String get enrollmentRequestStatusRejected => 'Rejected';
+
+  @override
+  String get enrollmentRequestStatusCancelled => 'Cancelled';
+
+  @override
+  String get enrollmentFilterAll => 'All';
+
+  @override
+  String get enrollmentFilterStatus => 'Request status';
+
+  @override
+  String get enrollmentStudentName => 'Student';
+
+  @override
+  String get enrollmentTargetGroup => 'Requested group';
+
+  @override
+  String get enrollmentCurrentGroup => 'Current group';
+
+  @override
+  String get enrollmentRequestedAt => 'Requested';
+
+  @override
+  String get enrollmentApprove => 'Approve';
+
+  @override
+  String get enrollmentReject => 'Reject';
+
+  @override
+  String get enrollmentCancelRequest => 'Cancel request';
+
+  @override
+  String get enrollmentRejectTitle => 'Reject request';
+
+  @override
+  String get enrollmentRejectNote => 'Note (optional)';
+
+  @override
+  String get enrollmentRejectNoteHint => 'Up to 300 characters';
+
+  @override
+  String get enrollmentRejectNoteLimit =>
+      'The note must be 300 characters or fewer.';
+
+  @override
+  String get enrollmentConfirmApproveTitle => 'Approve this request?';
+
+  @override
+  String get enrollmentConfirmApproveBody =>
+      'The student will be enrolled in the requested group.';
+
+  @override
+  String get enrollmentConfirmCancelTitle => 'Cancel your request?';
+
+  @override
+  String get enrollmentConfirmCancelBody =>
+      'This pending request will be withdrawn.';
+
+  @override
+  String get enrollmentRequestSent => 'Your request was sent.';
+
+  @override
+  String get enrollmentRequestCancelled => 'Your request was cancelled.';
+
+  @override
+  String get enrollmentRequestApproved => 'The student request was approved.';
+
+  @override
+  String get enrollmentRequestRejected => 'The student request was rejected.';
+
+  @override
+  String get enrollmentStudentMoved =>
+      'The student was moved to the selected group.';
+
+  @override
+  String get enrollmentLoadMore => 'Load more requests';
+
+  @override
+  String get enrollmentMoveStudent => 'Move student to another group';
+
+  @override
+  String get enrollmentMoveStudentTitle => 'Choose a destination group';
+
+  @override
+  String enrollmentMoveStudentBody(String source, String target) {
+    return 'Move this student from $source to $target?';
+  }
+
+  @override
+  String get enrollmentMoveChooseGroup => 'Destination group';
+
+  @override
+  String get enrollmentNoCompatibleGroups =>
+      'No active group is available for this student\'s grade.';
+
+  @override
+  String get enrollmentConfirmMove => 'Move student';
 }

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:smart_teacher_erp/core/di/service_locator.dart';
+import 'package:smart_teacher_erp/core/networking/api_constants.dart';
+import 'package:smart_teacher_erp/core/networking/api_service.dart';
 import 'package:smart_teacher_erp/core/theme/app_colors.dart';
 import 'package:smart_teacher_erp/core/theme/app_gradients.dart';
 import 'package:smart_teacher_erp/core/utils/app_formatters.dart';
 import 'package:smart_teacher_erp/core/widgets/app_card.dart';
+import 'package:smart_teacher_erp/core/widgets/app_qr_code.dart';
 import 'package:smart_teacher_erp/features/workspace/domain/workspace_models.dart';
 import 'package:smart_teacher_erp/l10n/app_localizations.dart';
 
@@ -262,6 +265,7 @@ class DashboardSpotlight extends StatelessWidget {
     required this.actionLabel,
     required this.onPressed,
     this.live = false,
+    this.showStatusBadge = true,
   });
 
   final String title;
@@ -269,6 +273,7 @@ class DashboardSpotlight extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onPressed;
   final bool live;
+  final bool showStatusBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -305,11 +310,13 @@ class DashboardSpotlight extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
-              _SpotlightBadge(
-                label: live ? l10n.liveSession : l10n.upcomingSessions,
-                live: live,
-              ),
+              if (showStatusBadge) ...[
+                const SizedBox(width: 10),
+                _SpotlightBadge(
+                  label: live ? l10n.liveSession : l10n.upcomingSessions,
+                  live: live,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 4),
@@ -540,7 +547,7 @@ class _DashboardMetricTile extends StatelessWidget {
   }
 }
 
-class StudentPassCard extends StatelessWidget {
+class StudentPassCard extends StatefulWidget {
   const StudentPassCard({
     super.key,
     required this.studentId,
@@ -550,6 +557,16 @@ class StudentPassCard extends StatelessWidget {
   final String studentId;
   final String nameLabel;
   final String statusLabel;
+
+  @override
+  State<StudentPassCard> createState() => _StudentPassCardState();
+}
+
+class _StudentPassCardState extends State<StudentPassCard> {
+  late final Future<Object?> _studentCard = getIt<ApiService>().get(
+    ApiConstants.myStudentCard,
+  );
+
   @override
   Widget build(BuildContext context) => Container(
     height: 190,
@@ -608,17 +625,31 @@ class StudentPassCard extends StatelessWidget {
                       color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
-                  child: studentId.isEmpty
-                      ? const Icon(
-                          Icons.qr_code_2_rounded,
+                  child: FutureBuilder<Object?>(
+                    future: _studentCard,
+                    builder: (context, snapshot) {
+                      final data = snapshot.data;
+                      final qrCode = data is Map<Object?, Object?>
+                          ? data['qrCode']
+                          : null;
+                      if (qrCode is! String || qrCode.isEmpty) {
+                        return Icon(
+                          snapshot.connectionState == ConnectionState.waiting
+                              ? Icons.hourglass_top_rounded
+                              : Icons.qr_code_2_rounded,
                           size: 84,
                           color: AppColors.textPrimary,
-                        )
-                      : QrImageView(
-                          data: studentId,
-                          version: QrVersions.auto,
-                          padding: EdgeInsets.zero,
-                        ),
+                        );
+                      }
+                      return AppQrCode(
+                        data: qrCode,
+                        label: widget.nameLabel,
+                        fileName: 'student-id-qr',
+                        compact: true,
+                        size: 98,
+                      );
+                    },
+                  ),
                 ),
                 Expanded(
                   child: Padding(
@@ -628,13 +659,13 @@ class StudentPassCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          nameLabel,
+                          widget.nameLabel,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          studentId,
+                          widget.studentId,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall,
@@ -653,7 +684,7 @@ class StudentPassCard extends StatelessWidget {
                               vertical: 5,
                             ),
                             child: Text(
-                              statusLabel,
+                              widget.statusLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.labelSmall

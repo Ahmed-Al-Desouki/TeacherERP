@@ -240,6 +240,16 @@ class WorkspaceCubit extends Cubit<WorkspaceState> {
     }
   }
 
+  Future<void> refreshTeachers() async {
+    if (isClosed) return;
+    try {
+      final teachers = await _repository.loadTeachers();
+      if (!isClosed) emit(state.copyWith(teachers: teachers));
+    } catch (error) {
+      if (!isClosed) emit(state.copyWith(message: _message(error)));
+    }
+  }
+
   String _message(Object error) {
     if (error is DioException) {
       return ServerFailure.fromDioException(error).errmessage;

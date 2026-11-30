@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../../core/theme/app_semantic_colors.dart';
-import '../../../../core/utils/show_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_qr_code.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/teacher_access_request.dart';
-import 'teacher_request_qr_saver.dart';
 
 class TeacherRequestCredentialPanel extends StatelessWidget {
   const TeacherRequestCredentialPanel({
@@ -49,37 +46,12 @@ class TeacherRequestCredentialPanel extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           child: terminal || remainingSeconds <= 0
               ? _QrExpiredCard(key: const ValueKey('expired'))
-              : Container(
+              : AppQrCode(
                   key: const ValueKey('qr'),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: scheme.outlineVariant),
-                    boxShadow: [
-                      BoxShadow(
-                        color: scheme.primary.withValues(alpha: 0.08),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: QrImageView(
-                      data: credential.token,
-                      version: QrVersions.auto,
-                      size: 220,
-                      backgroundColor: Colors.white,
-                      eyeStyle: const QrEyeStyle(
-                        eyeShape: QrEyeShape.square,
-                        color: Color(0xFF1E3A8A),
-                      ),
-                      dataModuleStyle: const QrDataModuleStyle(
-                        dataModuleShape: QrDataModuleShape.square,
-                        color: Color(0xFF0F172A),
-                      ),
-                    ),
-                  ),
+                  data: credential.token,
+                  label: strings.teacherRequestQrSubtitle,
+                  fileName: 'teacher-access-request-qr',
+                  size: 220,
                 ),
         ),
         const SizedBox(height: 12),
@@ -100,35 +72,6 @@ class TeacherRequestCredentialPanel extends StatelessWidget {
           _DecisionNote(note: status!.decisionNote!),
         ],
         const SizedBox(height: 18),
-        if (!terminal && remainingSeconds > 0) ...[
-          AppButton(
-            label: 'تنزيل صورة QR',
-            variant: AppButtonVariant.secondary,
-            icon: Icons.download_rounded,
-            isExpanded: true,
-            onPressed: () =>
-                TeacherRequestQrSaver.save(context, credential.token),
-          ),
-          const SizedBox(height: 10),
-          AppButton(
-            label: 'مشاركة رمز QR',
-            variant: AppButtonVariant.secondary,
-            icon: Icons.share_rounded,
-            isExpanded: true,
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: credential.token));
-              await HapticFeedback.selectionClick();
-              if (context.mounted) {
-                showAppSnackBar(
-                  context,
-                  message: 'تم نسخ رمز التفعيل. يمكنك إرساله لزميلك.',
-                  type: AppSnackBarType.success,
-                );
-              }
-            },
-          ),
-          const SizedBox(height: 10),
-        ],
         if (!terminal && remainingSeconds > 0)
           AppButton(
             label: strings.teacherRequestRefreshStatus,

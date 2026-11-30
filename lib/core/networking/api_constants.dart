@@ -32,11 +32,27 @@ class ApiConstants {
   static const String team = 'Team';
   static const String teamAssistants = 'Team/assistants';
   static const String attendanceSettings = 'Attendance/settings';
+  static const String attendanceScan = 'Attendance/scan';
+  static const String attendanceDisplayCode = 'Attendance/display-code';
+  static const String attendanceSessions = 'Attendance/sessions';
+  static const String attendanceGroupScan = 'Attendance/group-scan';
+  static const String attendanceGroupSession = 'Attendance/group-session';
+  static const String groupAdmins = 'GroupAdmins';
+  static const String attendanceAdminScan = 'Attendance/admin-scan';
+  static const String attendanceAdminScanPreview =
+      'Attendance/admin-scan/preview';
+  static const String myStudentCard = 'Students/me/card';
   static const String myCenters = 'Centers/mine';
   static const String centers = 'Centers';
   static const String directorySearch = 'Directory/search';
+  static const String directoryTeachers = 'Directory/teachers';
   static const String teacherDashboard = 'dashboard/teacher';
   static const String administratorDashboard = 'dashboard/administrator';
+  static const String groups = 'Groups';
+  static const String scheduleSessions = 'Schedule/sessions';
+  static const String scheduleAttachments = 'Schedule/attachments';
+  static const String students = 'Students';
+  static const String enrollment = 'Enrollment';
   static const String administrationCreateTeacher = 'Administration/teachers';
   static const String administrationCreateCenter = 'Administration/centers';
   static const String administrationCenterTeachers = 'Administration/centers';

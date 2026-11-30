@@ -20,10 +20,12 @@ class PageResult<T> {
   final List<T> items;
   final int page;
   final bool hasMore;
+  final int? totalCount;
 
   const PageResult({
     required this.items,
     required this.page,
     required this.hasMore,
+    this.totalCount,
   });
 }

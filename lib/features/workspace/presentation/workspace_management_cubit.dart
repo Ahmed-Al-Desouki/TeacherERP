@@ -15,6 +15,7 @@ class WorkspaceManagementState {
     this.assistants = const [],
     this.attendance,
     this.centers = const [],
+    this.centersErrorMessage,
     this.busyAction,
     this.errorMessage,
     this.createdAssistant,
@@ -26,6 +27,7 @@ class WorkspaceManagementState {
   final List<AssistantTeamMember> assistants;
   final TeacherAttendanceSettings? attendance;
   final List<CenterWorkspace> centers;
+  final String? centersErrorMessage;
   final String? busyAction;
   final String? errorMessage;
   final AssistantCreationResult? createdAssistant;
@@ -37,6 +39,8 @@ class WorkspaceManagementState {
     List<AssistantTeamMember>? assistants,
     TeacherAttendanceSettings? attendance,
     List<CenterWorkspace>? centers,
+    String? centersErrorMessage,
+    bool clearCentersError = false,
     String? busyAction,
     bool clearBusyAction = false,
     String? errorMessage,
@@ -50,6 +54,9 @@ class WorkspaceManagementState {
     assistants: assistants ?? this.assistants,
     attendance: attendance ?? this.attendance,
     centers: centers ?? this.centers,
+    centersErrorMessage: clearCentersError
+        ? null
+        : centersErrorMessage ?? this.centersErrorMessage,
     busyAction: clearBusyAction ? null : busyAction ?? this.busyAction,
     errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     createdAssistant: clearCreatedAssistant
@@ -81,14 +88,36 @@ class WorkspaceManagementCubit extends Cubit<WorkspaceManagementState> {
     return state.copyWith(assistants: assistants, centers: centers);
   });
 
-  Future<void> loadAttendanceSettings() => _load(
-    () async =>
-        state.copyWith(attendance: await _repository.loadAttendanceSettings()),
-  );
+  Future<void> loadAttendanceSettings() => _load(() async {
+    final attendance = await _repository.loadAttendanceSettings();
+    try {
+      final centers = await _repository.loadCenters();
+      return state.copyWith(
+        attendance: attendance,
+        centers: centers,
+        clearCentersError: true,
+      );
+    } catch (error) {
+      return state.copyWith(
+        attendance: attendance,
+        centersErrorMessage: _message(error),
+      );
+    }
+  });
 
-  Future<void> loadCenters() => _load(
-    () async => state.copyWith(centers: await _repository.loadCenters()),
-  );
+  Future<void> loadCenters() async {
+    if (isClosed) return;
+    try {
+      final centers = await _repository.loadCenters();
+      if (!isClosed) {
+        emit(state.copyWith(centers: centers, clearCentersError: true));
+      }
+    } catch (error) {
+      if (!isClosed) {
+        emit(state.copyWith(centersErrorMessage: _message(error)));
+      }
+    }
+  }
 
   Future<void> saveTeacherSettings(TeacherWorkspaceSettings settings) =>
       _runAction('teacherSettings', () async {

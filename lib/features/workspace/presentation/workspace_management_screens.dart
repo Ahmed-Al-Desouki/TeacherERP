@@ -1,15 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/di/service_locator.dart';
+import '../../../core/networking/api_constants.dart';
+import '../../../core/networking/api_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/show_snack_bar.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_qr_code.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/app_state_widgets.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../attendance/domain/attendance_qr_payload.dart';
 import '../domain/workspace_models.dart';
+import 'attendance_center_geofence_summary.dart';
 import 'assistant_center_assignment_sheet.dart';
 import 'workspace_management_cubit.dart';
 
@@ -620,7 +628,9 @@ class _AssistantCard extends StatelessWidget {
 }
 
 class AttendanceSettingsScreen extends StatelessWidget {
-  const AttendanceSettingsScreen({super.key});
+  const AttendanceSettingsScreen({super.key, this.onManageCenters});
+
+  final VoidCallback? onManageCenters;
 
   @override
   Widget build(BuildContext context) {
@@ -651,8 +661,11 @@ class AttendanceSettingsScreen extends StatelessWidget {
           return _AttendanceSettingsForm(
             key: ValueKey(settings.hashCode),
             settings: settings,
+            centers: state.centers,
+            centersErrorMessage: state.centersErrorMessage,
             busyAction: state.busyAction,
             errorMessage: state.errorMessage,
+            onManageCenters: onManageCenters,
           );
         },
       ),
@@ -664,13 +677,19 @@ class _AttendanceSettingsForm extends StatefulWidget {
   const _AttendanceSettingsForm({
     super.key,
     required this.settings,
+    required this.centers,
+    required this.centersErrorMessage,
     required this.busyAction,
     required this.errorMessage,
+    required this.onManageCenters,
   });
 
   final TeacherAttendanceSettings settings;
+  final List<CenterWorkspace> centers;
+  final String? centersErrorMessage;
   final String? busyAction;
   final String? errorMessage;
+  final VoidCallback? onManageCenters;
 
   @override
   State<_AttendanceSettingsForm> createState() =>
@@ -765,6 +784,13 @@ class _AttendanceSettingsFormState extends State<_AttendanceSettingsForm> {
             ],
           ),
         ),
+        const SizedBox(height: 14),
+        AttendanceCenterGeofenceSummary(
+          centers: widget.centers,
+          errorMessage: widget.centersErrorMessage,
+          onRetry: context.read<WorkspaceManagementCubit>().loadCenters,
+          onManageCenters: widget.onManageCenters,
+        ),
         if (widget.errorMessage != null) ...[
           const SizedBox(height: 12),
           _InlineError(message: widget.errorMessage!),
@@ -797,6 +823,19 @@ class _AttendanceSettingsFormState extends State<_AttendanceSettingsForm> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+                if (_showCode) ...[
+                  const SizedBox(height: 10),
+                  AppQrCode(
+                    data: AttendanceQrPayload(
+                      teacherId: widget.settings.teacherId,
+                      code: widget.settings.staticCode!,
+                    ).toQrValue(),
+                    label: strings.attendanceStaticCode,
+                    description: strings.qrScanInstruction,
+                    fileName: 'attendance-static-code',
+                    size: 184,
+                  ),
+                ],
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => setState(() => _showCode = !_showCode),
@@ -817,6 +856,34 @@ class _AttendanceSettingsFormState extends State<_AttendanceSettingsForm> {
                   isExpanded: true,
                   isLoading: widget.busyAction == 'regenerateCode',
                   onPressed: busy ? null : _regenerate,
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (_mode == AttendanceMode.dynamicScreenQr) ...[
+          const SizedBox(height: 14),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  strings.attendanceDisplayQrTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  strings.attendanceDynamicQr,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed:
+                      widget.settings.mode == AttendanceMode.dynamicScreenQr
+                      ? _showDynamicQr
+                      : null,
+                  icon: const Icon(Icons.qr_code_2_rounded),
+                  label: Text(strings.attendanceShowDisplayQr),
                 ),
               ],
             ),
@@ -878,6 +945,149 @@ class _AttendanceSettingsFormState extends State<_AttendanceSettingsForm> {
         type: AppSnackBarType.success,
       );
     }
+  }
+
+  Future<void> _showDynamicQr() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => const _AttendanceDisplayQrDialog(),
+    );
+  }
+}
+
+class _AttendanceDisplayQrDialog extends StatefulWidget {
+  const _AttendanceDisplayQrDialog();
+
+  @override
+  State<_AttendanceDisplayQrDialog> createState() =>
+      _AttendanceDisplayQrDialogState();
+}
+
+class _AttendanceDisplayQrDialogState
+    extends State<_AttendanceDisplayQrDialog> {
+  Timer? _timer;
+  AttendanceQrPayload? _payload;
+  String? _error;
+  int _secondsRemaining = 0;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCode();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadCode() async {
+    if (_loading && _payload != null) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final response = await getIt<ApiService>().get(
+        ApiConstants.attendanceDisplayCode,
+      );
+      if (!mounted) return;
+      if (response is! Map<Object?, Object?> ||
+          response['teacherId'] is! String ||
+          response['code'] is! String ||
+          response['expiresInSeconds'] is! num) {
+        throw const FormatException('Invalid attendance display code');
+      }
+      final payload = AttendanceQrPayload(
+        teacherId: response['teacherId']! as String,
+        code: response['code']! as String,
+      );
+      final expiry = (response['expiresInSeconds']! as num).toInt();
+      _timer?.cancel();
+      setState(() {
+        _payload = payload;
+        _secondsRemaining = expiry.clamp(1, 60).toInt();
+        _loading = false;
+      });
+      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        if (!mounted) {
+          timer.cancel();
+          return;
+        }
+        if (_secondsRemaining <= 1) {
+          timer.cancel();
+          _loadCode();
+          return;
+        }
+        setState(() => _secondsRemaining--);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _payload = null;
+        _loading = false;
+        _error = AppLocalizations.of(context)!.attendanceDisplayQrUnavailable;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(strings.attendanceDisplayQrTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_loading && _payload == null)
+                const Padding(
+                  padding: EdgeInsets.all(36),
+                  child: CircularProgressIndicator(),
+                )
+              else if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child: Text(_error!, textAlign: TextAlign.center),
+                )
+              else if (_payload != null) ...[
+                AppQrCode(
+                  data: _payload!.toQrValue(),
+                  label: strings.attendanceDisplayQrTitle,
+                  description: strings.qrScanInstruction,
+                  fileName: 'attendance-dynamic-code',
+                  size: 220,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  strings.attendanceDisplayQrExpires(_secondsRemaining),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (_loading && _payload != null)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: LinearProgressIndicator(),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _loading ? null : _loadCode,
+          child: Text(strings.attendanceDisplayQrRefresh),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(strings.teamCancel),
+        ),
+      ],
+    );
   }
 }
 

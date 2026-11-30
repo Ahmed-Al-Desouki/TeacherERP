@@ -16,6 +16,7 @@ class AppRoleShell extends StatefulWidget {
     required this.languageTooltip,
     required this.onLocaleSelected,
     required this.destinations,
+    this.selfScrollingIndexes = const <int>{},
     required this.bodyBuilder,
     required this.sessionsTooltip,
     required this.onSessionsPressed,
@@ -29,6 +30,7 @@ class AppRoleShell extends StatefulWidget {
   final String languageTooltip;
   final ValueChanged<Locale> onLocaleSelected;
   final List<AppRoleDestination> destinations;
+  final Set<int> selfScrollingIndexes;
   final Widget Function(
     BuildContext context,
     int selectedIndex,
@@ -104,13 +106,19 @@ class _AppRoleShellState extends State<AppRoleShell> {
           // the regular top inset.
           top: isMobile && _selectedIndex != 0,
           child: isMobile
-              ? SingleChildScrollView(
-                  child: widget.bodyBuilder(
-                    context,
-                    _selectedIndex,
-                    _selectDestination,
-                  ),
-                )
+              ? _selectedIndex == 0
+                    ? SingleChildScrollView(
+                        child: widget.bodyBuilder(
+                          context,
+                          _selectedIndex,
+                          _selectDestination,
+                        ),
+                      )
+                    : widget.bodyBuilder(
+                        context,
+                        _selectedIndex,
+                        _selectDestination,
+                      )
               : isTablet
               ? _tabletLayout(context)
               : _desktopLayout(context),
@@ -120,13 +128,16 @@ class _AppRoleShellState extends State<AppRoleShell> {
     );
   }
 
-  Widget _content(BuildContext context) => Expanded(
-    child: SingleChildScrollView(
-      child: ResponsiveContent(
-        child: widget.bodyBuilder(context, _selectedIndex, _selectDestination),
-      ),
-    ),
-  );
+  Widget _content(BuildContext context) {
+    final content = ResponsiveContent(
+      child: widget.bodyBuilder(context, _selectedIndex, _selectDestination),
+    );
+    return Expanded(
+      child: widget.selfScrollingIndexes.contains(_selectedIndex)
+          ? content
+          : SingleChildScrollView(child: content),
+    );
+  }
 
   Widget _tabletLayout(BuildContext context) => Row(
     children: [

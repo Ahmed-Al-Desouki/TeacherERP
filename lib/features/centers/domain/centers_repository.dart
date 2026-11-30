@@ -23,6 +23,12 @@ abstract interface class CentersRepository {
     PageRequest page,
   );
 
+  Future<TeacherDirectoryProfile> loadTeacherProfile(
+    String teacherId,
+    PageRequest page, {
+    String? gradeLevel,
+  });
+
   Future<CenterJoinRequest> requestToJoin(String centerId);
 
   Future<void> resendJoinRequest(String requestId);

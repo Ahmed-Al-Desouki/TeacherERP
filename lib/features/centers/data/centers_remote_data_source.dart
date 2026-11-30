@@ -66,6 +66,26 @@ class CentersRemoteDataSource {
     );
   }
 
+  Future<TeacherDirectoryProfile> loadTeacherProfile(
+    String teacherId,
+    PageRequest page, {
+    String? gradeLevel,
+  }) async {
+    final query = <String, Object?>{...page.toQueryParameters()};
+    final normalizedGrade = gradeLevel?.trim();
+    if (normalizedGrade?.isNotEmpty == true) {
+      query['gradeLevel'] = normalizedGrade;
+    }
+    return TeacherDirectoryProfile.fromJson(
+      centerRequireJsonMap(
+        await _api.get(
+          '${ApiConstants.directoryTeachers}/$teacherId',
+          queryParameters: query,
+        ),
+      ),
+    );
+  }
+
   Future<CenterJoinRequest> requestToJoin(String centerId) async =>
       CenterJoinRequest.fromJson(
         centerRequireJsonMap(

@@ -165,6 +165,19 @@ abstract final class AppTheme {
           side: BorderSide(color: outline),
         ),
       ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: surface,
+        dialBackgroundColor: scheme.surfaceContainerHighest,
+        dialHandColor: scheme.primary,
+        entryModeIconColor: scheme.primary,
+        hourMinuteColor: scheme.primaryContainer,
+        hourMinuteTextColor: scheme.onPrimaryContainer,
+        hourMinuteShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: outline),
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      ),
     );
   }
 

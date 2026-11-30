@@ -1,4 +1,5 @@
 import '../../../core/utils/pagination.dart';
+import '../../groups_students/domain/groups_students_models.dart';
 
 typedef CenterJsonMap = Map<String, Object?>;
 
@@ -213,19 +214,149 @@ class CenterDirectoryTeacher {
   const CenterDirectoryTeacher({
     required this.teacherId,
     required this.name,
+    this.imageUrl,
     required this.subject,
   });
 
   final String teacherId;
   final String name;
+  final String? imageUrl;
   final String? subject;
 
   factory CenterDirectoryTeacher.fromJson(CenterJsonMap json) =>
       CenterDirectoryTeacher(
         teacherId: _requiredString(json, 'teacherId'),
         name: _requiredString(json, 'name'),
+        imageUrl: _optionalString(json, 'profileImageUrl'),
         subject: _optionalString(json, 'subject'),
       );
+}
+
+class DirectoryCenterInfo {
+  const DirectoryCenterInfo({
+    required this.id,
+    required this.name,
+    required this.address,
+  });
+
+  final String id;
+  final String name;
+  final String? address;
+
+  factory DirectoryCenterInfo.fromJson(CenterJsonMap json) =>
+      DirectoryCenterInfo(
+        id: _requiredString(json, 'id'),
+        name: _requiredString(json, 'name'),
+        address: _optionalString(json, 'address'),
+      );
+}
+
+class DirectoryGroup {
+  const DirectoryGroup({
+    required this.groupId,
+    required this.name,
+    required this.gradeLevel,
+    required this.grade,
+    required this.centerId,
+    required this.room,
+    required this.capacity,
+    required this.availableSeats,
+    required this.slots,
+  });
+
+  final String groupId;
+  final String name;
+  final String gradeLevel;
+  final SchoolGrade? grade;
+  final String centerId;
+  final String? room;
+  final int? capacity;
+  final int? availableSeats;
+  final List<GroupSlot> slots;
+
+  factory DirectoryGroup.fromJson(CenterJsonMap json) {
+    final rawGrade = json['grade'];
+    final rawSlots = json['slots'];
+    if (rawGrade != null &&
+        rawGrade is! Map &&
+        rawGrade is! Map<String, Object?>) {
+      throw const FormatException('Invalid directory group grade.');
+    }
+    if (rawSlots is! List<Object?>) {
+      throw const FormatException('Invalid directory group schedule.');
+    }
+    return DirectoryGroup(
+      groupId: _requiredString(json, 'groupId'),
+      name: _requiredString(json, 'name'),
+      gradeLevel: _requiredString(json, 'gradeLevel'),
+      grade: rawGrade == null
+          ? null
+          : SchoolGrade.fromJson(centerRequireJsonMap(rawGrade)),
+      centerId: _requiredString(json, 'centerId'),
+      room: _optionalString(json, 'room'),
+      capacity: _optionalNullableInt(json, 'capacity'),
+      availableSeats: _optionalNullableInt(json, 'availableSeats'),
+      slots: rawSlots
+          .map(
+            (slot) => GroupSlot.fromJson(
+              requireGroupStudentJson(centerRequireJsonMap(slot)),
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+}
+
+int? _optionalNullableInt(CenterJsonMap json, String key) {
+  final value = json[key];
+  if (value == null || value is int) return value as int?;
+  throw FormatException('Invalid directory group field: $key');
+}
+
+class TeacherDirectoryProfile {
+  const TeacherDirectoryProfile({
+    required this.teacherId,
+    required this.name,
+    required this.profileImageUrl,
+    required this.subject,
+    required this.timeZoneId,
+    required this.centers,
+    required this.groups,
+  });
+
+  final String teacherId;
+  final String name;
+  final String? profileImageUrl;
+  final String? subject;
+  final String timeZoneId;
+  final List<DirectoryCenterInfo> centers;
+  final PageResult<DirectoryGroup> groups;
+
+  factory TeacherDirectoryProfile.fromJson(CenterJsonMap json) {
+    final rawCenters = json['centers'];
+    final rawGroups = json['groups'];
+    if (rawCenters is! List<Object?>) {
+      throw const FormatException('Invalid teacher directory centers.');
+    }
+    final groups = CenterPagedItems<DirectoryGroup>.fromJson(
+      centerRequireJsonMap(rawGroups),
+      DirectoryGroup.fromJson,
+    );
+    return TeacherDirectoryProfile(
+      teacherId: _requiredString(json, 'teacherId'),
+      name: _requiredString(json, 'name'),
+      profileImageUrl: _optionalString(json, 'profileImageUrl'),
+      subject: _optionalString(json, 'subject'),
+      timeZoneId: _requiredString(json, 'timeZoneId'),
+      centers: rawCenters
+          .map(
+            (center) =>
+                DirectoryCenterInfo.fromJson(centerRequireJsonMap(center)),
+          )
+          .toList(growable: false),
+      groups: toPageResult(groups),
+    );
+  }
 }
 
 class CenterInvitation {

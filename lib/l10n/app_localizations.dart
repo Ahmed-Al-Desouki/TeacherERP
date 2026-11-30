@@ -116,6 +116,198 @@ abstract class AppLocalizations {
   /// **'Learn with confidence'**
   String get authFooterLearning;
 
+  /// No description provided for @sessionContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish learning materials'**
+  String get sessionContentTitle;
+
+  /// No description provided for @sessionContentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Material type'**
+  String get sessionContentType;
+
+  /// No description provided for @sessionContentBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get sessionContentBoard;
+
+  /// No description provided for @sessionContentHomework.
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get sessionContentHomework;
+
+  /// No description provided for @sessionContentAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer key'**
+  String get sessionContentAnswer;
+
+  /// No description provided for @sessionContentExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get sessionContentExplanation;
+
+  /// No description provided for @sessionContentOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get sessionContentOther;
+
+  /// No description provided for @sessionContentDropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos from your device or take a new photo'**
+  String get sessionContentDropHint;
+
+  /// No description provided for @sessionContentFileRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 10 photos, maximum 10 MB per photo'**
+  String get sessionContentFileRules;
+
+  /// No description provided for @sessionContentGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get sessionContentGallery;
+
+  /// No description provided for @sessionContentCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get sessionContentCamera;
+
+  /// No description provided for @sessionContentPublishOnSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish immediately after selection'**
+  String get sessionContentPublishOnSelect;
+
+  /// No description provided for @sessionContentPublishOnSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos upload and publish to students immediately'**
+  String get sessionContentPublishOnSelectHint;
+
+  /// No description provided for @sessionContentQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos ready to upload: {count}'**
+  String sessionContentQueued(int count);
+
+  /// No description provided for @sessionContentCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional description'**
+  String get sessionContentCaption;
+
+  /// No description provided for @sessionContentUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading and publishing...'**
+  String get sessionContentUploading;
+
+  /// No description provided for @sessionContentUploadPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload and publish materials'**
+  String get sessionContentUploadPublish;
+
+  /// No description provided for @sessionContentLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This session has reached the limit of 30 materials'**
+  String get sessionContentLimitReached;
+
+  /// No description provided for @sessionContentInvalidImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image rejected. Check its format and ensure it is no larger than 10 MB'**
+  String get sessionContentInvalidImage;
+
+  /// No description provided for @sessionContentPickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the gallery or camera'**
+  String get sessionContentPickerFailed;
+
+  /// No description provided for @sessionContentSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionContentSession;
+
+  /// No description provided for @sessionContentPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published materials'**
+  String get sessionContentPublished;
+
+  /// No description provided for @sessionContentFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by type'**
+  String get sessionContentFilter;
+
+  /// No description provided for @sessionContentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All materials'**
+  String get sessionContentAll;
+
+  /// No description provided for @sessionContentLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load materials'**
+  String get sessionContentLoadFailed;
+
+  /// No description provided for @sessionContentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No materials have been published for this session yet'**
+  String get sessionContentEmpty;
+
+  /// No description provided for @sessionContentLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get sessionContentLoadMore;
+
+  /// No description provided for @sessionContentDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete material?'**
+  String get sessionContentDeleteTitle;
+
+  /// No description provided for @sessionContentDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file will be removed from the session materials.'**
+  String get sessionContentDeleteBody;
+
+  /// No description provided for @sessionContentDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get sessionContentDeleteAction;
+
+  /// No description provided for @sessionContentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from upload queue'**
+  String get sessionContentRemove;
+
+  /// No description provided for @sessionContentRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get sessionContentRetry;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
@@ -1015,6 +1207,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live session'**
   String get liveSession;
+
+  /// No description provided for @noLiveOrSoonSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No session is running or starting within the next hour.'**
+  String get noLiveOrSoonSessions;
+
+  /// No description provided for @sessionScheduleTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {start} – {end}'**
+  String sessionScheduleTime(Object start, Object end);
 
   /// No description provided for @noLiveSession.
   ///
@@ -2066,11 +2270,665 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get teamCancel;
 
+  /// No description provided for @attendanceScannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan student attendance'**
+  String get attendanceScannerTitle;
+
+  /// No description provided for @attendanceScannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code on a student card to record attendance for a current session.'**
+  String get attendanceScannerSubtitle;
+
+  /// No description provided for @attendanceManualFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Or enter the student card code manually'**
+  String get attendanceManualFallback;
+
+  /// No description provided for @attendanceStudentCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Student code'**
+  String get attendanceStudentCodeLabel;
+
+  /// No description provided for @attendanceStudentCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code contained in the student card QR'**
+  String get attendanceStudentCodeHint;
+
+  /// No description provided for @attendanceSubmitCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Record attendance'**
+  String get attendanceSubmitCode;
+
+  /// No description provided for @attendanceCameraStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting camera…'**
+  String get attendanceCameraStarting;
+
+  /// No description provided for @attendanceRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Student attendance recorded.'**
+  String get attendanceRecorded;
+
+  /// No description provided for @attendanceAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Student attendance is already recorded.'**
+  String get attendanceAlreadyRecorded;
+
+  /// No description provided for @attendancePendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'The student request was sent for review.'**
+  String get attendancePendingApproval;
+
+  /// No description provided for @attendancePendingCompensation.
+  ///
+  /// In en, this message translates to:
+  /// **'A compensation attendance request was sent for review.'**
+  String get attendancePendingCompensation;
+
+  /// No description provided for @attendanceScanCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Student card scanned.'**
+  String get attendanceScanCompleted;
+
+  /// No description provided for @attendanceReviewCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review attendance'**
+  String get attendanceReviewCardTitle;
+
+  /// No description provided for @attendanceStudentActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Student is active'**
+  String get attendanceStudentActive;
+
+  /// No description provided for @attendanceStudentWalkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Student is not enrolled with this teacher'**
+  String get attendanceStudentWalkIn;
+
+  /// No description provided for @attendanceStudentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership status'**
+  String get attendanceStudentStatus;
+
+  /// No description provided for @attendanceCenterContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Current center'**
+  String get attendanceCenterContext;
+
+  /// No description provided for @attendanceSessionGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get attendanceSessionGroup;
+
+  /// No description provided for @attendanceStudentScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record student attendance'**
+  String get attendanceStudentScanTitle;
+
+  /// No description provided for @attendanceStudentScanSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the attendance QR shown by the teacher. Location must be enabled to verify you are at the center.'**
+  String get attendanceStudentScanSubtitle;
+
+  /// No description provided for @attendanceStudentManualFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Or enter attendance QR data manually'**
+  String get attendanceStudentManualFallback;
+
+  /// No description provided for @attendanceStudentPayloadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR payload'**
+  String get attendanceStudentPayloadLabel;
+
+  /// No description provided for @attendanceStudentPayloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the copied attendance QR payload'**
+  String get attendanceStudentPayloadHint;
+
+  /// No description provided for @attendanceStudentPayloadInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'QR data is invalid. Scan the official code or paste its full value.'**
+  String get attendanceStudentPayloadInvalid;
+
+  /// No description provided for @attendanceLocationServiceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location services to record attendance.'**
+  String get attendanceLocationServiceRequired;
+
+  /// No description provided for @attendanceLocationPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow precise location access to record attendance.'**
+  String get attendanceLocationPermissionRequired;
+
+  /// No description provided for @attendanceDisplayQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotating attendance QR'**
+  String get attendanceDisplayQrTitle;
+
+  /// No description provided for @attendanceShowDisplayQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Show attendance QR to students'**
+  String get attendanceShowDisplayQr;
+
+  /// No description provided for @attendanceDisplayQrRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh code'**
+  String get attendanceDisplayQrRefresh;
+
+  /// No description provided for @attendanceDisplayQrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance code could not be loaded. Check the settings and retry.'**
+  String get attendanceDisplayQrUnavailable;
+
+  /// No description provided for @attendanceDisplayQrExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Code refreshes in {seconds} seconds'**
+  String attendanceDisplayQrExpires(int seconds);
+
+  /// No description provided for @attendanceCurrentGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Current group'**
+  String get attendanceCurrentGroup;
+
+  /// No description provided for @attendanceAbsencesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Consecutive absences: {count}'**
+  String attendanceAbsencesCount(int count);
+
+  /// No description provided for @attendancePendingJoinExists.
+  ///
+  /// In en, this message translates to:
+  /// **'The student already has a join request under review.'**
+  String get attendancePendingJoinExists;
+
+  /// No description provided for @attendanceChooseSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the group to record attendance for'**
+  String get attendanceChooseSession;
+
+  /// No description provided for @attendanceWillBeCompensation.
+  ///
+  /// In en, this message translates to:
+  /// **'This attendance will be recorded as compensation for an earlier session.'**
+  String get attendanceWillBeCompensation;
+
+  /// No description provided for @attendanceHasCompensableSession.
+  ///
+  /// In en, this message translates to:
+  /// **'The student has an earlier session eligible for compensation.'**
+  String get attendanceHasCompensableSession;
+
+  /// No description provided for @attendanceAlreadyRecordedPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance is already recorded for this session.'**
+  String get attendanceAlreadyRecordedPreview;
+
+  /// No description provided for @attendanceNoSessionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no session in progress right now.'**
+  String get attendanceNoSessionAvailable;
+
+  /// No description provided for @attendanceConfirmScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept attendance'**
+  String get attendanceConfirmScan;
+
+  /// No description provided for @attendanceRejectScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject scan'**
+  String get attendanceRejectScan;
+
+  /// No description provided for @attendanceScanRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan rejected. No attendance was recorded.'**
+  String get attendanceScanRejected;
+
+  /// No description provided for @attendanceScanAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance recording approved.'**
+  String get attendanceScanAccepted;
+
+  /// No description provided for @attendanceReviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance could not be confirmed. Scan the card again to review it.'**
+  String get attendanceReviewUnavailable;
+
+  /// No description provided for @attendanceCompensationDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Compensation session decision'**
+  String get attendanceCompensationDecision;
+
+  /// No description provided for @attendanceApproveCompensation.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve compensation'**
+  String get attendanceApproveCompensation;
+
+  /// No description provided for @attendanceRejectCompensation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject compensation'**
+  String get attendanceRejectCompensation;
+
+  /// No description provided for @attendanceConfirmCompensationDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this student\'s compensation attendance?'**
+  String get attendanceConfirmCompensationDecision;
+
+  /// No description provided for @attendanceCompensationResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Compensation decision saved.'**
+  String get attendanceCompensationResolved;
+
   /// No description provided for @attendanceSettingsTitle.
   ///
   /// In en, this message translates to:
   /// **'Attendance settings'**
   String get attendanceSettingsTitle;
+
+  /// No description provided for @attendanceGeofenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance location range'**
+  String get attendanceGeofenceTitle;
+
+  /// No description provided for @attendanceGeofenceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-scan checks the center location and range linked to the active session. Set the radius for each center.'**
+  String get attendanceGeofenceDescription;
+
+  /// No description provided for @attendanceGeofenceNoCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no linked centers to show a location range for.'**
+  String get attendanceGeofenceNoCenters;
+
+  /// No description provided for @attendanceGeofenceManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage centers and location ranges'**
+  String get attendanceGeofenceManage;
+
+  /// No description provided for @attendanceGeofenceRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in range: {meters} m'**
+  String attendanceGeofenceRadius(int meters);
+
+  /// No description provided for @attendanceSessionRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Session attendance'**
+  String get attendanceSessionRecords;
+
+  /// No description provided for @attendanceSessionRecordsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no attendance records for this session yet.'**
+  String get attendanceSessionRecordsEmpty;
+
+  /// No description provided for @attendanceStatusPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attendanceStatusPresent;
+
+  /// No description provided for @attendanceStatusAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get attendanceStatusAbsent;
+
+  /// No description provided for @attendanceStatusPendingCompensation.
+  ///
+  /// In en, this message translates to:
+  /// **'Compensation pending review'**
+  String get attendanceStatusPendingCompensation;
+
+  /// No description provided for @attendanceStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get attendanceStatusRejected;
+
+  /// No description provided for @attendanceMethodSelfScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Student scan'**
+  String get attendanceMethodSelfScan;
+
+  /// No description provided for @attendanceMethodAdminScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Group-admin scan'**
+  String get attendanceMethodAdminScan;
+
+  /// No description provided for @attendanceMethodManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry'**
+  String get attendanceMethodManual;
+
+  /// No description provided for @attendanceMethodSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get attendanceMethodSystem;
+
+  /// No description provided for @groupAdminsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group admins'**
+  String get groupAdminsTitle;
+
+  /// No description provided for @groupAdminsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A group can have up to two students assigned to manage attendance during a session.'**
+  String get groupAdminsDescription;
+
+  /// No description provided for @groupAdminsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No admins are assigned to this group.'**
+  String get groupAdminsEmpty;
+
+  /// No description provided for @groupAdminsLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This group has reached its limit of two student admins.'**
+  String get groupAdminsLimitReached;
+
+  /// No description provided for @groupAdminAppoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Appoint a student admin'**
+  String get groupAdminAppoint;
+
+  /// No description provided for @groupAdminRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove group admin'**
+  String get groupAdminRemove;
+
+  /// No description provided for @groupAdminConfirmRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this group\'s admins?'**
+  String groupAdminConfirmRemove(String name);
+
+  /// No description provided for @groupAdminChangeApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Group admins were updated.'**
+  String get groupAdminChangeApplied;
+
+  /// No description provided for @groupAdminChangePending.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was sent to the teacher for approval.'**
+  String get groupAdminChangePending;
+
+  /// No description provided for @groupAdminChooseStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a student from this group'**
+  String get groupAdminChooseStudent;
+
+  /// No description provided for @groupAdminLoadMoreStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more students to choose an admin.'**
+  String get groupAdminLoadMoreStudents;
+
+  /// No description provided for @groupAdminNoEligibleStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no active students available to appoint.'**
+  String get groupAdminNoEligibleStudents;
+
+  /// No description provided for @groupAdminRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group-admin requests'**
+  String get groupAdminRequestsTitle;
+
+  /// No description provided for @groupAdminRequestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review assistant requests to appoint or remove a group admin.'**
+  String get groupAdminRequestsSubtitle;
+
+  /// No description provided for @groupAdminRequestFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Request status'**
+  String get groupAdminRequestFilter;
+
+  /// No description provided for @groupAdminRequestAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get groupAdminRequestAll;
+
+  /// No description provided for @groupAdminRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get groupAdminRequestPending;
+
+  /// No description provided for @groupAdminRequestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get groupAdminRequestApproved;
+
+  /// No description provided for @groupAdminRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get groupAdminRequestRejected;
+
+  /// No description provided for @groupAdminRequestsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no requests with this status.'**
+  String get groupAdminRequestsEmpty;
+
+  /// No description provided for @groupAdminApproveRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get groupAdminApproveRequest;
+
+  /// No description provided for @groupAdminConfirmApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the request affecting {name}?'**
+  String groupAdminConfirmApprove(String name);
+
+  /// No description provided for @groupAdminRejectRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject request'**
+  String get groupAdminRejectRequest;
+
+  /// No description provided for @groupAdminRejectNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection note (optional)'**
+  String get groupAdminRejectNote;
+
+  /// No description provided for @groupAdminRejectNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a short reason for rejection'**
+  String get groupAdminRejectNoteHint;
+
+  /// No description provided for @groupAdminRequestDecisionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The request decision was saved.'**
+  String get groupAdminRequestDecisionSaved;
+
+  /// No description provided for @groupAdminRequestedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested by'**
+  String get groupAdminRequestedBy;
+
+  /// No description provided for @groupAdminUnknownRequester.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get groupAdminUnknownRequester;
+
+  /// No description provided for @groupAdminDecisionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision note'**
+  String get groupAdminDecisionNote;
+
+  /// No description provided for @groupAdminRequestAppoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Appoint admin'**
+  String get groupAdminRequestAppoint;
+
+  /// No description provided for @groupAdminRequestRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove admin'**
+  String get groupAdminRequestRemove;
+
+  /// No description provided for @groupAdminAttendanceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Record group attendance'**
+  String get groupAdminAttendanceOpen;
+
+  /// No description provided for @groupAdminAttendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group attendance'**
+  String get groupAdminAttendanceTitle;
+
+  /// No description provided for @groupAdminAttendanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a student card in your group. Your location is used to check the center range.'**
+  String get groupAdminAttendanceSubtitle;
+
+  /// No description provided for @groupAdminSessionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Current session'**
+  String get groupAdminSessionActive;
+
+  /// No description provided for @groupAdminSessionAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded attendance'**
+  String get groupAdminSessionAttendance;
+
+  /// No description provided for @groupAdminSessionAttendanceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance records yet.'**
+  String get groupAdminSessionAttendanceEmpty;
+
+  /// No description provided for @groupAdminManualQrFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a student card code manually'**
+  String get groupAdminManualQrFallback;
+
+  /// No description provided for @groupAdminManualQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste the code from the student card'**
+  String get groupAdminManualQrHint;
+
+  /// No description provided for @groupAdminSubmitScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Record attendance'**
+  String get groupAdminSubmitScan;
+
+  /// No description provided for @groupAdminNoGroupAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not assigned as a group admin.'**
+  String get groupAdminNoGroupAccess;
+
+  /// No description provided for @groupAdminNoActiveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no active session for your group right now.'**
+  String get groupAdminNoActiveSession;
+
+  /// No description provided for @groupAdminMyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'My group'**
+  String get groupAdminMyGroup;
+
+  /// No description provided for @groupAdminStudentScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Student card verified'**
+  String get groupAdminStudentScanned;
+
+  /// No description provided for @groupAdminStudentId.
+  ///
+  /// In en, this message translates to:
+  /// **'Student ID: {id}'**
+  String groupAdminStudentId(String id);
 
   /// No description provided for @attendanceMode.
   ///
@@ -2249,8 +3107,104 @@ abstract class AppLocalizations {
   /// No description provided for @centerSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search by center or subject'**
+  /// **'Search by teacher, center, or subject'**
   String get centerSearchHint;
+
+  /// No description provided for @directoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher and center directory'**
+  String get directoryTitle;
+
+  /// No description provided for @directorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore teachers, centers, groups, and their schedules.'**
+  String get directorySubtitle;
+
+  /// No description provided for @teacherDirectoryProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher profile and groups'**
+  String get teacherDirectoryProfile;
+
+  /// No description provided for @teacherDirectoryBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse directory'**
+  String get teacherDirectoryBrowse;
+
+  /// No description provided for @teacherTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get teacherTimezone;
+
+  /// No description provided for @teacherCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching centers'**
+  String get teacherCenters;
+
+  /// No description provided for @teacherCentersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No centers are listed for this teacher.'**
+  String get teacherCentersEmpty;
+
+  /// No description provided for @teacherGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups and schedules'**
+  String get teacherGroups;
+
+  /// No description provided for @teacherGroupsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups match this search.'**
+  String get teacherGroupsEmpty;
+
+  /// No description provided for @teacherGradeFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by grade or stage'**
+  String get teacherGradeFilter;
+
+  /// No description provided for @teacherGradeFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Preparatory 1'**
+  String get teacherGradeFilterHint;
+
+  /// No description provided for @teacherGradeFilterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear grade filter'**
+  String get teacherGradeFilterClear;
+
+  /// No description provided for @teacherSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly schedule'**
+  String get teacherSchedule;
+
+  /// No description provided for @teacherGroupRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get teacherGroupRoom;
+
+  /// No description provided for @teacherGroupAvailableSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Available seats: {count}'**
+  String teacherGroupAvailableSeats(int count);
+
+  /// No description provided for @teacherGroupDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String teacherGroupDuration(int minutes);
 
   /// No description provided for @centerSearchNeedTwoChars.
   ///
@@ -2911,6 +3865,1320 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Owner: {owner} · Active teachers: {count}'**
   String adminCenterOwnerAndTeachers(Object owner, int count);
+
+  /// No description provided for @groupsStudentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups and students'**
+  String get groupsStudentsTitle;
+
+  /// No description provided for @groupsStudentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage classes, schedules, and student membership.'**
+  String get groupsStudentsSubtitle;
+
+  /// No description provided for @groupsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get groupsTab;
+
+  /// No description provided for @studentsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get studentsTab;
+
+  /// No description provided for @groupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get groupCreate;
+
+  /// No description provided for @groupEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get groupEdit;
+
+  /// No description provided for @groupDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Group details'**
+  String get groupDetails;
+
+  /// No description provided for @groupLiveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress now'**
+  String get groupLiveSession;
+
+  /// No description provided for @groupSessionUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {time}'**
+  String groupSessionUntil(Object time);
+
+  /// No description provided for @groupSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly schedule'**
+  String get groupSchedule;
+
+  /// No description provided for @groupJoinCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Join codes'**
+  String get groupJoinCodes;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupName;
+
+  /// No description provided for @groupNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a group name.'**
+  String get groupNameRequired;
+
+  /// No description provided for @groupGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'School grade'**
+  String get groupGrade;
+
+  /// No description provided for @groupGradeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a school stage and grade.'**
+  String get groupGradeRequired;
+
+  /// No description provided for @groupStage.
+  ///
+  /// In en, this message translates to:
+  /// **'School stage'**
+  String get groupStage;
+
+  /// No description provided for @groupGradeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade number'**
+  String get groupGradeNumber;
+
+  /// No description provided for @groupCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get groupCenter;
+
+  /// No description provided for @groupCenterRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a center.'**
+  String get groupCenterRequired;
+
+  /// No description provided for @groupNoCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'Create or join a center before adding a group.'**
+  String get groupNoCenters;
+
+  /// No description provided for @groupOpenCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage centers'**
+  String get groupOpenCenters;
+
+  /// No description provided for @groupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Group saved.'**
+  String get groupSaved;
+
+  /// No description provided for @groupRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room (optional)'**
+  String get groupRoom;
+
+  /// No description provided for @groupCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity (optional)'**
+  String get groupCapacity;
+
+  /// No description provided for @groupCapacityRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity must be between 1 and 500.'**
+  String get groupCapacityRange;
+
+  /// No description provided for @groupPerSessionPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-session price (optional)'**
+  String get groupPerSessionPrice;
+
+  /// No description provided for @groupMonthlyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly price (optional)'**
+  String get groupMonthlyPrice;
+
+  /// No description provided for @groupPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a non-negative amount with up to 2 decimal places.'**
+  String get groupPriceInvalid;
+
+  /// No description provided for @groupWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp group link (optional)'**
+  String get groupWhatsapp;
+
+  /// No description provided for @groupWhatsappInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HTTP or HTTPS link.'**
+  String get groupWhatsappInvalid;
+
+  /// No description provided for @groupSlotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add weekly session'**
+  String get groupSlotAdd;
+
+  /// No description provided for @groupSlotRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove session'**
+  String get groupSlotRemove;
+
+  /// No description provided for @groupSlotDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in minutes'**
+  String get groupSlotDuration;
+
+  /// No description provided for @groupSlotsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one weekly session.'**
+  String get groupSlotsRequired;
+
+  /// No description provided for @groupSlotsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'A group can have up to 14 weekly sessions.'**
+  String get groupSlotsLimit;
+
+  /// No description provided for @groupSlotDurationRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration must be between 15 and 480 minutes.'**
+  String get groupSlotDurationRange;
+
+  /// No description provided for @groupSlotOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions in this group cannot overlap.'**
+  String get groupSlotOverlap;
+
+  /// No description provided for @groupEffectiveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule starts from'**
+  String get groupEffectiveFrom;
+
+  /// No description provided for @groupEffectiveFromDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Use today'**
+  String get groupEffectiveFromDefault;
+
+  /// No description provided for @groupRoomConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Another teacher has a session in this room. Continue anyway?'**
+  String get groupRoomConflict;
+
+  /// No description provided for @groupRoomConflictConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with room conflict'**
+  String get groupRoomConflictConfirm;
+
+  /// No description provided for @groupActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get groupActive;
+
+  /// No description provided for @groupArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get groupArchived;
+
+  /// No description provided for @groupArchiveToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this group active'**
+  String get groupArchiveToggle;
+
+  /// No description provided for @groupNoGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet.'**
+  String get groupNoGroups;
+
+  /// No description provided for @groupNoStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'No students are enrolled in this group.'**
+  String get groupNoStudents;
+
+  /// No description provided for @groupCapacityValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity: {count}'**
+  String groupCapacityValue(int count);
+
+  /// No description provided for @studentStatusFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership status'**
+  String get studentStatusFilter;
+
+  /// No description provided for @studentGroupFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get studentGroupFilter;
+
+  /// No description provided for @allItems.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allItems;
+
+  /// No description provided for @studentStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get studentStatusActive;
+
+  /// No description provided for @studentStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get studentStatusSuspended;
+
+  /// No description provided for @studentStatusBlacklisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Blacklisted'**
+  String get studentStatusBlacklisted;
+
+  /// No description provided for @studentAbsenceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Consecutive absences: {count}'**
+  String studentAbsenceCount(int count);
+
+  /// No description provided for @studentNoGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No active group'**
+  String get studentNoGroup;
+
+  /// No description provided for @studentsNoStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'No students found.'**
+  String get studentsNoStudents;
+
+  /// No description provided for @studentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Student details'**
+  String get studentDetails;
+
+  /// No description provided for @studentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get studentEmail;
+
+  /// No description provided for @studentPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get studentPhone;
+
+  /// No description provided for @studentGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian'**
+  String get studentGuardian;
+
+  /// No description provided for @studentGuardianPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian phone'**
+  String get studentGuardianPhone;
+
+  /// No description provided for @studentProfileCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile completion: {percentage}%'**
+  String studentProfileCompletion(int percentage);
+
+  /// No description provided for @studentActiveGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Active groups'**
+  String get studentActiveGroups;
+
+  /// No description provided for @studentReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for status change'**
+  String get studentReasonTitle;
+
+  /// No description provided for @studentReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason.'**
+  String get studentReasonRequired;
+
+  /// No description provided for @studentReasonLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The reason must be no more than 500 characters.'**
+  String get studentReasonLimit;
+
+  /// No description provided for @studentUnsuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove suspension'**
+  String get studentUnsuspend;
+
+  /// No description provided for @studentBlacklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Blacklist student'**
+  String get studentBlacklist;
+
+  /// No description provided for @studentUnblacklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove blacklist'**
+  String get studentUnblacklist;
+
+  /// No description provided for @studentStatusUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Student status updated.'**
+  String get studentStatusUpdated;
+
+  /// No description provided for @groupJoinStatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Static join code'**
+  String get groupJoinStatic;
+
+  /// No description provided for @groupJoinDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic join code'**
+  String get groupJoinDynamic;
+
+  /// No description provided for @groupJoinStaticEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable static code'**
+  String get groupJoinStaticEnabled;
+
+  /// No description provided for @groupJoinDynamicEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable dynamic code'**
+  String get groupJoinDynamicEnabled;
+
+  /// No description provided for @groupJoinRotateStatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate static code'**
+  String get groupJoinRotateStatic;
+
+  /// No description provided for @groupJoinRotateDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh dynamic code'**
+  String get groupJoinRotateDynamic;
+
+  /// No description provided for @groupJoinExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {seconds} seconds'**
+  String groupJoinExpires(int seconds);
+
+  /// No description provided for @groupJoinUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Join link'**
+  String get groupJoinUrl;
+
+  /// No description provided for @groupJoinSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save join code settings'**
+  String get groupJoinSave;
+
+  /// No description provided for @groupJoinCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard.'**
+  String get groupJoinCopied;
+
+  /// No description provided for @groupJoinSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Join code settings saved.'**
+  String get groupJoinSaved;
+
+  /// No description provided for @dayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dayLabel;
+
+  /// No description provided for @daySunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get daySunday;
+
+  /// No description provided for @dayMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get dayMonday;
+
+  /// No description provided for @dayTuesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get dayTuesday;
+
+  /// No description provided for @dayWednesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get dayWednesday;
+
+  /// No description provided for @dayThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get dayThursday;
+
+  /// No description provided for @dayFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get dayFriday;
+
+  /// No description provided for @daySaturday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get daySaturday;
+
+  /// No description provided for @stagePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get stagePrimary;
+
+  /// No description provided for @stagePreparatory.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparatory'**
+  String get stagePreparatory;
+
+  /// No description provided for @stageSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary'**
+  String get stageSecondary;
+
+  /// No description provided for @studentGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get studentGender;
+
+  /// No description provided for @studentBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get studentBirthDate;
+
+  /// No description provided for @studentGuardianRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship to guardian'**
+  String get studentGuardianRelation;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @qrOpenActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Open QR code actions'**
+  String get qrOpenActions;
+
+  /// No description provided for @qrCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get qrCopy;
+
+  /// No description provided for @qrShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share QR'**
+  String get qrShare;
+
+  /// No description provided for @qrSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to phone'**
+  String get qrSave;
+
+  /// No description provided for @qrCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'QR payload copied.'**
+  String get qrCopied;
+
+  /// No description provided for @qrSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'QR image saved to your photos.'**
+  String get qrSaved;
+
+  /// No description provided for @qrActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete this QR action. Please try again.'**
+  String get qrActionFailed;
+
+  /// No description provided for @qrScanInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to open or join.'**
+  String get qrScanInstruction;
+
+  /// No description provided for @groupWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp group'**
+  String get groupWhatsApp;
+
+  /// No description provided for @groupNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No weekly sessions have been added yet.'**
+  String get groupNoSchedule;
+
+  /// No description provided for @linkCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get linkCopy;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied.'**
+  String get linkCopied;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this link.'**
+  String get linkOpenFailed;
+
+  /// No description provided for @linkCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy this link.'**
+  String get linkCopyFailed;
+
+  /// No description provided for @scheduleManagementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get scheduleManagementTitle;
+
+  /// No description provided for @scheduleManagementSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage one-off sessions and schedule changes.'**
+  String get scheduleManagementSubtitle;
+
+  /// No description provided for @scheduleDurationSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String scheduleDurationSummary(int minutes);
+
+  /// No description provided for @scheduleDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get scheduleDateRange;
+
+  /// No description provided for @scheduleFilterGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get scheduleFilterGroups;
+
+  /// No description provided for @scheduleAllGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'All groups'**
+  String get scheduleAllGroups;
+
+  /// No description provided for @scheduleNoGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups are available.'**
+  String get scheduleNoGroups;
+
+  /// No description provided for @scheduleExtraSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Add extra session'**
+  String get scheduleExtraSession;
+
+  /// No description provided for @scheduleExtraTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a one-off session'**
+  String get scheduleExtraTitle;
+
+  /// No description provided for @scheduleRescheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule session'**
+  String get scheduleRescheduleTitle;
+
+  /// No description provided for @scheduleMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move session'**
+  String get scheduleMoveTitle;
+
+  /// No description provided for @scheduleSessionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Session date'**
+  String get scheduleSessionDate;
+
+  /// No description provided for @scheduleSessionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get scheduleSessionTime;
+
+  /// No description provided for @scheduleDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in minutes'**
+  String get scheduleDurationMinutes;
+
+  /// No description provided for @scheduleOptionalDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration in minutes (optional)'**
+  String get scheduleOptionalDuration;
+
+  /// No description provided for @scheduleActionReschedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get scheduleActionReschedule;
+
+  /// No description provided for @scheduleActionMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another group'**
+  String get scheduleActionMove;
+
+  /// No description provided for @scheduleActionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel session'**
+  String get scheduleActionCancel;
+
+  /// No description provided for @scheduleActionRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore session'**
+  String get scheduleActionRestore;
+
+  /// No description provided for @scheduleSessionExtraBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra session'**
+  String get scheduleSessionExtraBadge;
+
+  /// No description provided for @scheduleSessionModifiedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get scheduleSessionModifiedBadge;
+
+  /// No description provided for @scheduleSessionCancelledBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get scheduleSessionCancelledBadge;
+
+  /// No description provided for @scheduleSessionCancelledReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get scheduleSessionCancelledReason;
+
+  /// No description provided for @scheduleAddSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra session added.'**
+  String get scheduleAddSuccess;
+
+  /// No description provided for @scheduleRescheduleSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Session time updated.'**
+  String get scheduleRescheduleSuccess;
+
+  /// No description provided for @scheduleMoveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Session moved.'**
+  String get scheduleMoveSuccess;
+
+  /// No description provided for @scheduleCancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Session cancelled.'**
+  String get scheduleCancelSuccess;
+
+  /// No description provided for @scheduleRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Session restored.'**
+  String get scheduleRestoreSuccess;
+
+  /// No description provided for @scheduleNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions in this date range.'**
+  String get scheduleNoSessions;
+
+  /// No description provided for @scheduleNoSessionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another date range or group.'**
+  String get scheduleNoSessionsDescription;
+
+  /// No description provided for @scheduleLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get scheduleLoadMore;
+
+  /// No description provided for @scheduleBulkMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk actions'**
+  String get scheduleBulkMenu;
+
+  /// No description provided for @scheduleBulkCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sessions in range'**
+  String get scheduleBulkCancel;
+
+  /// No description provided for @scheduleBulkShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift sessions in range'**
+  String get scheduleBulkShift;
+
+  /// No description provided for @scheduleBulkRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected date range'**
+  String get scheduleBulkRange;
+
+  /// No description provided for @scheduleBulkGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups (none selected means all groups)'**
+  String get scheduleBulkGroups;
+
+  /// No description provided for @scheduleSelectedGroupCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} groups selected'**
+  String scheduleSelectedGroupCount(int count);
+
+  /// No description provided for @scheduleGroupLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select no more than 100 groups.'**
+  String get scheduleGroupLimit;
+
+  /// No description provided for @scheduleShiftMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift in minutes (negative brings sessions earlier)'**
+  String get scheduleShiftMinutes;
+
+  /// No description provided for @scheduleCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get scheduleCancelReason;
+
+  /// No description provided for @scheduleCancelReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 300 characters'**
+  String get scheduleCancelReasonHint;
+
+  /// No description provided for @scheduleDurationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a duration.'**
+  String get scheduleDurationRequired;
+
+  /// No description provided for @scheduleDurationRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration must be 15–480 minutes.'**
+  String get scheduleDurationRange;
+
+  /// No description provided for @scheduleDateRangeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid range of no more than 62 days.'**
+  String get scheduleDateRangeInvalid;
+
+  /// No description provided for @scheduleShiftInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a non-zero shift between -720 and 720 minutes.'**
+  String get scheduleShiftInvalid;
+
+  /// No description provided for @scheduleReasonLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason must be 300 characters or fewer.'**
+  String get scheduleReasonLimit;
+
+  /// No description provided for @scheduleConfirmCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this session?'**
+  String get scheduleConfirmCancelTitle;
+
+  /// No description provided for @scheduleConfirmCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The session will be marked cancelled. You can restore it later.'**
+  String get scheduleConfirmCancelBody;
+
+  /// No description provided for @scheduleConfirmRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this session?'**
+  String get scheduleConfirmRestoreTitle;
+
+  /// No description provided for @scheduleConfirmRestoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This session will return to the schedule.'**
+  String get scheduleConfirmRestoreBody;
+
+  /// No description provided for @scheduleConfirmBulkCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel sessions in this range?'**
+  String get scheduleConfirmBulkCancelTitle;
+
+  /// No description provided for @scheduleConfirmBulkCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This applies to the selected groups, or all groups when none are selected.'**
+  String get scheduleConfirmBulkCancelBody;
+
+  /// No description provided for @scheduleConfirmBulkShiftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply this schedule shift?'**
+  String get scheduleConfirmBulkShiftTitle;
+
+  /// No description provided for @scheduleConfirmBulkShiftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This shifts upcoming sessions in the selected date range.'**
+  String get scheduleConfirmBulkShiftBody;
+
+  /// No description provided for @scheduleRoomConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The server found a room conflict. Continue only if you have checked and accept it.'**
+  String get scheduleRoomConflictBody;
+
+  /// No description provided for @scheduleBulkSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulk schedule change completed.'**
+  String get scheduleBulkSuccess;
+
+  /// No description provided for @scheduleBulkResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected: {affected}; skipped: {skipped}.'**
+  String scheduleBulkResult(int affected, int skipped);
+
+  /// No description provided for @enrollmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrollments'**
+  String get enrollmentTitle;
+
+  /// No description provided for @enrollmentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage group enrollment and student requests.'**
+  String get enrollmentSubtitle;
+
+  /// No description provided for @enrollmentStaffRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrollment requests'**
+  String get enrollmentStaffRequests;
+
+  /// No description provided for @enrollmentMyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'My enrollments and requests'**
+  String get enrollmentMyRequests;
+
+  /// No description provided for @enrollmentRequestByCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a group code'**
+  String get enrollmentRequestByCode;
+
+  /// No description provided for @enrollmentCodeDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter group code'**
+  String get enrollmentCodeDialogTitle;
+
+  /// No description provided for @enrollmentCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Group code'**
+  String get enrollmentCodeLabel;
+
+  /// No description provided for @enrollmentCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or type the code'**
+  String get enrollmentCodeHint;
+
+  /// No description provided for @enrollmentCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a group code.'**
+  String get enrollmentCodeRequired;
+
+  /// No description provided for @enrollmentCodeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The code must be 160 characters or fewer.'**
+  String get enrollmentCodeLimit;
+
+  /// No description provided for @enrollmentSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get enrollmentSendRequest;
+
+  /// No description provided for @enrollmentActiveGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Current groups'**
+  String get enrollmentActiveGroups;
+
+  /// No description provided for @enrollmentPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get enrollmentPendingRequests;
+
+  /// No description provided for @enrollmentNoActiveGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not enrolled in a group yet.'**
+  String get enrollmentNoActiveGroups;
+
+  /// No description provided for @enrollmentNoMyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no enrollment requests.'**
+  String get enrollmentNoMyRequests;
+
+  /// No description provided for @enrollmentNoStaffRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests match this filter.'**
+  String get enrollmentNoStaffRequests;
+
+  /// No description provided for @enrollmentRequestTypeJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get enrollmentRequestTypeJoin;
+
+  /// No description provided for @enrollmentRequestTypeTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get enrollmentRequestTypeTransfer;
+
+  /// No description provided for @enrollmentRequestStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get enrollmentRequestStatusPending;
+
+  /// No description provided for @enrollmentRequestStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get enrollmentRequestStatusApproved;
+
+  /// No description provided for @enrollmentRequestStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get enrollmentRequestStatusRejected;
+
+  /// No description provided for @enrollmentRequestStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get enrollmentRequestStatusCancelled;
+
+  /// No description provided for @enrollmentFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get enrollmentFilterAll;
+
+  /// No description provided for @enrollmentFilterStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Request status'**
+  String get enrollmentFilterStatus;
+
+  /// No description provided for @enrollmentStudentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get enrollmentStudentName;
+
+  /// No description provided for @enrollmentTargetGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested group'**
+  String get enrollmentTargetGroup;
+
+  /// No description provided for @enrollmentCurrentGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Current group'**
+  String get enrollmentCurrentGroup;
+
+  /// No description provided for @enrollmentRequestedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get enrollmentRequestedAt;
+
+  /// No description provided for @enrollmentApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get enrollmentApprove;
+
+  /// No description provided for @enrollmentReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get enrollmentReject;
+
+  /// No description provided for @enrollmentCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get enrollmentCancelRequest;
+
+  /// No description provided for @enrollmentRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject request'**
+  String get enrollmentRejectTitle;
+
+  /// No description provided for @enrollmentRejectNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get enrollmentRejectNote;
+
+  /// No description provided for @enrollmentRejectNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 300 characters'**
+  String get enrollmentRejectNoteHint;
+
+  /// No description provided for @enrollmentRejectNoteLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The note must be 300 characters or fewer.'**
+  String get enrollmentRejectNoteLimit;
+
+  /// No description provided for @enrollmentConfirmApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this request?'**
+  String get enrollmentConfirmApproveTitle;
+
+  /// No description provided for @enrollmentConfirmApproveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The student will be enrolled in the requested group.'**
+  String get enrollmentConfirmApproveBody;
+
+  /// No description provided for @enrollmentConfirmCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your request?'**
+  String get enrollmentConfirmCancelTitle;
+
+  /// No description provided for @enrollmentConfirmCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This pending request will be withdrawn.'**
+  String get enrollmentConfirmCancelBody;
+
+  /// No description provided for @enrollmentRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was sent.'**
+  String get enrollmentRequestSent;
+
+  /// No description provided for @enrollmentRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was cancelled.'**
+  String get enrollmentRequestCancelled;
+
+  /// No description provided for @enrollmentRequestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'The student request was approved.'**
+  String get enrollmentRequestApproved;
+
+  /// No description provided for @enrollmentRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The student request was rejected.'**
+  String get enrollmentRequestRejected;
+
+  /// No description provided for @enrollmentStudentMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'The student was moved to the selected group.'**
+  String get enrollmentStudentMoved;
+
+  /// No description provided for @enrollmentLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more requests'**
+  String get enrollmentLoadMore;
+
+  /// No description provided for @enrollmentMoveStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Move student to another group'**
+  String get enrollmentMoveStudent;
+
+  /// No description provided for @enrollmentMoveStudentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a destination group'**
+  String get enrollmentMoveStudentTitle;
+
+  /// No description provided for @enrollmentMoveStudentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Move this student from {source} to {target}?'**
+  String enrollmentMoveStudentBody(String source, String target);
+
+  /// No description provided for @enrollmentMoveChooseGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination group'**
+  String get enrollmentMoveChooseGroup;
+
+  /// No description provided for @enrollmentNoCompatibleGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No active group is available for this student\'s grade.'**
+  String get enrollmentNoCompatibleGroups;
+
+  /// No description provided for @enrollmentConfirmMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move student'**
+  String get enrollmentConfirmMove;
 }
 
 class _AppLocalizationsDelegate

@@ -22,6 +22,13 @@ import 'package:smart_teacher_erp/features/administration/presentation/administr
 import 'package:smart_teacher_erp/features/administration/presentation/administration_directory_tab.dart';
 import 'package:smart_teacher_erp/features/administration/presentation/administration_requests_tab.dart';
 import 'package:smart_teacher_erp/features/administration/domain/administration_models.dart';
+import 'package:smart_teacher_erp/features/groups_students/presentation/groups_students_cubit.dart';
+import 'package:smart_teacher_erp/features/groups_students/presentation/groups_students_hub_screen.dart';
+import 'package:smart_teacher_erp/features/attendance/presentation/attendance_scanner_screen.dart';
+import 'package:smart_teacher_erp/features/attendance/presentation/student_attendance_scanner_screen.dart';
+import 'package:smart_teacher_erp/features/group_admins/presentation/group_admin_cubit.dart';
+import 'package:smart_teacher_erp/features/schedule/presentation/schedule_cubit.dart';
+import 'package:smart_teacher_erp/features/schedule/presentation/schedule_management_screen.dart';
 
 export 'role_home_kind.dart';
 
@@ -41,10 +48,20 @@ class RoleHomeScreen extends StatelessWidget {
         ),
       child: _RoleHomeContent(kind: kind),
     );
-    if (kind != RoleHomeKind.administrator) return workspace;
+    final groupStudents = BlocProvider(
+      create: (_) => getIt<GroupsStudentsCubit>(),
+      child: workspace,
+    );
+    final roleProviders = kind == RoleHomeKind.tenantStaff
+        ? BlocProvider(
+            create: (_) => getIt<ScheduleCubit>()..loadDashboardSessions(),
+            child: groupStudents,
+          )
+        : groupStudents;
+    if (kind != RoleHomeKind.administrator) return roleProviders;
     return BlocProvider(
       create: (_) => getIt<AdministrationCubit>()..loadTeacherRequests(),
-      child: workspace,
+      child: roleProviders,
     );
   }
 }
@@ -70,6 +87,10 @@ class _RoleHomeContent extends StatelessWidget {
       onLocaleSelected: (locale) =>
           unawaited(localeController.setLocale(locale)),
       destinations: destinations,
+      selfScrollingIndexes:
+          kind == RoleHomeKind.tenantOwner || kind == RoleHomeKind.tenantStaff
+          ? {1, destinations.length - 2}
+          : const {},
       bodyBuilder: (context, selectedIndex, onSelect) =>
           BlocBuilder<WorkspaceCubit, WorkspaceState>(
             builder: (context, state) =>
@@ -110,6 +131,32 @@ class _RoleHomeContent extends StatelessWidget {
         onNotificationsTap: () =>
             _showNotificationSummary(context, state.unreadCount),
       );
+    }
+    if ((kind == RoleHomeKind.tenantOwner ||
+            kind == RoleHomeKind.tenantStaff) &&
+        selectedIndex == 1) {
+      return BlocProvider(
+        create: (_) => getIt<ScheduleCubit>()..loadInitial(),
+        child: ScheduleManagementScreen(
+          canMoveSessions: kind == RoleHomeKind.tenantOwner,
+        ),
+      );
+    }
+    if ((kind == RoleHomeKind.tenantOwner ||
+            kind == RoleHomeKind.tenantStaff) &&
+        selectedIndex == 2) {
+      return const AttendanceScannerScreen();
+    }
+    if (kind == RoleHomeKind.tenantStudent && selectedIndex == 2) {
+      return BlocProvider(
+        create: (_) => getIt<GroupAdminCubit>()..loadMyContext(),
+        child: const StudentAttendanceScannerScreen(),
+      );
+    }
+    if ((kind == RoleHomeKind.tenantOwner ||
+            kind == RoleHomeKind.tenantStaff) &&
+        selectedIndex == destinations.length - 2) {
+      return const GroupsStudentsHubScreen();
     }
     if (selectedIndex == destinations.length - 1) {
       final localeController = getIt<AppLocaleController>();
@@ -254,114 +301,165 @@ class _MoreSettingsPage extends StatelessWidget {
     final strings = AppLocalizations.of(context)!;
     final isOwner = kind == RoleHomeKind.tenantOwner;
     final canViewCenters = isOwner || kind == RoleHomeKind.tenantStaff;
-    return ListView(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 24),
-      children: [
-        Text(strings.more, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 5),
-        Text(
-          isOwner
-              ? strings.moreWorkspaceSettingsSubtitle
-              : strings.moreDeviceSecuritySubtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        if (isOwner || kind == RoleHomeKind.tenantStaff) ...[
-          const SizedBox(height: 20),
-          _MoreSectionTitle(title: strings.moreWorkspaceSection),
-          const SizedBox(height: 8),
-          _MoreNavigationCard(
-            icon: Icons.swap_horiz_rounded,
-            title: strings.teacherSpaces,
-            subtitle: strings.moreWorkspaceSwitchSubtitle,
-            onTap: () => onWorkspaceTap(null),
-          ),
-          if (isOwner)
-            _MoreNavigationCard(
-              icon: Icons.badge_outlined,
-              title: strings.teacherProfileTitle,
-              subtitle: strings.teacherProfileDescription,
-              onTap: () => context.push(AppRouter.kTeacherProfile),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // On phones this page is the whole shell body and needs its own
+        // scrollable viewport. Tablet/desktop already place it in the shell's
+        // outer scroll view, where the content height is unbounded.
+        final hasBoundedHeight = constraints.hasBoundedHeight;
+        return ListView(
+          shrinkWrap: !hasBoundedHeight,
+          physics: hasBoundedHeight
+              ? null
+              : const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 24),
+          children: [
+            Text(
+              strings.more,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-          if (isOwner)
-            _MoreNavigationCard(
-              icon: Icons.tune_rounded,
-              title: strings.moreWorkspaceSettings,
-              subtitle: strings.moreWorkspaceSettingsSubtitle,
-              onTap: () => context.push(AppRouter.kWorkspaceSettings),
+            const SizedBox(height: 5),
+            Text(
+              isOwner
+                  ? strings.moreWorkspaceSettingsSubtitle
+                  : strings.moreDeviceSecuritySubtitle,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-          if (isOwner)
-            _MoreNavigationCard(
-              icon: Icons.groups_2_outlined,
-              title: strings.moreAssistantTeam,
-              subtitle: strings.moreAssistantTeamSubtitle,
-              onTap: () => context.push(AppRouter.kAssistantTeam),
-            ),
-          if (isOwner)
-            _MoreNavigationCard(
-              icon: Icons.qr_code_2_rounded,
-              title: strings.moreAttendanceSettings,
-              subtitle: strings.moreAttendanceSettingsSubtitle,
-              onTap: () => context.push(AppRouter.kAttendanceSettings),
-            ),
-          if (canViewCenters)
-            _MoreNavigationCard(
-              icon: Icons.apartment_outlined,
-              title: strings.moreCenters,
-              subtitle: strings.moreCentersSubtitle,
-              onTap: () async {
-                await context.push(AppRouter.kCenters);
-                if (context.mounted) {
-                  await context.read<WorkspaceCubit>().refreshCenters();
-                }
-              },
-            ),
-        ],
-        const SizedBox(height: 20),
-        _MoreSectionTitle(title: strings.moreSecuritySection),
-        const SizedBox(height: 8),
-        _MoreNavigationCard(
-          icon: Icons.devices_outlined,
-          title: strings.moreDeviceSecurity,
-          subtitle: strings.moreDeviceSecuritySubtitle,
-          onTap: () => context.push(AppRouter.kSessions),
-        ),
-        const SizedBox(height: 20),
-        _MoreSectionTitle(title: strings.moreAccountSection),
-        const SizedBox(height: 8),
-        _MoreNavigationCard(
-          icon: Icons.lock_outline_rounded,
-          title: strings.passwordChangeTitle,
-          subtitle: strings.morePasswordSubtitle,
-          onTap: () => context.push(AppRouter.kPasswordSettings),
-        ),
-        _MoreNavigationCard(
-          icon: Icons.logout_rounded,
-          title: strings.moreLogout,
-          subtitle: strings.logoutConfirmBody,
-          isDestructive: true,
-          onTap: () => _confirmLogout(context),
-        ),
-        const SizedBox(height: 8),
-        AppCard(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
-          child: Row(
-            children: [
-              const _MoreIconBadge(icon: Icons.language_rounded),
-              const SizedBox(width: 12),
-              Expanded(child: Text(strings.language)),
-              AppLanguageSelector(
-                locale: locale,
-                tooltip: strings.language,
-                onSelected: onLocaleSelected,
+            if (isOwner || kind == RoleHomeKind.tenantStaff) ...[
+              const SizedBox(height: 20),
+              _MoreSectionTitle(title: strings.moreWorkspaceSection),
+              const SizedBox(height: 8),
+              _MoreNavigationCard(
+                icon: Icons.swap_horiz_rounded,
+                title: strings.teacherSpaces,
+                subtitle: strings.moreWorkspaceSwitchSubtitle,
+                onTap: () => onWorkspaceTap(null),
+              ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.badge_outlined,
+                  title: strings.teacherProfileTitle,
+                  subtitle: strings.teacherProfileDescription,
+                  onTap: () async {
+                    await context.push(AppRouter.kTeacherProfile);
+                    if (context.mounted) {
+                      await context.read<WorkspaceCubit>().refreshTeachers();
+                    }
+                  },
+                ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.tune_rounded,
+                  title: strings.moreWorkspaceSettings,
+                  subtitle: strings.moreWorkspaceSettingsSubtitle,
+                  onTap: () => context.push(AppRouter.kWorkspaceSettings),
+                ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.groups_2_outlined,
+                  title: strings.moreAssistantTeam,
+                  subtitle: strings.moreAssistantTeamSubtitle,
+                  onTap: () => context.push(AppRouter.kAssistantTeam),
+                ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.qr_code_2_rounded,
+                  title: strings.moreAttendanceSettings,
+                  subtitle: strings.moreAttendanceSettingsSubtitle,
+                  onTap: () => context.push(AppRouter.kAttendanceSettings),
+                ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.assignment_ind_outlined,
+                  title: strings.groupAdminRequestsTitle,
+                  subtitle: strings.groupAdminRequestsSubtitle,
+                  onTap: () => context.push(AppRouter.kGroupAdminRequests),
+                ),
+              if (canViewCenters)
+                _MoreNavigationCard(
+                  icon: Icons.apartment_outlined,
+                  title: strings.moreCenters,
+                  subtitle: strings.moreCentersSubtitle,
+                  onTap: () async {
+                    await context.push(AppRouter.kCenters);
+                    if (context.mounted) {
+                      await context.read<WorkspaceCubit>().refreshCenters();
+                    }
+                  },
+                ),
+              _MoreNavigationCard(
+                icon: Icons.assignment_ind_outlined,
+                title: strings.enrollmentStaffRequests,
+                subtitle: strings.enrollmentSubtitle,
+                onTap: () => context.push(AppRouter.kEnrollmentRequests),
               ),
             ],
-          ),
-        ),
-      ],
+            if (kind == RoleHomeKind.tenantStudent) ...[
+              const SizedBox(height: 20),
+              _MoreSectionTitle(title: strings.directoryTitle),
+              const SizedBox(height: 8),
+              _MoreNavigationCard(
+                icon: Icons.search_rounded,
+                title: strings.teacherDirectoryBrowse,
+                subtitle: strings.directorySubtitle,
+                onTap: () => context.push(AppRouter.kDirectory),
+              ),
+              const SizedBox(height: 12),
+              _MoreSectionTitle(title: strings.enrollmentTitle),
+              const SizedBox(height: 8),
+              _MoreNavigationCard(
+                icon: Icons.school_outlined,
+                title: strings.enrollmentMyRequests,
+                subtitle: strings.enrollmentSubtitle,
+                onTap: () => context.push(AppRouter.kMyEnrollments),
+              ),
+            ],
+            const SizedBox(height: 20),
+            _MoreSectionTitle(title: strings.moreSecuritySection),
+            const SizedBox(height: 8),
+            _MoreNavigationCard(
+              icon: Icons.devices_outlined,
+              title: strings.moreDeviceSecurity,
+              subtitle: strings.moreDeviceSecuritySubtitle,
+              onTap: () => context.push(AppRouter.kSessions),
+            ),
+            const SizedBox(height: 20),
+            _MoreSectionTitle(title: strings.moreAccountSection),
+            const SizedBox(height: 8),
+            _MoreNavigationCard(
+              icon: Icons.lock_outline_rounded,
+              title: strings.passwordChangeTitle,
+              subtitle: strings.morePasswordSubtitle,
+              onTap: () => context.push(AppRouter.kPasswordSettings),
+            ),
+            _MoreNavigationCard(
+              icon: Icons.logout_rounded,
+              title: strings.moreLogout,
+              subtitle: strings.logoutConfirmBody,
+              isDestructive: true,
+              onTap: () => _confirmLogout(context),
+            ),
+            const SizedBox(height: 8),
+            AppCard(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
+              child: Row(
+                children: [
+                  const _MoreIconBadge(icon: Icons.language_rounded),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(strings.language)),
+                  AppLanguageSelector(
+                    locale: locale,
+                    tooltip: strings.language,
+                    onSelected: onLocaleSelected,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 

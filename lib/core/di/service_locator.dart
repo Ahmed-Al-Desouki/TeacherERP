@@ -26,6 +26,26 @@ import 'package:smart_teacher_erp/features/administration/data/administration_re
 import 'package:smart_teacher_erp/features/administration/data/administration_repository_impl.dart';
 import 'package:smart_teacher_erp/features/administration/domain/administration_repository.dart';
 import 'package:smart_teacher_erp/features/administration/presentation/administration_cubit.dart';
+import 'package:smart_teacher_erp/features/groups_students/data/groups_students_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/groups_students/data/groups_students_repository_impl.dart';
+import 'package:smart_teacher_erp/features/groups_students/domain/groups_students_repository.dart';
+import 'package:smart_teacher_erp/features/groups_students/presentation/groups_students_cubit.dart';
+import 'package:smart_teacher_erp/features/enrollment/data/enrollment_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/enrollment/data/enrollment_repository_impl.dart';
+import 'package:smart_teacher_erp/features/enrollment/domain/enrollment_repository.dart';
+import 'package:smart_teacher_erp/features/enrollment/presentation/enrollment_cubit.dart';
+import 'package:smart_teacher_erp/features/schedule/presentation/schedule_cubit.dart';
+import 'package:smart_teacher_erp/features/schedule/data/schedule_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/schedule/data/schedule_repository_impl.dart';
+import 'package:smart_teacher_erp/features/schedule/domain/schedule_repository.dart';
+import 'package:smart_teacher_erp/features/session_content/data/session_content_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/session_content/data/session_content_repository_impl.dart';
+import 'package:smart_teacher_erp/features/session_content/domain/session_content_repository.dart';
+import 'package:smart_teacher_erp/features/session_content/presentation/session_content_cubit.dart';
+import 'package:smart_teacher_erp/features/group_admins/data/group_admin_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/group_admins/data/group_admin_repository_impl.dart';
+import 'package:smart_teacher_erp/features/group_admins/domain/group_admin_repository.dart';
+import 'package:smart_teacher_erp/features/group_admins/presentation/group_admin_cubit.dart';
 import '../networking/api_service.dart';
 import '../storage/read_only_offline_cache.dart';
 import '../storage/device_identity.dart';
@@ -102,6 +122,57 @@ Future<void> setupServiceLocator() async {
   );
   getIt.registerLazySingleton<AdministrationRepository>(
     () => AdministrationRepositoryImpl(getIt<AdministrationRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<GroupsStudentsRemoteDataSource>(
+    () => GroupsStudentsRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<GroupsStudentsRepository>(
+    () => GroupsStudentsRepositoryImpl(getIt<GroupsStudentsRemoteDataSource>()),
+  );
+  getIt.registerFactory<GroupsStudentsCubit>(
+    () => GroupsStudentsCubit(getIt<GroupsStudentsRepository>()),
+  );
+  getIt.registerLazySingleton<EnrollmentRemoteDataSource>(
+    () => EnrollmentRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<EnrollmentRepository>(
+    () => EnrollmentRepositoryImpl(getIt<EnrollmentRemoteDataSource>()),
+  );
+  getIt.registerFactory<EnrollmentCubit>(
+    () => EnrollmentCubit(
+      getIt<EnrollmentRepository>(),
+      getIt<GroupsStudentsRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton<ScheduleRemoteDataSource>(
+    () => ScheduleRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<ScheduleRepository>(
+    () => ScheduleRepositoryImpl(getIt<ScheduleRemoteDataSource>()),
+  );
+  getIt.registerFactory<ScheduleCubit>(
+    () => ScheduleCubit(
+      getIt<ScheduleRepository>(),
+      getIt<GroupsStudentsRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton<SessionContentRemoteDataSource>(
+    () => SessionContentRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<SessionContentRepository>(
+    () => SessionContentRepositoryImpl(getIt<SessionContentRemoteDataSource>()),
+  );
+  getIt.registerFactory<SessionContentCubit>(
+    () => SessionContentCubit(getIt<SessionContentRepository>()),
+  );
+  getIt.registerLazySingleton<GroupAdminRemoteDataSource>(
+    () => GroupAdminRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<GroupAdminRepository>(
+    () => GroupAdminRepositoryImpl(getIt<GroupAdminRemoteDataSource>()),
+  );
+  getIt.registerFactory<GroupAdminCubit>(
+    () => GroupAdminCubit(getIt<GroupAdminRepository>()),
   );
   getIt.registerFactory<AdministrationCubit>(
     () => AdministrationCubit(getIt<AdministrationRepository>()),

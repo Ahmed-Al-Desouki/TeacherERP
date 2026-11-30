@@ -38,6 +38,13 @@ class CentersRepositoryImpl implements CentersRepository {
   ) => _remote.searchCenters(term, page);
 
   @override
+  Future<TeacherDirectoryProfile> loadTeacherProfile(
+    String teacherId,
+    PageRequest page, {
+    String? gradeLevel,
+  }) => _remote.loadTeacherProfile(teacherId, page, gradeLevel: gradeLevel);
+
+  @override
   Future<CenterJoinRequest> requestToJoin(String centerId) =>
       _remote.requestToJoin(centerId);
 

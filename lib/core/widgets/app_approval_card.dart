@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_semantic_colors.dart';
 import 'app_button.dart';
 import 'app_card.dart';
+import 'app_avatar.dart';
 import 'status_badge.dart';
 
 class AppApprovalCard extends StatelessWidget {
@@ -21,6 +22,8 @@ class AppApprovalCard extends StatelessWidget {
     required this.onReject,
     this.mediaPreview,
     this.avatar,
+    this.avatarImageUrl,
+    this.avatarDisplayName,
     this.onSwipe = false,
   });
 
@@ -36,6 +39,8 @@ class AppApprovalCard extends StatelessWidget {
   final VoidCallback onReject;
   final Widget? mediaPreview;
   final Widget? avatar;
+  final String? avatarImageUrl;
+  final String? avatarDisplayName;
   final bool onSwipe;
 
   @override
@@ -47,15 +52,25 @@ class AppApprovalCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                child:
-                    avatar ??
-                    Icon(
-                      Icons.person_outline,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-              ),
+              if (avatarImageUrl != null || avatarDisplayName != null)
+                AppAvatar(
+                  semanticLabel: title,
+                  imageUrl: avatarImageUrl,
+                  displayName: avatarDisplayName ?? title,
+                  size: 44,
+                )
+              else
+                CircleAvatar(
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer,
+                  child:
+                      avatar ??
+                      Icon(
+                        Icons.person_outline,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

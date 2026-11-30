@@ -32,6 +32,26 @@ import '../../features/centers/domain/center_models.dart';
 import '../../features/centers/presentation/center_editor_screen.dart';
 import '../../features/centers/presentation/centers_cubit.dart';
 import '../../features/centers/presentation/centers_hub_screen.dart';
+import '../../features/centers/presentation/directory_search_screen.dart';
+import '../../features/centers/presentation/teacher_directory_profile_screen.dart';
+import '../../features/groups_students/presentation/group_detail_screen.dart';
+import '../../features/groups_students/presentation/group_editor_screen.dart';
+import '../../features/groups_students/presentation/group_join_codes_screen.dart';
+import '../../features/groups_students/presentation/groups_students_cubit.dart';
+import '../../features/groups_students/presentation/student_detail_screen.dart';
+import '../../features/enrollment/presentation/enrollment_cubit.dart';
+import '../../features/enrollment/presentation/enrollment_requests_screen.dart';
+import '../../features/enrollment/presentation/my_enrollments_screen.dart';
+import '../../features/enrollment/domain/enrollment_models.dart';
+import '../../features/group_admins/presentation/group_admin_cubit.dart';
+import '../../features/group_admins/domain/group_admin_models.dart';
+import '../../features/group_admins/presentation/group_admin_attendance_screen.dart';
+import '../../features/group_admins/presentation/group_admin_management_screen.dart';
+import '../../features/group_admins/presentation/group_admin_requests_screen.dart';
+import '../../features/group_admins/presentation/session_attendance_screen.dart';
+import '../../features/session_content/presentation/session_content_cubit.dart';
+import '../../features/session_content/presentation/session_content_screen.dart';
+import '../../features/schedule/domain/schedule_models.dart';
 
 abstract class AppRouter {
   // 1. مسارات المصادقة والبداية (Auth & Onboarding)
@@ -60,6 +80,21 @@ abstract class AppRouter {
   static const kCenters = '/workspace/centers';
   static const kCenterCreate = '/workspace/centers/new';
   static const kCenterEdit = '/workspace/centers/:id/edit';
+  static const kDirectory = '/directory';
+  static const kTeacherDirectoryProfile = '/directory/teachers/:id';
+  static const kGroupDetail = '/workspace/groups/:id';
+  static const kGroupCreate = '/workspace/groups/new';
+  static const kGroupEdit = '/workspace/groups/:id/edit';
+  static const kGroupSchedule = '/workspace/groups/:id/schedule';
+  static const kGroupJoinCodes = '/workspace/groups/:id/join-codes';
+  static const kGroupAdmins = '/workspace/groups/:id/admins';
+  static const kGroupAdminRequests = '/workspace/group-admin-requests';
+  static const kGroupAdminAttendance = '/student/group-attendance';
+  static const kSessionAttendance = '/attendance/sessions/:id';
+  static const kSessionContent = '/schedule/sessions/:id/materials';
+  static const kStudentDetail = '/workspace/students/:id';
+  static const kEnrollmentRequests = '/workspace/enrollment-requests';
+  static const kMyEnrollments = '/student/enrollments';
 
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -115,7 +150,11 @@ abstract class AppRouter {
         builder: (context, state) => BlocProvider(
           create: (_) =>
               getIt<WorkspaceManagementCubit>()..loadAttendanceSettings(),
-          child: const AttendanceSettingsScreen(),
+          child: AttendanceSettingsScreen(
+            onManageCenters: () {
+              context.push(kCenters);
+            },
+          ),
         ),
       ),
       GoRoute(
@@ -124,6 +163,23 @@ abstract class AppRouter {
           create: (_) => getIt<CentersCubit>()..loadCenters(),
           child: const CentersHubScreen(),
         ),
+      ),
+      GoRoute(
+        path: kDirectory,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<CentersCubit>(),
+          child: const DirectorySearchScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kTeacherDirectoryProfile,
+        builder: (context, state) {
+          final teacherId = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) => getIt<CentersCubit>()..loadTeacherProfile(teacherId),
+            child: TeacherDirectoryProfileScreen(teacherId: teacherId),
+          );
+        },
       ),
       GoRoute(
         path: kCenterCreate,
@@ -141,6 +197,153 @@ abstract class AppRouter {
                 ? state.extra! as CenterProfile
                 : null,
           ),
+        ),
+      ),
+      GoRoute(
+        path: kGroupCreate,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<GroupsStudentsCubit>(),
+          child: const GroupEditorScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kGroupDetail,
+        builder: (context, state) {
+          final groupId = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) => getIt<GroupsStudentsCubit>()
+              ..loadGroup(groupId)
+              ..loadStudents(groupId: groupId),
+            child: GroupDetailScreen(groupId: groupId),
+          );
+        },
+      ),
+      GoRoute(
+        path: kGroupEdit,
+        builder: (context, state) {
+          final groupId = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) => getIt<GroupsStudentsCubit>()..loadGroup(groupId),
+            child: GroupEditorScreen(groupId: groupId),
+          );
+        },
+      ),
+      GoRoute(
+        path: kGroupSchedule,
+        builder: (context, state) {
+          final groupId = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) => getIt<GroupsStudentsCubit>()..loadGroup(groupId),
+            child: GroupEditorScreen(groupId: groupId, scheduleOnly: true),
+          );
+        },
+      ),
+      GoRoute(
+        path: kGroupJoinCodes,
+        builder: (context, state) {
+          final groupId = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) => getIt<GroupsStudentsCubit>()..loadJoinCodes(groupId),
+            child: GroupJoinCodesScreen(groupId: groupId),
+          );
+        },
+      ),
+      GoRoute(
+        path: kGroupAdmins,
+        builder: (context, state) {
+          final groupId = state.pathParameters['id']!;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) =>
+                    getIt<GroupAdminCubit>()..loadGroupAdmins(groupId),
+              ),
+              BlocProvider(
+                create: (_) =>
+                    getIt<GroupsStudentsCubit>()
+                      ..loadStudents(groupId: groupId),
+              ),
+            ],
+            child: GroupAdminManagementScreen(
+              groupId: groupId,
+              groupName: state.extra is String ? state.extra! as String : null,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: kGroupAdminRequests,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              getIt<GroupAdminCubit>()
+                ..loadRequests(status: GroupAdminRequestStatus.pending),
+          child: const GroupAdminRequestsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kGroupAdminAttendance,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<GroupAdminCubit>()..loadMyContext(),
+          child: const GroupAdminAttendanceScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kSessionAttendance,
+        builder: (context, state) {
+          final sessionId = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) =>
+                getIt<GroupAdminCubit>()..loadSessionAttendance(sessionId),
+            child: SessionAttendanceScreen(
+              sessionId: sessionId,
+              groupName: state.extra is String ? state.extra! as String : null,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: kSessionContent,
+        builder: (context, state) {
+          final sessionId = state.pathParameters['id']!;
+          final session = state.extra is ScheduleSession
+              ? state.extra! as ScheduleSession
+              : null;
+          return BlocProvider(
+            create: (_) =>
+                getIt<SessionContentCubit>()
+                  ..loadAttachments(sessionId: sessionId),
+            child: SessionContentScreen(sessionId: sessionId, session: session),
+          );
+        },
+      ),
+      GoRoute(
+        path: kStudentDetail,
+        builder: (context, state) {
+          final studentId = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) =>
+                getIt<GroupsStudentsCubit>()..loadStudentDetails(studentId),
+            child: BlocProvider(
+              create: (_) => getIt<EnrollmentCubit>(),
+              child: StudentDetailScreen(studentId: studentId),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: kEnrollmentRequests,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              getIt<EnrollmentCubit>()
+                ..loadStaffRequests(status: EnrollmentRequestStatus.pending),
+          child: const EnrollmentRequestsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kMyEnrollments,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<EnrollmentCubit>()..loadMine(),
+          child: const MyEnrollmentsScreen(),
         ),
       ),
       GoRoute(
@@ -295,6 +498,14 @@ abstract class AppRouter {
           location == kAssistantTeam ||
           location == kAttendanceSettings ||
           location == kCenters ||
+          location.startsWith('/directory') ||
+          location == kEnrollmentRequests ||
+          location == kMyEnrollments ||
+          location == kGroupAdminAttendance ||
+          location.startsWith('/attendance/sessions/') ||
+          location.startsWith('/schedule/sessions/') ||
+          location.startsWith('/workspace/groups') ||
+          location.startsWith('/workspace/students/') ||
           (location == kOnboarding && _isProtectedOnboardingFlow(flow))) {
         return _loginLocation(state.uri.toString());
       }
@@ -320,6 +531,28 @@ abstract class AppRouter {
     if (location == kTeacherRequestScanner && !session.isTenantOwner) {
       return _roleHomeLocation(session);
     }
+    if (location == kEnrollmentRequests &&
+        !session.isTenantOwner &&
+        !session.isTenantStaff) {
+      return _roleHomeLocation(session);
+    }
+    if (location == kMyEnrollments && !session.isTenantStudent) {
+      return _roleHomeLocation(session);
+    }
+    if (location == kGroupAdminAttendance && !session.isTenantStudent) {
+      return _roleHomeLocation(session);
+    }
+    if (location.startsWith('/attendance/sessions/') &&
+        !session.canUseTeacherOnlyEndpoints) {
+      return _roleHomeLocation(session);
+    }
+    if (location.startsWith('/schedule/sessions/') &&
+        !session.canUseTeacherOnlyEndpoints) {
+      return _roleHomeLocation(session);
+    }
+    if (location == kGroupAdminRequests && !session.isTenantOwner) {
+      return _roleHomeLocation(session);
+    }
     if ((location == kWorkspaceSettings ||
             location == kAssistantTeam ||
             location == kAttendanceSettings) &&
@@ -331,11 +564,32 @@ abstract class AppRouter {
         !session.isTenantStaff) {
       return _roleHomeLocation(session);
     }
+    final isGroupsOrStudentsRoute =
+        location.startsWith('/workspace/groups') ||
+        location.startsWith('/workspace/students/');
+    if (isGroupsOrStudentsRoute &&
+        !session.isTenantOwner &&
+        !session.isTenantStaff) {
+      return _roleHomeLocation(session);
+    }
+    if (location.startsWith('/workspace/groups/') && !session.isTenantOwner) {
+      if (location.endsWith('/edit') ||
+          location.endsWith('/schedule') ||
+          location.endsWith('/join-codes')) {
+        final groupId = location.split('/')[3];
+        return '/workspace/groups/$groupId';
+      }
+    }
+    if (location == kGroupCreate && !session.isTenantOwner) {
+      return _roleHomeLocation(session);
+    }
     if ((location == kCenterCreate || location.endsWith('/edit')) &&
         !session.canUseTeacherOnlyEndpoints) {
       return location == kCenterCreate ? kCenters : _roleHomeLocation(session);
     }
-    if (location.endsWith('/edit') && state.extra is! CenterProfile) {
+    if (location.startsWith('/workspace/centers/') &&
+        location.endsWith('/edit') &&
+        state.extra is! CenterProfile) {
       return kCenters;
     }
 

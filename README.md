@@ -25,6 +25,7 @@
 <p align="center">
   <a href="#-vision">Vision</a> •
   <a href="#%EF%B8%8F-architecture">Architecture</a> •
+  <a href="#flutter-project-standards">Flutter Project Standards</a> •
   <a href="#%EF%B8%8F-core-features">Features</a> •
   <a href="#%EF%B8%8F-database-schema">Database</a> •
   <a href="#-getting-started">Getting Started</a> •
@@ -36,6 +37,10 @@
 <br />
 
 ---
+
+## Flutter Project Standards
+
+Project-wide QR behavior, time-picker conventions, group-detail presentation, and the confirmed schedule-exception endpoint roadmap are maintained in [`docs/PROJECT_UI_STANDARDS.md`](docs/PROJECT_UI_STANDARDS.md).
 
 ## 🎯 Vision
 

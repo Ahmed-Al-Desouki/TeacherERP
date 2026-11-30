@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/utils/show_snack_bar.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_qr_code.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/center_models.dart';
 import 'centers_cubit.dart';
@@ -168,6 +169,15 @@ class _InvitationDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Center(
+            child: AppQrCode(
+              data: invitation.token,
+              label: strings.centerInvitationCreated,
+              fileName: 'center-invitation-qr',
+              compact: true,
+              size: 140,
+            ),
+          ),
           SelectableText(invitation.token),
           const SizedBox(height: 12),
           Text(

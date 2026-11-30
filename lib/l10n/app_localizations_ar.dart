@@ -18,6 +18,109 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authFooterLearning => 'تعلم بثقة';
 
   @override
+  String get sessionContentTitle => 'نشر المواد التعليمية';
+
+  @override
+  String get sessionContentType => 'نوع المادة';
+
+  @override
+  String get sessionContentBoard => 'السبورة';
+
+  @override
+  String get sessionContentHomework => 'واجب';
+
+  @override
+  String get sessionContentAnswer => 'نموذج إجابة';
+
+  @override
+  String get sessionContentExplanation => 'شرح';
+
+  @override
+  String get sessionContentOther => 'أخرى';
+
+  @override
+  String get sessionContentDropHint =>
+      'اختر الصور من جهازك أو التقط صورة جديدة';
+
+  @override
+  String get sessionContentFileRules =>
+      'حتى 10 صور، بحد أقصى 10 ميجابايت للصورة';
+
+  @override
+  String get sessionContentGallery => 'المعرض';
+
+  @override
+  String get sessionContentCamera => 'الكاميرا';
+
+  @override
+  String get sessionContentPublishOnSelect => 'النشر فور اختيار الصور';
+
+  @override
+  String get sessionContentPublishOnSelectHint =>
+      'سيتم رفع الصور ونشرها للطلاب مباشرة';
+
+  @override
+  String sessionContentQueued(int count) {
+    return 'صور جاهزة للرفع: $count';
+  }
+
+  @override
+  String get sessionContentCaption => 'وصف اختياري';
+
+  @override
+  String get sessionContentUploading => 'جارٍ الرفع والنشر...';
+
+  @override
+  String get sessionContentUploadPublish => 'رفع ونشر المواد';
+
+  @override
+  String get sessionContentLimitReached =>
+      'وصلت المجموعة إلى الحد الأقصى وهو 30 مادة';
+
+  @override
+  String get sessionContentInvalidImage =>
+      'تعذر قبول الصورة: تأكد من نوعها وأن حجمها لا يتجاوز 10 ميجابايت';
+
+  @override
+  String get sessionContentPickerFailed => 'تعذر فتح الصور أو الكاميرا';
+
+  @override
+  String get sessionContentSession => 'الحصة';
+
+  @override
+  String get sessionContentPublished => 'المواد المنشورة';
+
+  @override
+  String get sessionContentFilter => 'تصفية حسب النوع';
+
+  @override
+  String get sessionContentAll => 'كل المواد';
+
+  @override
+  String get sessionContentLoadFailed => 'تعذر تحميل المواد';
+
+  @override
+  String get sessionContentEmpty => 'لا توجد مواد منشورة لهذه الحصة بعد';
+
+  @override
+  String get sessionContentLoadMore => 'عرض المزيد';
+
+  @override
+  String get sessionContentDeleteTitle => 'حذف المادة؟';
+
+  @override
+  String get sessionContentDeleteBody => 'سيتم حذف هذا الملف من مواد الحصة.';
+
+  @override
+  String get sessionContentDeleteAction => 'حذف';
+
+  @override
+  String get sessionContentRemove => 'إزالة من قائمة الرفع';
+
+  @override
+  String get sessionContentRetry => 'إعادة المحاولة';
+
+  @override
   String get appName => 'Smart Teacher ERP';
 
   @override
@@ -487,6 +590,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get liveSession => 'جلسة مباشرة';
+
+  @override
+  String get noLiveOrSoonSessions =>
+      'لا توجد حصة جارية أو ستبدأ خلال الساعة القادمة.';
+
+  @override
+  String sessionScheduleTime(Object start, Object end) {
+    return 'الوقت: $start – $end';
+  }
 
   @override
   String get noLiveSession => 'لا توجد جلسة مباشرة الآن';
@@ -1039,7 +1151,372 @@ class AppLocalizationsAr extends AppLocalizations {
   String get teamCancel => 'إلغاء';
 
   @override
+  String get attendanceScannerTitle => 'تسجيل الحضور بالمسح';
+
+  @override
+  String get attendanceScannerSubtitle =>
+      'امسح رمز QR الموجود على بطاقة الطالب لتسجيل حضوره في الحصة الجارية.';
+
+  @override
+  String get attendanceManualFallback => 'أو أدخل رمز بطاقة الطالب يدويًا';
+
+  @override
+  String get attendanceStudentCodeLabel => 'رمز الطالب';
+
+  @override
+  String get attendanceStudentCodeHint =>
+      'اكتب الرمز الموجود داخل QR بطاقة الطالب';
+
+  @override
+  String get attendanceSubmitCode => 'تسجيل الحضور';
+
+  @override
+  String get attendanceCameraStarting => 'جارٍ تشغيل الكاميرا…';
+
+  @override
+  String get attendanceRecorded => 'تم تسجيل حضور الطالب.';
+
+  @override
+  String get attendanceAlreadyRecorded => 'حضور الطالب مسجل بالفعل.';
+
+  @override
+  String get attendancePendingApproval => 'تم إرسال طلب تسجيل الطالب للمراجعة.';
+
+  @override
+  String get attendancePendingCompensation =>
+      'تم تسجيل طلب حضور تعويضي للمراجعة.';
+
+  @override
+  String get attendanceScanCompleted => 'اكتمل مسح بطاقة الطالب.';
+
+  @override
+  String get attendanceReviewCardTitle => 'مراجعة تسجيل الحضور';
+
+  @override
+  String get attendanceStudentActive => 'الطالب مسجل ونشط';
+
+  @override
+  String get attendanceStudentWalkIn => 'الطالب غير مسجل لدى المدرس';
+
+  @override
+  String get attendanceStudentStatus => 'حالة العضوية';
+
+  @override
+  String get attendanceCenterContext => 'السنتر الحالي';
+
+  @override
+  String get attendanceSessionGroup => 'المجموعة';
+
+  @override
+  String get attendanceStudentScanTitle => 'تسجيل حضور الطالب';
+
+  @override
+  String get attendanceStudentScanSubtitle =>
+      'امسح رمز الحضور المعروض لدى المدرس، ويجب تفعيل الموقع للتحقق من وجودك في السنتر.';
+
+  @override
+  String get attendanceStudentManualFallback =>
+      'أو أدخل بيانات رمز الحضور يدويًا';
+
+  @override
+  String get attendanceStudentPayloadLabel => 'بيانات رمز QR';
+
+  @override
+  String get attendanceStudentPayloadHint =>
+      'الصق البيانات المنسوخة من رمز الحضور';
+
+  @override
+  String get attendanceStudentPayloadInvalid =>
+      'بيانات QR غير صالحة. امسح الرمز الرسمي أو الصق قيمته كاملة.';
+
+  @override
+  String get attendanceLocationServiceRequired =>
+      'فعّل خدمة الموقع لتسجيل الحضور.';
+
+  @override
+  String get attendanceLocationPermissionRequired =>
+      'اسمح للتطبيق باستخدام موقعك بدقة لتسجيل الحضور.';
+
+  @override
+  String get attendanceDisplayQrTitle => 'رمز الحضور المتغير';
+
+  @override
+  String get attendanceShowDisplayQr => 'عرض رمز الحضور للطلاب';
+
+  @override
+  String get attendanceDisplayQrRefresh => 'تحديث الرمز';
+
+  @override
+  String get attendanceDisplayQrUnavailable =>
+      'تعذر تحميل رمز الحضور. تحقق من الإعدادات وحاول مجددًا.';
+
+  @override
+  String attendanceDisplayQrExpires(int seconds) {
+    return 'يتغير الرمز خلال $seconds ثانية';
+  }
+
+  @override
+  String get attendanceCurrentGroup => 'المجموعة الحالية';
+
+  @override
+  String attendanceAbsencesCount(int count) {
+    return 'الغياب المتتالي: $count';
+  }
+
+  @override
+  String get attendancePendingJoinExists =>
+      'لدى الطالب طلب انضمام قيد المراجعة.';
+
+  @override
+  String get attendanceChooseSession =>
+      'اختر المجموعة التي يتم تسجيل الحضور لها';
+
+  @override
+  String get attendanceWillBeCompensation =>
+      'سيُسجّل الحضور كتعويض عن حصة سابقة.';
+
+  @override
+  String get attendanceHasCompensableSession =>
+      'لدى الطالب حصة سابقة يمكن تعويضها.';
+
+  @override
+  String get attendanceAlreadyRecordedPreview =>
+      'الحضور مسجل بالفعل لهذه الحصة.';
+
+  @override
+  String get attendanceNoSessionAvailable => 'لا توجد حصة جارية الآن.';
+
+  @override
+  String get attendanceConfirmScan => 'قبول الحضور';
+
+  @override
+  String get attendanceRejectScan => 'رفض التسجيل';
+
+  @override
+  String get attendanceScanRejected => 'تم رفض التسجيل ولم يُحفظ حضور.';
+
+  @override
+  String get attendanceScanAccepted => 'تم اعتماد تسجيل الحضور.';
+
+  @override
+  String get attendanceReviewUnavailable =>
+      'تعذر تأكيد الحضور. أعد مسح البطاقة للمراجعة مرة أخرى.';
+
+  @override
+  String get attendanceCompensationDecision => 'قرار الجلسة التعويضية';
+
+  @override
+  String get attendanceApproveCompensation => 'اعتماد التعويض';
+
+  @override
+  String get attendanceRejectCompensation => 'رفض التعويض';
+
+  @override
+  String get attendanceConfirmCompensationDecision =>
+      'هل تريد اعتماد الحضور التعويضي لهذا الطالب؟';
+
+  @override
+  String get attendanceCompensationResolved => 'تم حفظ قرار الجلسة التعويضية.';
+
+  @override
   String get attendanceSettingsTitle => 'إعدادات الحضور';
+
+  @override
+  String get attendanceGeofenceTitle => 'نطاق الموقع للحضور';
+
+  @override
+  String get attendanceGeofenceDescription =>
+      'يتحقق الحضور الذاتي من موقع السنتر ونطاقه المرتبطين بالحصّة الحالية. نصف القطر يُضبط لكل سنتر.';
+
+  @override
+  String get attendanceGeofenceNoCenters => 'لا توجد سناتر مرتبطة لعرض نطاقها.';
+
+  @override
+  String get attendanceGeofenceManage => 'إدارة السناتر ونطاق الموقع';
+
+  @override
+  String attendanceGeofenceRadius(int meters) {
+    return 'نطاق التحقق: $meters م';
+  }
+
+  @override
+  String get attendanceSessionRecords => 'سجل حضور الحصة';
+
+  @override
+  String get attendanceSessionRecordsEmpty =>
+      'لا توجد سجلات حضور لهذه الحصة بعد.';
+
+  @override
+  String get attendanceStatusPresent => 'حاضر';
+
+  @override
+  String get attendanceStatusAbsent => 'غائب';
+
+  @override
+  String get attendanceStatusPendingCompensation => 'تعويض قيد المراجعة';
+
+  @override
+  String get attendanceStatusRejected => 'مرفوض';
+
+  @override
+  String get attendanceMethodSelfScan => 'مسح الطالب';
+
+  @override
+  String get attendanceMethodAdminScan => 'مسح مسؤول المجموعة';
+
+  @override
+  String get attendanceMethodManual => 'إدخال يدوي';
+
+  @override
+  String get attendanceMethodSystem => 'النظام';
+
+  @override
+  String get groupAdminsTitle => 'مسؤولو المجموعة';
+
+  @override
+  String get groupAdminsDescription =>
+      'يمكن تعيين طالبين كحد أقصى لإدارة حضور المجموعة أثناء الحصة.';
+
+  @override
+  String get groupAdminsEmpty => 'لم يتم تعيين مسؤولين لهذه المجموعة.';
+
+  @override
+  String get groupAdminsLimitReached =>
+      'وصلت المجموعة إلى الحد الأقصى، وهو طالبان مسؤولان.';
+
+  @override
+  String get groupAdminAppoint => 'تعيين طالب مسؤولًا';
+
+  @override
+  String get groupAdminRemove => 'إزالة من مسؤولي المجموعة';
+
+  @override
+  String groupAdminConfirmRemove(String name) {
+    return 'هل تريد إزالة $name من مسؤولي المجموعة؟';
+  }
+
+  @override
+  String get groupAdminChangeApplied => 'تم تحديث مسؤولي المجموعة.';
+
+  @override
+  String get groupAdminChangePending => 'تم إرسال الطلب إلى المدرس للموافقة.';
+
+  @override
+  String get groupAdminChooseStudent => 'اختر طالبًا من المجموعة';
+
+  @override
+  String get groupAdminLoadMoreStudents =>
+      'حمّل المزيد من الطلاب لاختيار المسؤول.';
+
+  @override
+  String get groupAdminNoEligibleStudents =>
+      'لا يوجد طلاب نشطون متاحون للتعيين.';
+
+  @override
+  String get groupAdminRequestsTitle => 'طلبات مسؤولي المجموعات';
+
+  @override
+  String get groupAdminRequestsSubtitle =>
+      'راجع طلبات المساعدين لتعيين مسؤول أو إزالته من مجموعة.';
+
+  @override
+  String get groupAdminRequestFilter => 'حالة الطلبات';
+
+  @override
+  String get groupAdminRequestAll => 'كل الحالات';
+
+  @override
+  String get groupAdminRequestPending => 'معلّق';
+
+  @override
+  String get groupAdminRequestApproved => 'مقبول';
+
+  @override
+  String get groupAdminRequestRejected => 'مرفوض';
+
+  @override
+  String get groupAdminRequestsEmpty => 'لا توجد طلبات بهذه الحالة.';
+
+  @override
+  String get groupAdminApproveRequest => 'موافقة';
+
+  @override
+  String groupAdminConfirmApprove(String name) {
+    return 'هل توافق على طلب تغيير مسؤولية $name؟';
+  }
+
+  @override
+  String get groupAdminRejectRequest => 'رفض الطلب';
+
+  @override
+  String get groupAdminRejectNote => 'ملاحظة الرفض (اختياري)';
+
+  @override
+  String get groupAdminRejectNoteHint => 'اكتب سببًا مختصرًا للرفض';
+
+  @override
+  String get groupAdminRequestDecisionSaved => 'تم حفظ قرار الطلب.';
+
+  @override
+  String get groupAdminRequestedBy => 'مقدم الطلب';
+
+  @override
+  String get groupAdminUnknownRequester => 'غير معروف';
+
+  @override
+  String get groupAdminDecisionNote => 'ملاحظة القرار';
+
+  @override
+  String get groupAdminRequestAppoint => 'تعيين مسؤول';
+
+  @override
+  String get groupAdminRequestRemove => 'إزالة مسؤول';
+
+  @override
+  String get groupAdminAttendanceOpen => 'تسجيل حضور المجموعة';
+
+  @override
+  String get groupAdminAttendanceTitle => 'حضور المجموعة';
+
+  @override
+  String get groupAdminAttendanceSubtitle =>
+      'امسح بطاقة الطالب في مجموعتك. يُستخدم موقعك للتحقق من نطاق السنتر.';
+
+  @override
+  String get groupAdminSessionActive => 'الحصة الجارية';
+
+  @override
+  String get groupAdminSessionAttendance => 'سجلات الحضور المسجلة';
+
+  @override
+  String get groupAdminSessionAttendanceEmpty => 'لا توجد سجلات حضور حتى الآن.';
+
+  @override
+  String get groupAdminManualQrFallback => 'إدخال رمز بطاقة الطالب يدويًا';
+
+  @override
+  String get groupAdminManualQrHint =>
+      'اكتب أو الصق الرمز الموجود في بطاقة الطالب';
+
+  @override
+  String get groupAdminSubmitScan => 'تسجيل الحضور';
+
+  @override
+  String get groupAdminNoGroupAccess => 'لا يوجد لديك تكليف كمسؤول لمجموعة.';
+
+  @override
+  String get groupAdminNoActiveSession => 'لا توجد حصة جارية لمجموعتك الآن.';
+
+  @override
+  String get groupAdminMyGroup => 'مجموعتي';
+
+  @override
+  String get groupAdminStudentScanned => 'تم التحقق من بطاقة الطالب';
+
+  @override
+  String groupAdminStudentId(String id) {
+    return 'رقم الطالب: $id';
+  }
 
   @override
   String get attendanceMode => 'طريقة تسجيل الحضور';
@@ -1132,7 +1609,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get centerDiscover => 'اكتشف سنتر';
 
   @override
-  String get centerSearchHint => 'ابحث باسم السنتر أو المادة';
+  String get centerSearchHint => 'ابحث باسم المدرس أو السنتر أو المادة';
+
+  @override
+  String get directoryTitle => 'دليل المدرسين والسناتر';
+
+  @override
+  String get directorySubtitle =>
+      'اكتشف المدرسين والسناتر والمجموعات ومواعيدها.';
+
+  @override
+  String get teacherDirectoryProfile => 'ملف المدرس والمجموعات';
+
+  @override
+  String get teacherDirectoryBrowse => 'تصفح الدليل';
+
+  @override
+  String get teacherTimezone => 'التوقيت';
+
+  @override
+  String get teacherCenters => 'السناتر التي يدرّس بها';
+
+  @override
+  String get teacherCentersEmpty => 'لا توجد سناتر معروضة لهذا المدرس.';
+
+  @override
+  String get teacherGroups => 'المجموعات والمواعيد';
+
+  @override
+  String get teacherGroupsEmpty => 'لا توجد مجموعات مطابقة للبحث.';
+
+  @override
+  String get teacherGradeFilter => 'تصفية حسب المرحلة أو الصف';
+
+  @override
+  String get teacherGradeFilterHint => 'مثال: الصف الأول الإعدادي';
+
+  @override
+  String get teacherGradeFilterClear => 'مسح تصفية الصف';
+
+  @override
+  String get teacherSchedule => 'الجدول الأسبوعي';
+
+  @override
+  String get teacherGroupRoom => 'الغرفة';
+
+  @override
+  String teacherGroupAvailableSeats(int count) {
+    return 'المقاعد المتاحة: $count';
+  }
+
+  @override
+  String teacherGroupDuration(int minutes) {
+    return '$minutes دقيقة';
+  }
 
   @override
   String get centerSearchNeedTwoChars => 'اكتب حرفين على الأقل لبدء البحث.';
@@ -1474,4 +2004,692 @@ class AppLocalizationsAr extends AppLocalizations {
   String adminCenterOwnerAndTeachers(Object owner, int count) {
     return 'المالك: $owner · المدرسون النشطون: $count';
   }
+
+  @override
+  String get groupsStudentsTitle => 'المجموعات والطلاب';
+
+  @override
+  String get groupsStudentsSubtitle => 'إدارة الفصول والجداول وعضويات الطلاب.';
+
+  @override
+  String get groupsTab => 'المجموعات';
+
+  @override
+  String get studentsTab => 'الطلاب';
+
+  @override
+  String get groupCreate => 'إنشاء مجموعة';
+
+  @override
+  String get groupEdit => 'تعديل المجموعة';
+
+  @override
+  String get groupDetails => 'تفاصيل المجموعة';
+
+  @override
+  String get groupLiveSession => 'حصة جارية الآن';
+
+  @override
+  String groupSessionUntil(Object time) {
+    return 'حتى $time';
+  }
+
+  @override
+  String get groupSchedule => 'الجدول الأسبوعي';
+
+  @override
+  String get groupJoinCodes => 'أكواد الانضمام';
+
+  @override
+  String get groupName => 'اسم المجموعة';
+
+  @override
+  String get groupNameRequired => 'أدخل اسم المجموعة.';
+
+  @override
+  String get groupGrade => 'الصف الدراسي';
+
+  @override
+  String get groupGradeRequired => 'اختر المرحلة والصف الدراسي.';
+
+  @override
+  String get groupStage => 'المرحلة الدراسية';
+
+  @override
+  String get groupGradeNumber => 'رقم الصف';
+
+  @override
+  String get groupCenter => 'السنتر';
+
+  @override
+  String get groupCenterRequired => 'اختر السنتر.';
+
+  @override
+  String get groupNoCenters => 'أنشئ سنترًا أو انضم إلى سنتر قبل إضافة مجموعة.';
+
+  @override
+  String get groupOpenCenters => 'إدارة السناتر';
+
+  @override
+  String get groupSaved => 'تم حفظ المجموعة.';
+
+  @override
+  String get groupRoom => 'الغرفة (اختياري)';
+
+  @override
+  String get groupCapacity => 'السعة (اختياري)';
+
+  @override
+  String get groupCapacityRange => 'يجب أن تكون السعة بين 1 و500.';
+
+  @override
+  String get groupPerSessionPrice => 'سعر الحصة (اختياري)';
+
+  @override
+  String get groupMonthlyPrice => 'الاشتراك الشهري (اختياري)';
+
+  @override
+  String get groupPriceInvalid =>
+      'أدخل مبلغًا غير سالب وبحد أقصى منزلتين عشريتين.';
+
+  @override
+  String get groupWhatsapp => 'رابط مجموعة واتساب (اختياري)';
+
+  @override
+  String get groupWhatsappInvalid =>
+      'أدخل رابطًا صحيحًا يبدأ بـ HTTP أو HTTPS.';
+
+  @override
+  String get groupSlotAdd => 'إضافة حصة أسبوعية';
+
+  @override
+  String get groupSlotRemove => 'حذف الحصة';
+
+  @override
+  String get groupSlotDuration => 'مدة الحصة بالدقائق';
+
+  @override
+  String get groupSlotsRequired => 'أضف حصة أسبوعية واحدة على الأقل.';
+
+  @override
+  String get groupSlotsLimit => 'يمكن إضافة 14 حصة أسبوعية كحد أقصى.';
+
+  @override
+  String get groupSlotDurationRange =>
+      'يجب أن تكون مدة الحصة بين 15 و480 دقيقة.';
+
+  @override
+  String get groupSlotOverlap => 'لا يمكن تداخل حصص المجموعة.';
+
+  @override
+  String get groupEffectiveFrom => 'بدء الجدول من';
+
+  @override
+  String get groupEffectiveFromDefault => 'استخدم تاريخ اليوم';
+
+  @override
+  String get groupRoomConflict =>
+      'يوجد حصة لمدرس آخر في هذه الغرفة. هل تريد المتابعة؟';
+
+  @override
+  String get groupRoomConflictConfirm => 'المتابعة رغم تعارض الغرفة';
+
+  @override
+  String get groupActive => 'نشطة';
+
+  @override
+  String get groupArchived => 'مؤرشفة';
+
+  @override
+  String get groupArchiveToggle => 'الإبقاء على المجموعة نشطة';
+
+  @override
+  String get groupNoGroups => 'لا توجد مجموعات حتى الآن.';
+
+  @override
+  String get groupNoStudents => 'لا يوجد طلاب مسجلون في هذه المجموعة.';
+
+  @override
+  String groupCapacityValue(int count) {
+    return 'السعة: $count';
+  }
+
+  @override
+  String get studentStatusFilter => 'حالة العضوية';
+
+  @override
+  String get studentGroupFilter => 'المجموعة';
+
+  @override
+  String get allItems => 'الكل';
+
+  @override
+  String get studentStatusActive => 'نشط';
+
+  @override
+  String get studentStatusSuspended => 'موقوف';
+
+  @override
+  String get studentStatusBlacklisted => 'محظور';
+
+  @override
+  String studentAbsenceCount(int count) {
+    return 'الغياب المتتالي: $count';
+  }
+
+  @override
+  String get studentNoGroup => 'لا توجد مجموعة نشطة';
+
+  @override
+  String get studentsNoStudents => 'لم يتم العثور على طلاب.';
+
+  @override
+  String get studentDetails => 'تفاصيل الطالب';
+
+  @override
+  String get studentEmail => 'البريد الإلكتروني';
+
+  @override
+  String get studentPhone => 'رقم الهاتف';
+
+  @override
+  String get studentGuardian => 'ولي الأمر';
+
+  @override
+  String get studentGuardianPhone => 'هاتف ولي الأمر';
+
+  @override
+  String studentProfileCompletion(int percentage) {
+    return 'اكتمال الملف الشخصي: $percentage%';
+  }
+
+  @override
+  String get studentActiveGroups => 'المجموعات النشطة';
+
+  @override
+  String get studentReasonTitle => 'سبب تغيير الحالة';
+
+  @override
+  String get studentReasonRequired => 'أدخل السبب.';
+
+  @override
+  String get studentReasonLimit => 'يجب ألا يتجاوز السبب 500 حرف.';
+
+  @override
+  String get studentUnsuspend => 'إلغاء إيقاف الطالب';
+
+  @override
+  String get studentBlacklist => 'حظر الطالب';
+
+  @override
+  String get studentUnblacklist => 'إلغاء حظر الطالب';
+
+  @override
+  String get studentStatusUpdated => 'تم تحديث حالة الطالب.';
+
+  @override
+  String get groupJoinStatic => 'كود الانضمام الثابت';
+
+  @override
+  String get groupJoinDynamic => 'كود الانضمام المتغير';
+
+  @override
+  String get groupJoinStaticEnabled => 'تفعيل الكود الثابت';
+
+  @override
+  String get groupJoinDynamicEnabled => 'تفعيل الكود المتغير';
+
+  @override
+  String get groupJoinRotateStatic => 'تغيير الكود الثابت';
+
+  @override
+  String get groupJoinRotateDynamic => 'تحديث الكود المتغير';
+
+  @override
+  String groupJoinExpires(int seconds) {
+    return 'ينتهي خلال $seconds ثانية';
+  }
+
+  @override
+  String get groupJoinUrl => 'رابط الانضمام';
+
+  @override
+  String get groupJoinSave => 'حفظ إعدادات الأكواد';
+
+  @override
+  String get groupJoinCopied => 'تم النسخ.';
+
+  @override
+  String get groupJoinSaved => 'تم حفظ إعدادات أكواد الانضمام.';
+
+  @override
+  String get dayLabel => 'اليوم';
+
+  @override
+  String get daySunday => 'الأحد';
+
+  @override
+  String get dayMonday => 'الإثنين';
+
+  @override
+  String get dayTuesday => 'الثلاثاء';
+
+  @override
+  String get dayWednesday => 'الأربعاء';
+
+  @override
+  String get dayThursday => 'الخميس';
+
+  @override
+  String get dayFriday => 'الجمعة';
+
+  @override
+  String get daySaturday => 'السبت';
+
+  @override
+  String get stagePrimary => 'ابتدائي';
+
+  @override
+  String get stagePreparatory => 'إعدادي';
+
+  @override
+  String get stageSecondary => 'ثانوي';
+
+  @override
+  String get studentGender => 'النوع';
+
+  @override
+  String get studentBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get studentGuardianRelation => 'صلة ولي الأمر';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get qrOpenActions => 'فتح إجراءات رمز QR';
+
+  @override
+  String get qrCopy => 'نسخ الرمز';
+
+  @override
+  String get qrShare => 'مشاركة QR';
+
+  @override
+  String get qrSave => 'حفظ على الهاتف';
+
+  @override
+  String get qrCopied => 'تم نسخ محتوى رمز QR.';
+
+  @override
+  String get qrSaved => 'تم حفظ صورة QR في الصور.';
+
+  @override
+  String get qrActionFailed => 'تعذر تنفيذ إجراء QR. حاول مرة أخرى.';
+
+  @override
+  String get qrScanInstruction => 'امسح الرمز لفتح الرابط أو الانضمام.';
+
+  @override
+  String get groupWhatsApp => 'مجموعة واتساب';
+
+  @override
+  String get groupNoSchedule => 'لم تتم إضافة حصص أسبوعية بعد.';
+
+  @override
+  String get linkCopy => 'نسخ الرابط';
+
+  @override
+  String get linkCopied => 'تم نسخ الرابط.';
+
+  @override
+  String get linkOpenFailed => 'تعذر فتح الرابط.';
+
+  @override
+  String get linkCopyFailed => 'تعذر نسخ الرابط.';
+
+  @override
+  String get scheduleManagementTitle => 'الجدول';
+
+  @override
+  String get scheduleManagementSubtitle =>
+      'إدارة الحصص الإضافية وتعديلات الجدول.';
+
+  @override
+  String scheduleDurationSummary(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get scheduleDateRange => 'الفترة الزمنية';
+
+  @override
+  String get scheduleFilterGroups => 'المجموعة';
+
+  @override
+  String get scheduleAllGroups => 'كل المجموعات';
+
+  @override
+  String get scheduleNoGroups => 'لا توجد مجموعات متاحة.';
+
+  @override
+  String get scheduleExtraSession => 'إضافة حصة إضافية';
+
+  @override
+  String get scheduleExtraTitle => 'إضافة حصة لمرة واحدة';
+
+  @override
+  String get scheduleRescheduleTitle => 'تعديل موعد الحصة';
+
+  @override
+  String get scheduleMoveTitle => 'نقل الحصة';
+
+  @override
+  String get scheduleSessionDate => 'تاريخ الحصة';
+
+  @override
+  String get scheduleSessionTime => 'وقت البداية';
+
+  @override
+  String get scheduleDurationMinutes => 'مدة الحصة بالدقائق';
+
+  @override
+  String get scheduleOptionalDuration => 'مدة الحصة بالدقائق (اختياري)';
+
+  @override
+  String get scheduleActionReschedule => 'تعديل الموعد';
+
+  @override
+  String get scheduleActionMove => 'نقل لمجموعة أخرى';
+
+  @override
+  String get scheduleActionCancel => 'إلغاء الحصة';
+
+  @override
+  String get scheduleActionRestore => 'استعادة الحصة';
+
+  @override
+  String get scheduleSessionExtraBadge => 'حصة إضافية';
+
+  @override
+  String get scheduleSessionModifiedBadge => 'معدلة';
+
+  @override
+  String get scheduleSessionCancelledBadge => 'ملغاة';
+
+  @override
+  String get scheduleSessionCancelledReason => 'السبب';
+
+  @override
+  String get scheduleAddSuccess => 'تمت إضافة الحصة الإضافية.';
+
+  @override
+  String get scheduleRescheduleSuccess => 'تم تعديل موعد الحصة.';
+
+  @override
+  String get scheduleMoveSuccess => 'تم نقل الحصة.';
+
+  @override
+  String get scheduleCancelSuccess => 'تم إلغاء الحصة.';
+
+  @override
+  String get scheduleRestoreSuccess => 'تمت استعادة الحصة.';
+
+  @override
+  String get scheduleNoSessions => 'لا توجد حصص في هذه الفترة.';
+
+  @override
+  String get scheduleNoSessionsDescription => 'جرّب فترة زمنية أو مجموعة أخرى.';
+
+  @override
+  String get scheduleLoadMore => 'تحميل المزيد';
+
+  @override
+  String get scheduleBulkMenu => 'إجراءات جماعية';
+
+  @override
+  String get scheduleBulkCancel => 'إلغاء حصص في فترة';
+
+  @override
+  String get scheduleBulkShift => 'تقديم أو تأجيل حصص في فترة';
+
+  @override
+  String get scheduleBulkRange => 'الفترة المتأثرة';
+
+  @override
+  String get scheduleBulkGroups =>
+      'المجموعات (عدم اختيار مجموعة يعني كل المجموعات)';
+
+  @override
+  String scheduleSelectedGroupCount(int count) {
+    return 'تم اختيار $count مجموعة';
+  }
+
+  @override
+  String get scheduleGroupLimit => 'اختر 100 مجموعة كحد أقصى.';
+
+  @override
+  String get scheduleShiftMinutes => 'الإزاحة بالدقائق (السالب يقدّم الحصة)';
+
+  @override
+  String get scheduleCancelReason => 'السبب (اختياري)';
+
+  @override
+  String get scheduleCancelReasonHint => 'حتى 300 حرف';
+
+  @override
+  String get scheduleDurationRequired => 'أدخل مدة الحصة.';
+
+  @override
+  String get scheduleDurationRange => 'يجب أن تكون المدة من 15 إلى 480 دقيقة.';
+
+  @override
+  String get scheduleDateRangeInvalid => 'اختر فترة صحيحة لا تتجاوز 62 يومًا.';
+
+  @override
+  String get scheduleShiftInvalid =>
+      'أدخل إزاحة غير صفرية بين -720 و720 دقيقة.';
+
+  @override
+  String get scheduleReasonLimit => 'يجب ألا يتجاوز السبب 300 حرف.';
+
+  @override
+  String get scheduleConfirmCancelTitle => 'إلغاء هذه الحصة؟';
+
+  @override
+  String get scheduleConfirmCancelBody =>
+      'سيتم وضع علامة ملغاة على الحصة ويمكن استعادتها لاحقًا.';
+
+  @override
+  String get scheduleConfirmRestoreTitle => 'استعادة هذه الحصة؟';
+
+  @override
+  String get scheduleConfirmRestoreBody => 'ستعود الحصة إلى الجدول.';
+
+  @override
+  String get scheduleConfirmBulkCancelTitle => 'إلغاء الحصص في هذه الفترة؟';
+
+  @override
+  String get scheduleConfirmBulkCancelBody =>
+      'سيطبق الإجراء على المجموعات المختارة، أو كل المجموعات إذا لم تختر أي مجموعة.';
+
+  @override
+  String get scheduleConfirmBulkShiftTitle => 'تطبيق الإزاحة على الجدول؟';
+
+  @override
+  String get scheduleConfirmBulkShiftBody =>
+      'سيتم تقديم أو تأجيل الحصص القادمة ضمن الفترة المختارة.';
+
+  @override
+  String get scheduleRoomConflictBody =>
+      'اكتشف الخادم تعارضًا في الغرفة. تابع فقط بعد مراجعته وقبولك له.';
+
+  @override
+  String get scheduleBulkSuccess => 'اكتمل تعديل الجدول الجماعي.';
+
+  @override
+  String scheduleBulkResult(int affected, int skipped) {
+    return 'تم تعديل $affected وتخطي $skipped.';
+  }
+
+  @override
+  String get enrollmentTitle => 'التسجيلات';
+
+  @override
+  String get enrollmentSubtitle => 'إدارة تسجيل المجموعات وطلبات الطلاب.';
+
+  @override
+  String get enrollmentStaffRequests => 'طلبات التسجيل';
+
+  @override
+  String get enrollmentMyRequests => 'مجموعاتي وطلباتي';
+
+  @override
+  String get enrollmentRequestByCode => 'الانضمام بكود المجموعة';
+
+  @override
+  String get enrollmentCodeDialogTitle => 'أدخل كود المجموعة';
+
+  @override
+  String get enrollmentCodeLabel => 'كود المجموعة';
+
+  @override
+  String get enrollmentCodeHint => 'الصق الكود أو اكتبه';
+
+  @override
+  String get enrollmentCodeRequired => 'أدخل كود المجموعة.';
+
+  @override
+  String get enrollmentCodeLimit => 'يجب ألا يتجاوز الكود 160 حرفًا.';
+
+  @override
+  String get enrollmentSendRequest => 'إرسال الطلب';
+
+  @override
+  String get enrollmentActiveGroups => 'مجموعاتي الحالية';
+
+  @override
+  String get enrollmentPendingRequests => 'طلباتي';
+
+  @override
+  String get enrollmentNoActiveGroups => 'أنت غير مسجل في أي مجموعة حتى الآن.';
+
+  @override
+  String get enrollmentNoMyRequests => 'لا توجد طلبات تسجيل لديك.';
+
+  @override
+  String get enrollmentNoStaffRequests => 'لا توجد طلبات مطابقة لهذا الاختيار.';
+
+  @override
+  String get enrollmentRequestTypeJoin => 'انضمام';
+
+  @override
+  String get enrollmentRequestTypeTransfer => 'نقل';
+
+  @override
+  String get enrollmentRequestStatusPending => 'معلّق';
+
+  @override
+  String get enrollmentRequestStatusApproved => 'مقبول';
+
+  @override
+  String get enrollmentRequestStatusRejected => 'مرفوض';
+
+  @override
+  String get enrollmentRequestStatusCancelled => 'ملغي';
+
+  @override
+  String get enrollmentFilterAll => 'الكل';
+
+  @override
+  String get enrollmentFilterStatus => 'حالة الطلب';
+
+  @override
+  String get enrollmentStudentName => 'الطالب';
+
+  @override
+  String get enrollmentTargetGroup => 'المجموعة المطلوبة';
+
+  @override
+  String get enrollmentCurrentGroup => 'المجموعة الحالية';
+
+  @override
+  String get enrollmentRequestedAt => 'تاريخ الطلب';
+
+  @override
+  String get enrollmentApprove => 'قبول';
+
+  @override
+  String get enrollmentReject => 'رفض';
+
+  @override
+  String get enrollmentCancelRequest => 'إلغاء الطلب';
+
+  @override
+  String get enrollmentRejectTitle => 'رفض الطلب';
+
+  @override
+  String get enrollmentRejectNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String get enrollmentRejectNoteHint => 'حتى 300 حرف';
+
+  @override
+  String get enrollmentRejectNoteLimit => 'يجب ألا تتجاوز الملاحظة 300 حرف.';
+
+  @override
+  String get enrollmentConfirmApproveTitle => 'قبول هذا الطلب؟';
+
+  @override
+  String get enrollmentConfirmApproveBody =>
+      'سيتم تسجيل الطالب في المجموعة المطلوبة.';
+
+  @override
+  String get enrollmentConfirmCancelTitle => 'إلغاء طلبك؟';
+
+  @override
+  String get enrollmentConfirmCancelBody => 'سيتم سحب طلب التسجيل المعلّق.';
+
+  @override
+  String get enrollmentRequestSent => 'تم إرسال طلبك.';
+
+  @override
+  String get enrollmentRequestCancelled => 'تم إلغاء طلبك.';
+
+  @override
+  String get enrollmentRequestApproved => 'تم قبول طلب الطالب.';
+
+  @override
+  String get enrollmentRequestRejected => 'تم رفض طلب الطالب.';
+
+  @override
+  String get enrollmentStudentMoved => 'تم نقل الطالب إلى المجموعة المختارة.';
+
+  @override
+  String get enrollmentLoadMore => 'تحميل طلبات أخرى';
+
+  @override
+  String get enrollmentMoveStudent => 'نقل الطالب إلى مجموعة أخرى';
+
+  @override
+  String get enrollmentMoveStudentTitle => 'اختر المجموعة الجديدة';
+
+  @override
+  String enrollmentMoveStudentBody(String source, String target) {
+    return 'نقل هذا الطالب من $source إلى $target؟';
+  }
+
+  @override
+  String get enrollmentMoveChooseGroup => 'المجموعة الجديدة';
+
+  @override
+  String get enrollmentNoCompatibleGroups =>
+      'لا توجد مجموعة نشطة مناسبة لصف هذا الطالب.';
+
+  @override
+  String get enrollmentConfirmMove => 'نقل الطالب';
 }
