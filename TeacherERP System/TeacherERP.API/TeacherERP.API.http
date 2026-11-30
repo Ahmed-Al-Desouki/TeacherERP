@@ -125,6 +125,28 @@ GET {{TeacherERP.API_HostAddress}}/api/Attendance/display-code
 Authorization: Bearer {{token}}
 X-Teacher-Id: {{teacherId}}
 
+### معاينة بطاقة الطالب قبل تسجيل الحضور (لا تُحدث سجلًا)
+POST {{TeacherERP.API_HostAddress}}/api/Attendance/admin-scan/preview
+Authorization: Bearer {{token}}
+X-Teacher-Id: {{teacherId}}
+Content-Type: application/json
+
+{
+  "studentQrCode": "PASTE_STUDENT_CARD_QR",
+  "groupId": null
+}
+
+### اعتماد مسح بطاقة الطالب بعد المعاينة
+POST {{TeacherERP.API_HostAddress}}/api/Attendance/admin-scan
+Authorization: Bearer {{token}}
+X-Teacher-Id: {{teacherId}}
+Content-Type: application/json
+
+{
+  "studentQrCode": "PASTE_STUDENT_CARD_QR",
+  "groupId": "{{groupId}}"
+}
+
 ### F3 + F5 + F7: مسح الطالب للكود بموقعه (دقة الموقع مطلوبة وبحد أقصى 100 متر). غير المسجّل (Walk-in) يُحفظ موقعه في طلبه المعلّق
 POST {{TeacherERP.API_HostAddress}}/api/Attendance/scan
 Authorization: Bearer {{token}}

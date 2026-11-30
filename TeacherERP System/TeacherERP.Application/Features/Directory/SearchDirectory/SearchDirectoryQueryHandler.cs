@@ -39,7 +39,7 @@ namespace TeacherERP.Application.Features.Directory.SearchDirectory
                         first.CenterId,
                         first.CenterName,
                         first.CenterAddress,
-                        group.Select(row => new DirectoryTeacherDto(row.TeacherId, row.TeacherName, row.Subject)).ToList());
+                        group.Select(row => new DirectoryTeacherDto(row.TeacherId, row.TeacherName, row.ProfileImageUrl, row.Subject)).ToList());
                 })
                 .ToList();
 

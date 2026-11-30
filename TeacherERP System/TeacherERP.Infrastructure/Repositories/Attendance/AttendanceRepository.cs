@@ -50,7 +50,8 @@ namespace TeacherERP.Infrastructure.Repositories
                           && (onlyGroupId == null || g.Id == onlyGroupId)
                     orderby s.StartTime
                     select new RunningSessionInfo(
-                        s.Id, g.Id, g.Name, s.StartTime, s.EndTime, c.Latitude, c.Longitude, c.GeofenceRadiusMeters))
+                        s.Id, g.Id, g.Name, c.Name, s.StartTime, s.EndTime,
+                        c.Latitude, c.Longitude, c.GeofenceRadiusMeters))
                 .ToListAsync(cancellationToken);
         }
 

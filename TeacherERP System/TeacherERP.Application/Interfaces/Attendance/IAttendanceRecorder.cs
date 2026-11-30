@@ -7,7 +7,13 @@ namespace TeacherERP.Application.Interfaces
     // Corrected: تصحيح غياب (أو إدخال متأخر) لحصة انتهت، بواسطة موظف
     public enum AttendanceOutcome { Recorded, PendingCompensation, PendingApproval, AlreadyRecorded, Corrected }
 
-    public record AttendanceResultDto(AttendanceOutcome Outcome, Guid? SessionId, string? GroupName, AttendanceStatus? Status, Guid? StudentId = null);
+    public record AttendanceResultDto(
+        AttendanceOutcome Outcome,
+        Guid? SessionId,
+        string? GroupName,
+        AttendanceStatus? Status,
+        Guid? StudentId = null,
+        Guid? RecordId = null);
 
     // طلب تسجيل حضور بعد التحقق من الكود والصلاحيات (مسؤولية المستدعي)
     // AutoApproveCompensation: تعويض الطالب من مجموعة تانية يُعتمد فوراً (حاضر) بدل ما يستنى موافقة الموظف

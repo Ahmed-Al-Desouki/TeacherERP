@@ -126,7 +126,7 @@ namespace TeacherERP.Application.Attendance
             {
                 LogCompleted(request, session.GroupId, session.SessionId, AttendanceOutcome.AlreadyRecorded);
                 return Result<AttendanceResultDto>.Success(
-                    new AttendanceResultDto(AttendanceOutcome.AlreadyRecorded, session.SessionId, session.GroupName, existing.Status, request.StudentId));
+                    new AttendanceResultDto(AttendanceOutcome.AlreadyRecorded, session.SessionId, session.GroupName, existing.Status, request.StudentId, existing.Id));
             }
 
             var student = await _userRepository.GetByIdAsync(request.StudentId, cancellationToken);
@@ -216,12 +216,13 @@ namespace TeacherERP.Application.Attendance
                 LogCompleted(request, session.GroupId, session.SessionId, AttendanceOutcome.AlreadyRecorded);
                 return Result<AttendanceResultDto>.Success(
                     new AttendanceResultDto(AttendanceOutcome.AlreadyRecorded, session.SessionId,
-                        session.GroupName, concurrentRecord.Status, request.StudentId));
+                        session.GroupName, concurrentRecord.Status, request.StudentId, concurrentRecord.Id));
             }
 
             var outcome = status == AttendanceStatus.Present ? AttendanceOutcome.Recorded : AttendanceOutcome.PendingCompensation;
             LogCompleted(request, session.GroupId, session.SessionId, outcome);
-            return Result<AttendanceResultDto>.Success(new AttendanceResultDto(outcome, session.SessionId, session.GroupName, status, request.StudentId));
+            return Result<AttendanceResultDto>.Success(new AttendanceResultDto(
+                outcome, session.SessionId, session.GroupName, status, request.StudentId, record.Id));
         }
 
         private Result<AttendanceResultDto> Reject(

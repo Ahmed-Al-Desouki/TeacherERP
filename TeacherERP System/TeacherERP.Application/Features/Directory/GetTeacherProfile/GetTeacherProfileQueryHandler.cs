@@ -41,6 +41,7 @@ namespace TeacherERP.Application.Features.Directory.GetTeacherProfile
             return Result<TeacherProfileDto>.Success(new TeacherProfileDto(
                 profile.TeacherId,
                 profile.Name,
+                profile.ProfileImageUrl,
                 profile.Subject,
                 profile.TimeZoneId,
                 profile.Centers.Select(c => new DirectoryCenterInfoDto(c.Id, c.Name, c.Address)).ToList(),

@@ -5,7 +5,7 @@ using TeacherERP.Domain.ValueObjects;
 
 namespace TeacherERP.Application.Features.Directory
 {
-    public record DirectoryTeacherDto(Guid TeacherId, string Name, string? Subject);
+    public record DirectoryTeacherDto(Guid TeacherId, string Name, string? ProfileImageUrl, string? Subject);
 
     // السنتر أولاً ثم مدرسوه (نتيجة البحث)
     public record DirectoryCenterDto(Guid CenterId, string Name, string? Address, List<DirectoryTeacherDto> Teachers);
@@ -27,6 +27,7 @@ namespace TeacherERP.Application.Features.Directory
     public record TeacherProfileDto(
         Guid TeacherId,
         string Name,
+        string? ProfileImageUrl,
         string? Subject,
         string TimeZoneId,
         List<DirectoryCenterInfoDto> Centers,

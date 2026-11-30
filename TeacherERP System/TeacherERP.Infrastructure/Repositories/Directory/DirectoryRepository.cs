@@ -23,6 +23,7 @@ namespace TeacherERP.Infrastructure.Repositories
             var matching = from link in _context.CenterTeachers.AsNoTracking()
                            join center in _context.Centers.AsNoTracking() on link.CenterId equals center.Id
                            join tenant in _context.Tenants.AsNoTracking() on link.TenantId equals tenant.Id
+                           join owner in _context.Users.AsNoTracking() on tenant.OwnerId equals owner.Id
                            where link.Status == CenterTeacherStatus.Active
                                  && tenant.Status == TenantStatus.Active
                                  && tenant.IsListedInSearch
@@ -36,6 +37,7 @@ namespace TeacherERP.Infrastructure.Repositories
                                CenterAddress = center.Address,
                                TeacherId = tenant.Id,
                                TeacherName = tenant.Name,
+                               ProfileImageUrl = owner.ProfileImageUrl,
                                tenant.Subject
                            };
 
@@ -61,7 +63,7 @@ namespace TeacherERP.Infrastructure.Repositories
                 .ThenBy(m => m.CenterId)
                 .ThenBy(m => m.TeacherName)
                 .ThenBy(m => m.TeacherId)
-                .Select(m => new DirectoryRow(m.CenterId, m.CenterName, m.CenterAddress, m.TeacherId, m.TeacherName, m.Subject))
+                .Select(m => new DirectoryRow(m.CenterId, m.CenterName, m.CenterAddress, m.TeacherId, m.TeacherName, m.ProfileImageUrl, m.Subject))
                 .ToListAsync(cancellationToken);
 
             return new DirectorySearchPage(rows, centers.TotalCount);
@@ -73,13 +75,19 @@ namespace TeacherERP.Infrastructure.Repositories
             var tenant = await _context.Tenants
                 .AsNoTracking()
                 .Where(t => t.Id == teacherId && t.Status == TenantStatus.Active && t.IsListedInSearch)
-                .Select(t => new { t.Id, t.Name, t.Subject, t.TimeZoneId })
+                .Select(t => new { t.Id, t.OwnerId, t.Name, t.Subject, t.TimeZoneId })
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (tenant is null)
             {
                 return null;
             }
+
+            var profileImageUrl = await _context.Users
+                .AsNoTracking()
+                .Where(user => user.Id == tenant.OwnerId)
+                .Select(user => user.ProfileImageUrl)
+                .FirstOrDefaultAsync(cancellationToken);
 
             var centers = await (from link in _context.CenterTeachers.AsNoTracking()
                                  join center in _context.Centers.AsNoTracking() on link.CenterId equals center.Id
@@ -114,6 +122,7 @@ namespace TeacherERP.Infrastructure.Repositories
             return new TeacherProfileData(
                 tenant.Id,
                 tenant.Name,
+                profileImageUrl,
                 tenant.Subject,
                 tenant.TimeZoneId,
                 centers,

@@ -9,7 +9,8 @@ namespace TeacherERP.Application.Interfaces
         bool AutoRegisterOnScan, bool AutoApproveGroupAdminScans);
 
     public record RunningSessionInfo(
-        Guid SessionId, Guid GroupId, string GroupName, DateTime StartTime, DateTime EndTime,
+        Guid SessionId, Guid GroupId, string GroupName, string CenterName,
+        DateTime StartTime, DateTime EndTime,
         double? Latitude, double? Longitude, int GeofenceRadiusMeters);
 
     public record AttendanceListItem(

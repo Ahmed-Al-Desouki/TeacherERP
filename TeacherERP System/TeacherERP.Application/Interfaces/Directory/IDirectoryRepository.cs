@@ -5,7 +5,7 @@ using TeacherERP.Domain.Entities;
 namespace TeacherERP.Application.Interfaces
 {
     // دليل عام للطلاب: يقرأ عبر المدرسين بقصد (IgnoreQueryFilters) ويكشف بيانات عامة فقط لمدرسين ظاهرين في البحث
-    public record DirectoryRow(Guid CenterId, string CenterName, string? CenterAddress, Guid TeacherId, string TeacherName, string? Subject);
+    public record DirectoryRow(Guid CenterId, string CenterName, string? CenterAddress, Guid TeacherId, string TeacherName, string? ProfileImageUrl, string? Subject);
 
     // صفوف (سنتر، مدرس) لصفحة سناتر واحدة، مع العدد الكلي للسناتر المطابقة
     public record DirectorySearchPage(IReadOnlyList<DirectoryRow> Rows, int TotalCenters);
@@ -15,6 +15,7 @@ namespace TeacherERP.Application.Interfaces
     public record TeacherProfileData(
         Guid TeacherId,
         string Name,
+        string? ProfileImageUrl,
         string? Subject,
         string TimeZoneId,
         List<DirectoryCenterInfo> Centers,

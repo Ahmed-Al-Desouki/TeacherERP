@@ -55,7 +55,7 @@ namespace TeacherERP.Application.Features.Attendance.AdminScan
                     tenant.TenantId, studentId.Value, ScanMethod.AdminScan, null, null,
                     RecordedByUserId: staffId, PreferredGroupId: request.GroupId,
                     EnforceGeofence: false, RegisterImmediately: true,
-                    RestrictToGroupId: null),
+                    RestrictToGroupId: request.GroupId),
                 cancellationToken);
         }
 

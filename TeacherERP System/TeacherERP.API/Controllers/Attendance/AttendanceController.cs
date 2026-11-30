@@ -46,6 +46,18 @@ namespace TeacherERP.API.Controllers
         // ---- جهة الموظفين ----
 
         // مسح كارت الطالب (للمدرس أو المساعد)
+        [HttpPost("admin-scan/preview")]
+        [Authorize(Policy = AuthPolicies.TenantStaff)]
+        [EnableRateLimiting(RateLimitPolicies.AttendanceScan)]
+        public async Task<IActionResult> PreviewAdminScan(
+            [FromBody] AdminScanPreviewQuery query,
+            CancellationToken cancellationToken)
+        {
+            var result = await _mediator.Send(query, cancellationToken);
+            return ToResponse(result);
+        }
+
+        // تسجيل مسح الطالب بعد مراجعة البطاقة في التطبيق.
         [HttpPost("admin-scan")]
         [Authorize(Policy = AuthPolicies.TenantStaff)]
         [EnableRateLimiting(RateLimitPolicies.AttendanceScan)]
