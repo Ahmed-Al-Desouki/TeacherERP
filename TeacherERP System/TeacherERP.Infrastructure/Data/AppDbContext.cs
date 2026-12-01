@@ -52,6 +52,7 @@ namespace TeacherERP.Infrastructure.Data
         public DbSet<EnrollmentRequest> EnrollmentRequests { get; set; }
         public DbSet<GroupAdminRequest> GroupAdminRequests { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<PushDeviceToken> PushDeviceTokens { get; set; }
         public DbSet<Session> Sessions { get; set; }
         public DbSet<SessionAttachment> SessionAttachments { get; set; }
         public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
@@ -453,6 +454,21 @@ namespace TeacherERP.Infrastructure.Data
                     .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasIndex(n => new { n.RecipientUserId, n.IsRead, n.CreatedAt });
+                entity.HasIndex(n => n.PushSentAt);
+            });
+
+            builder.Entity<PushDeviceToken>(entity =>
+            {
+                entity.ToTable("PushDeviceTokens");
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Token).HasMaxLength(4096).IsRequired();
+                entity.Property(x => x.Platform).HasMaxLength(16).IsRequired();
+                entity.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+                entity.HasIndex(x => x.TokenHash).IsUnique();
+                entity.HasOne<ApplicationUser>()
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             // 5.3.2 سجل التدقيق: بلا Foreign Keys على المستخدمين عمداً (سجل تاريخي لا يتأثر بحذف حساب)

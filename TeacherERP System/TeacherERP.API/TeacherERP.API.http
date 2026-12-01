@@ -864,6 +864,25 @@ GET {{TeacherERP.API_HostAddress}}/api/students/me/timeline?from=2026-11-01T00:0
 GET {{TeacherERP.API_HostAddress}}/api/Notifications?page=1&pageSize=20
 Authorization: Bearer {{studentToken}}
 
+### تسجيل جهاز لإشعارات FCM
+POST {{TeacherERP.API_HostAddress}}/api/Notifications/devices
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "token": "{{fcmDeviceToken}}",
+  "platform": "android"
+}
+
+### إلغاء تسجيل جهاز من إشعارات FCM
+DELETE {{TeacherERP.API_HostAddress}}/api/Notifications/devices
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "token": "{{fcmDeviceToken}}"
+}
+
 ### D2: بيانات مشاركة ملف الحصة — ShareText للنسخ، WhatsAppGroupLink لفتح الجروب، وWhatsAppComposeUrl لاختيار محادثة وإرسال النص الجاهز
 GET {{TeacherERP.API_HostAddress}}/api/Notifications/{{notificationId}}/whatsapp-share
 Authorization: Bearer {{studentToken}}

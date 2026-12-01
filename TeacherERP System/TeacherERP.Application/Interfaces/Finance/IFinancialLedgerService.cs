@@ -12,7 +12,8 @@ namespace TeacherERP.Application.Interfaces
     public sealed record FinancialPaymentOptions(Guid StudentId, Guid GroupId, Guid SessionId, string GroupName,
         decimal? PerSessionPrice, decimal? MonthlyPrice, IReadOnlyList<FinancialDebtItem> Debts,
         decimal TotalOutstanding, decimal AccountBalance, decimal WalletCredit, IReadOnlyList<FinancialTransactionItem> RecentPayments,
-        bool HasMonthlySubscription, int SubscriptionYear, int SubscriptionMonth);
+        bool HasMonthlySubscription, int SubscriptionYear, int SubscriptionMonth,
+        bool CanPrepayPerSession = false);
 
     public sealed record CashPaymentRequest(Guid StudentId, Guid SessionId, PaymentType PaymentType,
         decimal Amount, PaymentProvider Method = PaymentProvider.Cash);

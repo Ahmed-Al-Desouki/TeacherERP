@@ -436,7 +436,8 @@ public sealed class PaymobPaymentService : IPaymobPaymentService
                 return options.TotalOutstanding > 0 ? null : FinanceErrors.NoOutstandingDebt;
             case PaymentType.PerSession:
                 if (otherDebts.Count > 0) return FinanceErrors.PreviousDebtMustBeSettled;
-                return options.Debts.Any(x => x.SessionId == options.SessionId && x.OutstandingAmount > 0)
+                return options.CanPrepayPerSession
+                    || options.Debts.Any(x => x.SessionId == options.SessionId && x.OutstandingAmount > 0)
                     ? null : FinanceErrors.SessionChargeNotFound;
             case PaymentType.MonthlySubscription:
                 if (otherDebts.Count > 0) return FinanceErrors.PreviousDebtMustBeSettled;

@@ -30,13 +30,34 @@ namespace TeacherERP.Infrastructure.Repositories
                             && m.UserId == studentId && m.Role == TenantRole.Student)
                     select new FinancialSessionInfo(s.TenantId, studentId, s.GroupId, s.Id,
                         g.Name, _context.Tenants.Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).First(),
-                        s.StartTime, g.PerSessionPrice, g.MonthlyPrice, g.CenterId))
+                        s.StartTime, g.PerSessionPrice, g.MonthlyPrice, g.CenterId, s.EndTime))
                 .SingleOrDefaultAsync(cancellationToken);
         }
 
         public Task<bool> HasPresentAttendanceAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken) =>
             _context.AttendanceRecords.IgnoreQueryFilters().AnyAsync(x => x.TenantId == tenantId && x.StudentId == studentId && x.SessionId == sessionId
                 && x.Status == AttendanceStatus.Present, cancellationToken);
+
+        public Task<Transaction?> GetSuccessfulPerSessionPaymentAsync(
+            Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken) =>
+            _context.Transactions.IgnoreQueryFilters()
+                .Where(x =>
+                x.TenantId == tenantId && x.StudentId == studentId
+                && x.Type == PaymentType.PerSession && x.RelatedSessionId == sessionId
+                && x.Status == TransactionStatus.Successful)
+                .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+
+        public Task<bool> HasRecordedPerSessionPaymentAsync(
+            Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken) =>
+            _context.Transactions.IgnoreQueryFilters().AnyAsync(x =>
+                x.TenantId == tenantId && x.StudentId == studentId
+                && x.Type == PaymentType.PerSession && x.RelatedSessionId == sessionId
+                && (x.Status == TransactionStatus.Successful
+                    || x.Status == TransactionStatus.PartiallyRefunded
+                    || x.Status == TransactionStatus.PendingApproval
+                    || x.Status == TransactionStatus.PaymobPending
+                    || x.Status == TransactionStatus.PaymobAdjustmentReview), cancellationToken);
 
         public Task<List<FinancialObligation>> GetOutstandingObligationsAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken)
         {

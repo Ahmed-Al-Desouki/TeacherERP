@@ -200,6 +200,9 @@ if (!isTesting)
 
     app.Services.GetRequiredService<IRecurringJobManager>()
         .AddOrUpdate<IOrphanedFileCleanupJob>("cleanup-orphaned-application-files", job => job.RunPageAsync(null), "0 6 1 * *");
+
+    app.Services.GetRequiredService<IRecurringJobManager>()
+        .AddOrUpdate<IFirebasePushDeliveryService>("deliver-firebase-push-notifications", job => job.DispatchPendingAsync(), Cron.Minutely);
 }
 
 // الـ IP الحقيقي أولاً (لا يعمل إلا لو فُعّل من الإعدادات)، لأن كل ما بعده (Rate Limiting واللوجات) يعتمد عليه

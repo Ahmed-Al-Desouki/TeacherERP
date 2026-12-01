@@ -8,6 +8,40 @@ using TeacherERP.Infrastructure.Extensions;
 
 namespace TeacherERP.Infrastructure.Repositories
 {
+    public sealed class PushDeviceTokenRepository : IPushDeviceTokenRepository
+    {
+        private readonly AppDbContext _context;
+
+        public PushDeviceTokenRepository(AppDbContext context) => _context = context;
+
+        public async Task RegisterAsync(Guid userId, string token, string platform, CancellationToken cancellationToken)
+        {
+            var existing = await _context.PushDeviceTokens
+                .FirstOrDefaultAsync(x => x.TokenHash == PushDeviceToken.Hash(token), cancellationToken);
+            if (existing is null)
+                _context.PushDeviceTokens.Add(PushDeviceToken.Create(userId, token, platform));
+            else
+                existing.Reassign(userId, platform);
+
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task RemoveAsync(Guid userId, string token, CancellationToken cancellationToken)
+        {
+            var existing = await _context.PushDeviceTokens
+                .FirstOrDefaultAsync(x => x.UserId == userId && x.TokenHash == PushDeviceToken.Hash(token), cancellationToken);
+            if (existing is null) return;
+            _context.PushDeviceTokens.Remove(existing);
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<string>> GetTokensAsync(Guid userId, CancellationToken cancellationToken)
+            => await _context.PushDeviceTokens.AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .Select(x => x.Token)
+                .ToListAsync(cancellationToken);
+    }
+
     public class NotificationRepository : INotificationRepository
     {
         private readonly AppDbContext _context;

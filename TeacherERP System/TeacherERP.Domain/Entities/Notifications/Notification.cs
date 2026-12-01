@@ -22,6 +22,7 @@ namespace TeacherERP.Domain.Entities
         public Guid? RelatedId { get; private set; }
 
         public bool IsRead { get; private set; }
+        public DateTime? PushSentAt { get; private set; }
 
         private Notification() { }
 
@@ -45,6 +46,13 @@ namespace TeacherERP.Domain.Entities
             }
 
             IsRead = true;
+            MarkAsUpdated();
+        }
+
+        public void MarkPushSent()
+        {
+            if (PushSentAt.HasValue) return;
+            PushSentAt = DateTime.UtcNow;
             MarkAsUpdated();
         }
     }

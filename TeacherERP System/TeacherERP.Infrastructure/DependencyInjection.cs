@@ -9,6 +9,7 @@ using TeacherERP.Application.Finance;
 using TeacherERP.Infrastructure.Data;
 using TeacherERP.Infrastructure.Repositories;
 using TeacherERP.Infrastructure.Services;
+using TeacherERP.Infrastructure.Services.Notifications;
 using TeacherERP.Infrastructure.Settings;
 using TeacherERP.Domain.Entities;
 
@@ -96,6 +97,10 @@ namespace TeacherERP.Infrastructure
             services.AddScoped<IFinancialLedgerRepository, FinancialLedgerRepository>();
             services.AddScoped<IAbsenceRepository, AbsenceRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IPushDeviceTokenRepository, PushDeviceTokenRepository>();
+            services.AddScoped<IFirebasePushDeliveryService, FirebasePushDeliveryService>();
+            services.AddSingleton<IFirebasePushSender, FirebaseHttpV1Sender>();
+            services.AddHttpClient();
             services.AddScoped<IGroupSessionRepository, GroupSessionRepository>();
             services.AddScoped<ITransientAuthStateStore, TransientAuthStateStore>();
             services.AddScoped<ISessionAttachmentRepository, SessionAttachmentRepository>();
