@@ -7,10 +7,14 @@ namespace TeacherERP.Application.Attendance
     public class NotificationService : INotificationService
     {
         private readonly INotificationRepository _repository;
+        private readonly IPushNotificationScheduler _pushScheduler;
 
-        public NotificationService(INotificationRepository repository)
+        public NotificationService(
+            INotificationRepository repository,
+            IPushNotificationScheduler pushScheduler)
         {
             _repository = repository;
+            _pushScheduler = pushScheduler;
         }
 
         public Task NotifyUserAsync(
@@ -19,6 +23,7 @@ namespace TeacherERP.Application.Attendance
         {
             cancellationToken.ThrowIfCancellationRequested();
             Add(recipientUserId, tenantId, type, message, relatedId);
+            _pushScheduler.SchedulePendingDelivery();
             return Task.CompletedTask;
         }
 
@@ -27,6 +32,7 @@ namespace TeacherERP.Application.Attendance
         {
             var teacherId = await _repository.GetTeacherRecipientIdAsync(tenantId, cancellationToken);
             Add(teacherId, tenantId, type, message, relatedId);
+            _pushScheduler.SchedulePendingDelivery();
         }
 
         public async Task NotifyStaffAsync(
@@ -38,6 +44,8 @@ namespace TeacherERP.Application.Attendance
             {
                 Add(recipientId, tenantId, type, message, relatedId);
             }
+            if (recipients.Count > 0)
+                _pushScheduler.SchedulePendingDelivery();
         }
 
         public async Task NotifyGroupStudentsAsync(
@@ -51,6 +59,8 @@ namespace TeacherERP.Application.Attendance
             {
                 Add(recipientId, tenantId, type, message, relatedId);
             }
+            if (recipients.Count > 0)
+                _pushScheduler.SchedulePendingDelivery();
         }
 
         private void Add(Guid recipientUserId, Guid tenantId, NotificationType type, string message, Guid? relatedId)

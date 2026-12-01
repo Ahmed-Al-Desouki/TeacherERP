@@ -52,6 +52,7 @@ namespace TeacherERP.Application
             services.AddScoped<IAttendanceCodeService, AttendanceCodeService>();
             services.AddScoped<IAttendanceRecorder, AttendanceRecorder>();
             services.AddScoped<INotificationService, NotificationService>();
+            services.TryAddScoped<IPushNotificationScheduler, NoOpPushNotificationScheduler>();
             services.AddScoped<IAbsenceService, AbsenceService>();
             services.AddScoped<IAbsenceProcessor, AbsenceProcessor>();
             services.AddScoped<IAbsenceProcessingJob, AbsenceProcessingJob>();

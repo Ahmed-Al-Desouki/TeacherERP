@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Hangfire;
 using TeacherERP.Application.Interfaces;
 using TeacherERP.Infrastructure.Data;
 
@@ -7,7 +8,6 @@ namespace TeacherERP.Infrastructure.Services.Notifications;
 
 public sealed class FirebasePushDeliveryService : IFirebasePushDeliveryService
 {
-    private static readonly TimeSpan TransactionGracePeriod = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetentionWindow = TimeSpan.FromDays(7);
     private const int BatchSize = 50;
 
@@ -28,6 +28,7 @@ public sealed class FirebasePushDeliveryService : IFirebasePushDeliveryService
         _logger = logger;
     }
 
+    [DisableConcurrentExecution(timeoutInSeconds: 60)]
     public async Task DispatchPendingAsync()
     {
         if (!_sender.IsConfigured) return;
@@ -35,7 +36,6 @@ public sealed class FirebasePushDeliveryService : IFirebasePushDeliveryService
         var now = DateTime.UtcNow;
         var pending = await _context.Notifications
             .Where(x => x.PushSentAt == null
-                && x.CreatedAt <= now.Subtract(TransactionGracePeriod)
                 && x.CreatedAt >= now.Subtract(RetentionWindow))
             .OrderBy(x => x.CreatedAt)
             .Take(BatchSize)

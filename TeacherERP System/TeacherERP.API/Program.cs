@@ -18,6 +18,7 @@ using TeacherERP.Application.Interfaces;
 using TeacherERP.Domain.Shared;
 using TeacherERP.Infrastructure;
 using TeacherERP.Infrastructure.Data;
+using TeacherERP.Infrastructure.Services.Notifications;
 using TenantRole = TeacherERP.Domain.Entities.TenantRole;
 
 
@@ -167,6 +168,8 @@ using (var scope = app.Services.CreateScope())
 
 if (!isTesting)
 {
+    builder.Services.AddScoped<IPushNotificationScheduler, HangfirePushNotificationScheduler>();
+
     // Hangfire يزيل تلقائياً المهام الناجحة/المحذوفة المنتهية؛ نحتفظ بالفاشلة لمراجعتها ولا نحذف جداول Hangfire يدوياً.
     // مهمة دورية يومياً (3 صباحاً UTC) لحذف جلسات الدخول المنتهية منذ أكثر من 30 يوم
     app.Services.GetRequiredService<IRecurringJobManager>()

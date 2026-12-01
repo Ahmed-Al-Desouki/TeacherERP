@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Google.Apis.Auth.OAuth2;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using TeacherERP.Application.Interfaces;
 
@@ -14,22 +15,25 @@ public sealed class FirebaseHttpV1Sender : IFirebasePushSender
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<FirebaseHttpV1Sender> _logger;
+    private readonly IHostEnvironment _environment;
 
     public FirebaseHttpV1Sender(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
-        ILogger<FirebaseHttpV1Sender> logger)
+        ILogger<FirebaseHttpV1Sender> logger,
+        IHostEnvironment environment)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _logger = logger;
+        _environment = environment;
     }
 
     public bool IsConfigured
     {
         get
         {
-            var credentialPath = Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS");
+            var credentialPath = CredentialPath;
             return !string.IsNullOrWhiteSpace(ProjectId)
                 && !string.IsNullOrWhiteSpace(credentialPath)
                 && File.Exists(credentialPath);
@@ -38,6 +42,18 @@ public sealed class FirebaseHttpV1Sender : IFirebasePushSender
 
     private string? ProjectId => _configuration["Firebase:ProjectId"]
         ?? Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID");
+
+    private string? CredentialPath
+    {
+        get
+        {
+            var path = Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS");
+            if (string.IsNullOrWhiteSpace(path)) return null;
+            return Path.IsPathRooted(path)
+                ? path
+                : Path.GetFullPath(Path.Combine(_environment.ContentRootPath, path));
+        }
+    }
 
     public async Task<FirebasePushSendResult> SendAsync(
         string token,
@@ -49,7 +65,12 @@ public sealed class FirebaseHttpV1Sender : IFirebasePushSender
 
         try
         {
-            var credential = GoogleCredential.GetApplicationDefault().CreateScoped(MessagingScope);
+            var credentialPath = CredentialPath;
+            if (string.IsNullOrWhiteSpace(credentialPath))
+                return new FirebasePushSendResult(false);
+            var credential = CredentialFactory.FromFile<ServiceAccountCredential>(credentialPath)
+                .ToGoogleCredential()
+                .CreateScoped(MessagingScope);
             var accessToken = await credential.UnderlyingCredential
                 .GetAccessTokenForRequestAsync(cancellationToken: cancellationToken);
             var payload = new
@@ -65,7 +86,11 @@ public sealed class FirebaseHttpV1Sender : IFirebasePushSender
                         ["type"] = notification.Type,
                         ["relatedId"] = notification.RelatedId?.ToString() ?? string.Empty
                     },
-                    android = new { priority = "HIGH" }
+                    android = new
+                    {
+                        priority = "HIGH",
+                        notification = new { channel_id = "teacher_erp_push" }
+                    }
                 }
             };
 
