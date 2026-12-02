@@ -42,6 +42,8 @@
 
 Project-wide QR behavior, time-picker conventions, group-detail presentation, and the confirmed schedule-exception endpoint roadmap are maintained in [`docs/PROJECT_UI_STANDARDS.md`](docs/PROJECT_UI_STANDARDS.md).
 
+Flutter build variables, Firebase client files, and release credential handling are documented in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 ## 🎯 Vision
 
 > Managing private educational centers (**سناتر**) usually suffers from **massive data-entry friction**, **financial leaks**, and **complex attendance tracking**.

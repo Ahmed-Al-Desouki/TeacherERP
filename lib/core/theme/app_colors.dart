@@ -18,6 +18,7 @@ abstract final class AppColors {
   static const Color successAccent = Color(0xFF16A34A);
   static const Color warningAccent = Color(0xFFD97706);
   static const Color amberAccent = Color(0xFFF59E0B);
+  static const Color studentCardAmberTrim = Color(0xFFD97706);
   static const Color primaryContainer = Color(0xFFDBEAFE);
   static const Color onPrimaryContainer = Color(0xFF1E3A8A);
   static const Color primaryDark = Color(0xFF1E3A8A);

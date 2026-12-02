@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:smart_teacher_erp/core/theme/app_colors.dart';
 import 'package:smart_teacher_erp/core/di/service_locator.dart';
+import 'package:smart_teacher_erp/core/routing/app_router.dart';
 import 'package:smart_teacher_erp/core/utils/session_manager.dart';
 import 'package:smart_teacher_erp/core/utils/app_formatters.dart';
 import 'package:smart_teacher_erp/core/widgets/app_state_widgets.dart';
@@ -10,7 +13,9 @@ import 'package:smart_teacher_erp/core/widgets/shimmer_loading.dart';
 import 'package:smart_teacher_erp/features/home/presentation/role_home_kind.dart';
 import 'package:smart_teacher_erp/features/home/presentation/widgets/signature_dashboard_widgets.dart';
 import 'package:smart_teacher_erp/features/home/presentation/widgets/dashboard_center_filter.dart';
+import 'package:smart_teacher_erp/features/home/presentation/widgets/admin_executive_finance_summary.dart';
 import 'package:smart_teacher_erp/features/home/presentation/widgets/staff_session_spotlight.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_dashboard_panel.dart';
 import 'package:smart_teacher_erp/features/workspace/domain/workspace_models.dart';
 import 'package:smart_teacher_erp/features/workspace/presentation/workspace_cubit.dart';
 import 'package:smart_teacher_erp/l10n/app_localizations.dart';
@@ -78,7 +83,9 @@ class RoleDashboardPage extends StatelessWidget {
           constraints: BoxConstraints(minHeight: heroHeight + 24),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(16, contentTop, 16, 24),
-            child: state.status == WorkspaceLoadStatus.loading
+            child: kind == RoleHomeKind.tenantStudent
+                ? _dashboardContent(context, false)
+                : state.status == WorkspaceLoadStatus.loading
                 ? _loadingContent()
                 : state.status == WorkspaceLoadStatus.failure
                 ? AppErrorState(
@@ -110,7 +117,8 @@ class RoleDashboardPage extends StatelessWidget {
         onAction: () => onWorkspaceTap(null),
       );
     }
-    if (state.workspaceSelectionRequired) {
+    if (state.workspaceSelectionRequired &&
+        kind != RoleHomeKind.tenantStudent) {
       return AppEmptyState(
         title: l10n.workspaceSwitch,
         description: l10n.workspaceSelectBeforeDashboard,
@@ -178,35 +186,56 @@ class RoleDashboardPage extends StatelessWidget {
               AppColors.amberAccent,
             ),
             (
-              'pendingTeacherRequests',
-              l10n.pendingTeacherRequests,
-              Icons.fact_check_outlined,
+              'pendingCenterJoinRequests',
+              l10n.pendingCenterJoinRequests,
+              Icons.how_to_reg_outlined,
               Theme.of(context).colorScheme.error,
             ),
           ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DashboardSpotlight(
-          title: owner
-              ? l10n.upcomingSessions
-              : kind == RoleHomeKind.administrator
-              ? l10n.administratorDashboardTitle
-              : roleTitle,
-          subtitle: subtitle,
-          actionLabel: owner || kind == RoleHomeKind.tenantStaff
-              ? l10n.openAttendanceQr
-              : l10n.requests,
-          live:
-              owner &&
-              featuredOwnerSession != null &&
-              !DateTime.now().toUtc().isBefore(
-                featuredOwnerSession.startTimeUtc,
-              ) &&
-              DateTime.now().toUtc().isBefore(featuredOwnerSession.endTimeUtc),
-          onPressed: () => onSelect(kind == RoleHomeKind.administrator ? 3 : 2),
-        ),
-        const SizedBox(height: 12),
+        if (kind != RoleHomeKind.tenantStudent) ...[
+          DashboardSpotlight(
+            title: owner
+                ? l10n.upcomingSessions
+                : kind == RoleHomeKind.administrator
+                ? l10n.administratorDashboardTitle
+                : roleTitle,
+            subtitle: subtitle,
+            actionLabel: owner || kind == RoleHomeKind.tenantStaff
+                ? l10n.openAttendanceQr
+                : l10n.requests,
+            live:
+                owner &&
+                featuredOwnerSession != null &&
+                !DateTime.now().toUtc().isBefore(
+                  featuredOwnerSession.startTimeUtc,
+                ) &&
+                DateTime.now().toUtc().isBefore(
+                  featuredOwnerSession.endTimeUtc,
+                ),
+            onPressed: () =>
+                onSelect(kind == RoleHomeKind.administrator ? 3 : 2),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (kind == RoleHomeKind.administrator && dashboard != null) ...[
+          Text(
+            DateFormat.yMMMM(
+              Localizations.localeOf(context).toLanguageTag(),
+            ).format(
+              DateTime(
+                dashboard.periodYear ?? DateTime.now().year,
+                dashboard.periodMonth ?? DateTime.now().month,
+              ),
+            ),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
         if (owner && state.centers.length > 1) ...[
           DashboardCenterFilter(
             centers: state.centers,
@@ -218,10 +247,10 @@ class RoleDashboardPage extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (kind == RoleHomeKind.tenantStudent)
-          StudentPassCard(
+          StudentDashboardPanel(
             studentId: getIt<SessionManager>().userId,
-            nameLabel: l10n.studentCard,
-            statusLabel: l10n.studentDashboardTitle,
+            onSelect: onSelect,
+            onCard: () => onSelect(3),
           )
         else if (kind == RoleHomeKind.tenantStaff)
           StaffSessionSpotlight(onOpenAttendance: () => onSelect(2))
@@ -234,6 +263,17 @@ class RoleDashboardPage extends StatelessWidget {
           if (owner) ...[
             const SizedBox(height: 16),
             OwnerMoneyStrip(dashboard: dashboard),
+          ] else if (kind == RoleHomeKind.administrator) ...[
+            const SizedBox(height: 16),
+            AdminExecutiveFinanceSummary(
+              dashboard: dashboard,
+              onOpenPaymobReviews: () => context.push(
+                Uri(
+                  path: AppRouter.kAdministrationFinance,
+                  queryParameters: const {'tab': 'paymob'},
+                ).toString(),
+              ),
+            ),
           ] else ...[
             const SizedBox(height: 16),
             _adminQuickActions(context, dashboard.metrics),

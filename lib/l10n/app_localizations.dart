@@ -1316,6 +1316,270 @@ abstract class AppLocalizations {
   /// **'Receipts awaiting review'**
   String get pendingReceiptReviews;
 
+  /// No description provided for @financeReceiptRejectConfirmationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this transfer receipt?'**
+  String get financeReceiptRejectConfirmationTitle;
+
+  /// No description provided for @financeReceiptRejectConfirmationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt will be rejected and removed from the review queue.'**
+  String get financeReceiptRejectConfirmationBody;
+
+  /// No description provided for @financeReceiptApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt approved and payment recorded.'**
+  String get financeReceiptApproved;
+
+  /// No description provided for @financeReceiptRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt rejected.'**
+  String get financeReceiptRejected;
+
+  /// No description provided for @financeReceiptsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipts waiting'**
+  String get financeReceiptsEmptyTitle;
+
+  /// No description provided for @financeReceiptsEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'New receipts submitted by students will appear here.'**
+  String get financeReceiptsEmptyDescription;
+
+  /// No description provided for @financeInstaPaySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay settings'**
+  String get financeInstaPaySettingsTitle;
+
+  /// No description provided for @financeInstaPaySettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the transfer link and QR image shown to students.'**
+  String get financeInstaPaySettingsDescription;
+
+  /// No description provided for @financeInstaPayQrImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer QR image'**
+  String get financeInstaPayQrImage;
+
+  /// No description provided for @financeInstaPayChangeQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose QR image'**
+  String get financeInstaPayChangeQr;
+
+  /// No description provided for @financeInstaPayQrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR image has been uploaded yet.'**
+  String get financeInstaPayQrUnavailable;
+
+  /// No description provided for @financeInstaPayLink.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay link'**
+  String get financeInstaPayLink;
+
+  /// No description provided for @financeInstaPayLinkRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an InstaPay link.'**
+  String get financeInstaPayLinkRequired;
+
+  /// No description provided for @financeInstaPayLinkTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The link must be 2048 characters or fewer.'**
+  String get financeInstaPayLinkTooLong;
+
+  /// No description provided for @financeInstaPayFileNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The image file name is too long.'**
+  String get financeInstaPayFileNameTooLong;
+
+  /// No description provided for @financeInstaPaySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get financeInstaPaySave;
+
+  /// No description provided for @financeInstaPaySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay settings saved.'**
+  String get financeInstaPaySaved;
+
+  /// No description provided for @teacherFinanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections and commissions'**
+  String get teacherFinanceTitle;
+
+  /// No description provided for @teacherFinanceCollectionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get teacherFinanceCollectionsTab;
+
+  /// No description provided for @teacherFinanceCommissionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Commissions'**
+  String get teacherFinanceCommissionsTab;
+
+  /// No description provided for @financeSuccessfulPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful payments'**
+  String get financeSuccessfulPayments;
+
+  /// No description provided for @financeTransactionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction count'**
+  String get financeTransactionsCount;
+
+  /// No description provided for @financePendingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending amount'**
+  String get financePendingAmount;
+
+  /// No description provided for @financeReviewAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Under review'**
+  String get financeReviewAmount;
+
+  /// No description provided for @financeOutstandingDebtAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debts'**
+  String get financeOutstandingDebtAmount;
+
+  /// No description provided for @financeFailedOrRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed or refunded'**
+  String get financeFailedOrRefunded;
+
+  /// No description provided for @financePaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'By payment method and type'**
+  String get financePaymentMethods;
+
+  /// No description provided for @financeTransactionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly transactions'**
+  String get financeTransactionsTitle;
+
+  /// No description provided for @financeDebtsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debts'**
+  String get financeDebtsTitle;
+
+  /// No description provided for @financeCommissionsTotalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total commission'**
+  String get financeCommissionsTotalAmount;
+
+  /// No description provided for @financeCommissionsSettledAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get financeCommissionsSettledAmount;
+
+  /// No description provided for @financeCommissionsOutstandingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining to settle'**
+  String get financeCommissionsOutstandingAmount;
+
+  /// No description provided for @financeCommissionsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No commissions for this period'**
+  String get financeCommissionsEmptyTitle;
+
+  /// No description provided for @financeTransactionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions for the selected period.'**
+  String get financeTransactionsEmpty;
+
+  /// No description provided for @financeDebtsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No debts for the selected period.'**
+  String get financeDebtsEmpty;
+
+  /// No description provided for @financePaymentStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get financePaymentStatusRefunded;
+
+  /// No description provided for @financeCommissionStatusSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get financeCommissionStatusSettled;
+
+  /// No description provided for @financeCommissionStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsettled'**
+  String get financeCommissionStatusPending;
+
+  /// No description provided for @financePaymentMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get financePaymentMethodCash;
+
+  /// No description provided for @financePaymentMethodInstaPay.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay'**
+  String get financePaymentMethodInstaPay;
+
+  /// No description provided for @financePaymentMethodPaymob.
+  ///
+  /// In en, this message translates to:
+  /// **'Paymob'**
+  String get financePaymentMethodPaymob;
+
+  /// No description provided for @financePaymentMethodOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other method'**
+  String get financePaymentMethodOther;
+
+  /// No description provided for @financePreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get financePreviousMonth;
+
+  /// No description provided for @financeNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get financeNextMonth;
+
   /// No description provided for @pendingPaymobReviews.
   ///
   /// In en, this message translates to:
@@ -1351,6 +1615,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Student summary will appear when dashboard data is provided by the service.'**
   String get studentDashboardUnavailable;
+
+  /// No description provided for @studentWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get studentWelcomeBack;
+
+  /// No description provided for @studentProfileImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Student profile image'**
+  String get studentProfileImage;
+
+  /// No description provided for @studentTodaySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sessions'**
+  String get studentTodaySchedule;
+
+  /// No description provided for @studentNoSessionsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no sessions scheduled today.'**
+  String get studentNoSessionsToday;
+
+  /// No description provided for @studentOfflineData.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved data; it may not include the latest updates.'**
+  String get studentOfflineData;
+
+  /// No description provided for @studentOfflineCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved copy'**
+  String get studentOfflineCopy;
+
+  /// No description provided for @studentSessionRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Time remaining in the current session'**
+  String get studentSessionRemaining;
+
+  /// No description provided for @studentEnrollments.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests and groups'**
+  String get studentEnrollments;
+
+  /// No description provided for @studentIdCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Student\nID Pass Card'**
+  String get studentIdCardTitle;
+
+  /// No description provided for @studentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Student ID · {id}'**
+  String studentNumber(String id);
+
+  /// No description provided for @studentIdCardFlipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the card to show your attendance QR'**
+  String get studentIdCardFlipHint;
+
+  /// No description provided for @studentAttendanceQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance QR code'**
+  String get studentAttendanceQrTitle;
+
+  /// No description provided for @studentAttendanceQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code to your teacher to record attendance.'**
+  String get studentAttendanceQrHint;
 
   /// No description provided for @roleMore.
   ///
@@ -2336,6 +2678,306 @@ abstract class AppLocalizations {
   /// **'A compensation attendance request was sent for review.'**
   String get attendancePendingCompensation;
 
+  /// No description provided for @compensationReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compensation reviews'**
+  String get compensationReviewTitle;
+
+  /// No description provided for @compensationReviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review student compensation attendance requests.'**
+  String get compensationReviewSubtitle;
+
+  /// No description provided for @compensationEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending requests'**
+  String get compensationEmptyTitle;
+
+  /// No description provided for @compensationEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'New compensation attendance requests will appear here.'**
+  String get compensationEmptyDescription;
+
+  /// No description provided for @compensationFor.
+  ///
+  /// In en, this message translates to:
+  /// **'for'**
+  String get compensationFor;
+
+  /// No description provided for @compensationSessionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Session time'**
+  String get compensationSessionTime;
+
+  /// No description provided for @compensationRecordedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested at'**
+  String get compensationRecordedAt;
+
+  /// No description provided for @compensationDecisionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The review decision was saved.'**
+  String get compensationDecisionSaved;
+
+  /// No description provided for @studentTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session history'**
+  String get studentTimelineTitle;
+
+  /// No description provided for @studentTimelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no sessions in this period.'**
+  String get studentTimelineEmpty;
+
+  /// No description provided for @studentTimelineCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled session'**
+  String get studentTimelineCancelled;
+
+  /// No description provided for @studentTimelineAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Session files'**
+  String get studentTimelineAttachments;
+
+  /// No description provided for @studentWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My weekly schedule'**
+  String get studentWeekTitle;
+
+  /// No description provided for @studentAttendanceStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get studentAttendanceStatus;
+
+  /// No description provided for @studentAttendanceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get studentAttendanceUnknown;
+
+  /// No description provided for @studentPaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session payments'**
+  String get studentPaymentsTitle;
+
+  /// No description provided for @studentPaymentsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment options'**
+  String get studentPaymentsOpen;
+
+  /// No description provided for @studentPaymentOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Total outstanding'**
+  String get studentPaymentOutstanding;
+
+  /// No description provided for @studentPaymentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Account balance'**
+  String get studentPaymentBalance;
+
+  /// No description provided for @studentPaymentWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet credit'**
+  String get studentPaymentWallet;
+
+  /// No description provided for @studentPaymentDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding debts'**
+  String get studentPaymentDebts;
+
+  /// No description provided for @studentPaymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent payments'**
+  String get studentPaymentHistory;
+
+  /// No description provided for @studentPaymentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment type'**
+  String get studentPaymentType;
+
+  /// No description provided for @studentPaymentDebtSettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle debts'**
+  String get studentPaymentDebtSettlement;
+
+  /// No description provided for @studentPaymentPerSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session payment'**
+  String get studentPaymentPerSession;
+
+  /// No description provided for @studentPaymentMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly subscription'**
+  String get studentPaymentMonthly;
+
+  /// No description provided for @studentPaymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get studentPaymentAmount;
+
+  /// No description provided for @studentPaymentInstaPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by InstaPay'**
+  String get studentPaymentInstaPay;
+
+  /// No description provided for @studentPaymentInstaPayLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer link'**
+  String get studentPaymentInstaPayLink;
+
+  /// No description provided for @studentPaymentInstaPayQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to start the transfer'**
+  String get studentPaymentInstaPayQr;
+
+  /// No description provided for @studentPaymentNoInstaPay.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay transfer details are unavailable for this account.'**
+  String get studentPaymentNoInstaPay;
+
+  /// No description provided for @studentPaymentNoPayableOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment types are available for this session.'**
+  String get studentPaymentNoPayableOptions;
+
+  /// No description provided for @studentPaymentReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer receipt'**
+  String get studentPaymentReceipt;
+
+  /// No description provided for @studentPaymentPickReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose receipt image'**
+  String get studentPaymentPickReceipt;
+
+  /// No description provided for @studentPaymentCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get studentPaymentCamera;
+
+  /// No description provided for @studentPaymentGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get studentPaymentGallery;
+
+  /// No description provided for @studentPaymentReceiptTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is larger than 10 MiB.'**
+  String get studentPaymentReceiptTooLarge;
+
+  /// No description provided for @studentPaymentReceiptInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPG, PNG, or WebP image.'**
+  String get studentPaymentReceiptInvalid;
+
+  /// No description provided for @studentPaymentSubmitReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit receipt for review'**
+  String get studentPaymentSubmitReceipt;
+
+  /// No description provided for @studentPaymentSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt submitted for teacher review.'**
+  String get studentPaymentSubmitted;
+
+  /// No description provided for @studentPaymentSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly subscription'**
+  String get studentPaymentSubscription;
+
+  /// No description provided for @studentPaymentStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get studentPaymentStatusPending;
+
+  /// No description provided for @studentPaymentStatusSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get studentPaymentStatusSuccessful;
+
+  /// No description provided for @studentPaymentStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get studentPaymentStatusFailed;
+
+  /// No description provided for @studentPaymentStatusOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment status'**
+  String get studentPaymentStatusOther;
+
+  /// No description provided for @studentPaymentPaymob.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by Paymob'**
+  String get studentPaymentPaymob;
+
+  /// No description provided for @studentPaymentPaymobCheckout.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to secure checkout'**
+  String get studentPaymentPaymobCheckout;
+
+  /// No description provided for @studentPaymentPaymobKeysMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout could not be started. Try again or use InstaPay.'**
+  String get studentPaymentPaymobKeysMissing;
+
+  /// No description provided for @studentPaymentPaymobOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Paymob checkout.'**
+  String get studentPaymentPaymobOpenFailed;
+
+  /// No description provided for @studentPaymentPaymobPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment status will update after Paymob confirms it.'**
+  String get studentPaymentPaymobPending;
+
   /// No description provided for @attendanceScanCompleted.
   ///
   /// In en, this message translates to:
@@ -2611,6 +3253,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There are no attendance records for this session yet.'**
   String get attendanceSessionRecordsEmpty;
+
+  /// No description provided for @attendanceManualEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Record manually'**
+  String get attendanceManualEntry;
+
+  /// No description provided for @attendanceManualChooseStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a student to record attendance'**
+  String get attendanceManualChooseStudent;
+
+  /// No description provided for @attendanceManualSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search students'**
+  String get attendanceManualSearch;
+
+  /// No description provided for @attendanceManualNoStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'No active students found in this group.'**
+  String get attendanceManualNoStudents;
+
+  /// No description provided for @attendanceManualConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm manual attendance'**
+  String get attendanceManualConfirmTitle;
+
+  /// No description provided for @attendanceManualConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record attendance for {studentName}?'**
+  String attendanceManualConfirmBody(Object studentName);
+
+  /// No description provided for @attendanceManualReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction reason'**
+  String get attendanceManualReason;
+
+  /// No description provided for @attendanceManualReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason to correct attendance after the session.'**
+  String get attendanceManualReasonRequired;
+
+  /// No description provided for @attendanceManualRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual attendance was recorded.'**
+  String get attendanceManualRecorded;
+
+  /// No description provided for @attendanceManualAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance was already recorded for this student.'**
+  String get attendanceManualAlreadyRecorded;
+
+  /// No description provided for @attendanceManualFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual attendance could not be recorded.'**
+  String get attendanceManualFailed;
 
   /// No description provided for @attendanceStatusPresent.
   ///
@@ -5179,6 +5887,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move student'**
   String get enrollmentConfirmMove;
+
+  /// No description provided for @adminFinanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Administration finance'**
+  String get adminFinanceTitle;
+
+  /// No description provided for @adminFinanceCollectionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get adminFinanceCollectionsTab;
+
+  /// No description provided for @adminFinancePaymobReviewsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Paymob reviews'**
+  String get adminFinancePaymobReviewsTab;
+
+  /// No description provided for @adminFinanceCommissionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform commissions'**
+  String get adminFinanceCommissionsTab;
+
+  /// No description provided for @adminDashboardPendingPaymentReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending payment receipt reviews'**
+  String get adminDashboardPendingPaymentReviews;
+
+  /// No description provided for @adminDashboardPaymobReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Paymob adjustments'**
+  String get adminDashboardPaymobReviews;
+
+  /// No description provided for @adminDashboardOpenPaymobReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Paymob reviews'**
+  String get adminDashboardOpenPaymobReviews;
+
+  /// No description provided for @pendingCenterJoinRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending center join requests'**
+  String get pendingCenterJoinRequests;
+
+  /// No description provided for @adminFinanceProviderEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider event'**
+  String get adminFinanceProviderEvent;
+
+  /// No description provided for @adminFinanceTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get adminFinanceTransaction;
+
+  /// No description provided for @adminFinanceProviderAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider confirmed amount'**
+  String get adminFinanceProviderAmount;
+
+  /// No description provided for @adminFinancePreviouslyRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously refunded'**
+  String get adminFinancePreviouslyRefunded;
+
+  /// No description provided for @adminFinanceApproveAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve adjustment'**
+  String get adminFinanceApproveAdjustment;
+
+  /// No description provided for @adminFinanceRejectAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject adjustment'**
+  String get adminFinanceRejectAdjustment;
+
+  /// No description provided for @adminFinanceStudentDebtAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Student debt adjustment'**
+  String get adminFinanceStudentDebtAdjustment;
+
+  /// No description provided for @adminFinanceCommissionReversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission reversal'**
+  String get adminFinanceCommissionReversal;
+
+  /// No description provided for @adminFinanceCommissionServerValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'The server checks the recorded commission limit.'**
+  String get adminFinanceCommissionServerValidation;
+
+  /// No description provided for @adminFinanceDecisionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision note'**
+  String get adminFinanceDecisionNote;
+
+  /// No description provided for @adminFinanceDecisionNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a decision note of up to 300 characters.'**
+  String get adminFinanceDecisionNoteRequired;
+
+  /// No description provided for @adminFinanceAdjustmentAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount with at most two decimal places.'**
+  String get adminFinanceAdjustmentAmountInvalid;
+
+  /// No description provided for @adminFinanceNoPaymobReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no pending Paymob reviews.'**
+  String get adminFinanceNoPaymobReviews;
+
+  /// No description provided for @adminFinanceCommissionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission settings'**
+  String get adminFinanceCommissionSettings;
+
+  /// No description provided for @adminFinancePerSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-session commission (EGP)'**
+  String get adminFinancePerSession;
+
+  /// No description provided for @adminFinanceMonthlySubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly subscription commission (EGP)'**
+  String get adminFinanceMonthlySubscription;
+
+  /// No description provided for @adminFinanceCommissionAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount from 0 to 100,000 with at most two decimal places.'**
+  String get adminFinanceCommissionAmountInvalid;
+
+  /// No description provided for @adminFinanceSaveSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get adminFinanceSaveSettings;
+
+  /// No description provided for @adminFinanceSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission settings saved.'**
+  String get adminFinanceSettingsSaved;
+
+  /// No description provided for @adminFinanceAdjustmentResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Paymob review resolved.'**
+  String get adminFinanceAdjustmentResolved;
+
+  /// No description provided for @adminFinanceTeacherSummaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission totals by teacher'**
+  String get adminFinanceTeacherSummaries;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notificationsAll;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get notificationsUnread;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no notifications yet.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsNoUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no unread notifications.'**
+  String get notificationsNoUnread;
+
+  /// No description provided for @notificationsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications. Check your connection and try again.'**
+  String get notificationsLoadError;
+
+  /// No description provided for @notificationsActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'The action could not be completed. Please try again.'**
+  String get notificationsActionError;
+
+  /// No description provided for @notificationsMarkedAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications marked as read.'**
+  String get notificationsMarkedAllRead;
+
+  /// No description provided for @notificationsShareWhatsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share on WhatsApp'**
+  String get notificationsShareWhatsApp;
+
+  /// No description provided for @notificationsShareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share this notification on WhatsApp.'**
+  String get notificationsShareError;
+
+  /// No description provided for @notificationsLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get notificationsLoadMore;
+
+  /// No description provided for @notificationsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get notificationsRetry;
+
+  /// No description provided for @auditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get auditTitle;
+
+  /// No description provided for @auditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review administrative actions in the teacher workspace.'**
+  String get auditSubtitle;
+
+  /// No description provided for @auditTargetFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by affected user'**
+  String get auditTargetFilter;
+
+  /// No description provided for @auditTargetId.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID (UUID)'**
+  String get auditTargetId;
+
+  /// No description provided for @auditInvalidTargetId.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid UUID.'**
+  String get auditInvalidTargetId;
+
+  /// No description provided for @auditClearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filter'**
+  String get auditClearFilter;
+
+  /// No description provided for @auditApplyFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get auditApplyFilter;
+
+  /// No description provided for @auditAllTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'All affected users'**
+  String get auditAllTargets;
+
+  /// No description provided for @auditFilteredTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Filtered by affected user'**
+  String get auditFilteredTarget;
+
+  /// No description provided for @auditActor.
+  ///
+  /// In en, this message translates to:
+  /// **'Actor'**
+  String get auditActor;
+
+  /// No description provided for @auditTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get auditTarget;
+
+  /// No description provided for @auditSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get auditSystem;
+
+  /// No description provided for @auditCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Event time'**
+  String get auditCreatedAt;
+
+  /// No description provided for @auditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get auditAction;
+
+  /// No description provided for @auditReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get auditReason;
+
+  /// No description provided for @auditDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Event details'**
+  String get auditDetailsTitle;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no audit events.'**
+  String get auditEmpty;
+
+  /// No description provided for @auditLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the audit log. Check your connection and try again.'**
+  String get auditLoadError;
+
+  /// No description provided for @auditRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get auditRetry;
+
+  /// No description provided for @auditLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get auditLoadMore;
+
+  /// No description provided for @auditLoadMoreRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry loading more'**
+  String get auditLoadMoreRetry;
+
+  /// No description provided for @auditLoadMoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more events. Please try again.'**
+  String get auditLoadMoreError;
+
+  /// No description provided for @connectivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service connection'**
+  String get connectivityTitle;
+
+  /// No description provided for @connectivityChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking server response'**
+  String get connectivityChecking;
+
+  /// No description provided for @connectivityAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Server is responding'**
+  String get connectivityAvailable;
+
+  /// No description provided for @connectivityUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the server connection'**
+  String get connectivityUnavailable;
+
+  /// No description provided for @connectivityNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get connectivityNotChecked;
+
+  /// No description provided for @connectivityLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked: {time}'**
+  String connectivityLastChecked(String time);
+
+  /// No description provided for @connectivityCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get connectivityCheckNow;
 }
 
 class _AppLocalizationsDelegate

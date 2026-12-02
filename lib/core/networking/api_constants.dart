@@ -35,6 +35,19 @@ class ApiConstants {
   static const String attendanceScan = 'Attendance/scan';
   static const String attendanceDisplayCode = 'Attendance/display-code';
   static const String attendanceSessions = 'Attendance/sessions';
+  static const String attendanceManual = 'Attendance/manual';
+  static const String pendingCompensations = 'Attendance/compensations/pending';
+  static const String studentPayments = 'StudentPayments';
+  static const String finance = 'Finance';
+  static const String teacherMonthlyCollections = 'finance/monthly-collections';
+  static const String teacherPlatformCommissions =
+      'finance/platform-commissions';
+  static const String administrationMonthlyCollections =
+      'administration/financial-reports/monthly-collections';
+  static const String administrationPaymobAdjustments =
+      'administration/paymob-adjustments';
+  static const String administrationPlatformCommissions =
+      'administration/platform-commissions';
   static const String attendanceGroupScan = 'Attendance/group-scan';
   static const String attendanceGroupSession = 'Attendance/group-session';
   static const String groupAdmins = 'GroupAdmins';
@@ -42,6 +55,8 @@ class ApiConstants {
   static const String attendanceAdminScanPreview =
       'Attendance/admin-scan/preview';
   static const String myStudentCard = 'Students/me/card';
+  static const String myStudentSchedule = 'students/me/schedule';
+  static const String myStudentTimeline = 'students/me/timeline';
   static const String myCenters = 'Centers/mine';
   static const String centers = 'Centers';
   static const String directorySearch = 'Directory/search';
@@ -59,6 +74,8 @@ class ApiConstants {
   static const String administrationTeacherRequests =
       'Administration/teacher-requests';
   static const String notifications = 'Notifications';
+  static const String notificationDevices = 'Notifications/devices';
+  static const String audit = 'Audit';
 
   // Secure Storage Keys
   static const String tokenKey = 'access_token';

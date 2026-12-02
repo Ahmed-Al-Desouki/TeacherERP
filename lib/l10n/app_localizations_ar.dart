@@ -649,6 +649,142 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingReceiptReviews => 'إيصالات بانتظار المراجعة';
 
   @override
+  String get financeReceiptRejectConfirmationTitle => 'رفض إيصال التحويل؟';
+
+  @override
+  String get financeReceiptRejectConfirmationBody =>
+      'سيُرفض الإيصال ويُزال من قائمة المراجعة.';
+
+  @override
+  String get financeReceiptApproved => 'تم اعتماد الإيصال وتسجيل الدفعة.';
+
+  @override
+  String get financeReceiptRejected => 'تم رفض الإيصال.';
+
+  @override
+  String get financeReceiptsEmptyTitle => 'لا توجد إيصالات معلقة';
+
+  @override
+  String get financeReceiptsEmptyDescription =>
+      'ستظهر هنا الإيصالات الجديدة التي يرسلها الطلاب.';
+
+  @override
+  String get financeInstaPaySettingsTitle => 'إعدادات InstaPay';
+
+  @override
+  String get financeInstaPaySettingsDescription =>
+      'حدّث رابط التحويل وصورة QR المعروضة للطلاب.';
+
+  @override
+  String get financeInstaPayQrImage => 'صورة QR للتحويل';
+
+  @override
+  String get financeInstaPayChangeQr => 'اختيار صورة QR';
+
+  @override
+  String get financeInstaPayQrUnavailable => 'لم تُرفع صورة QR بعد.';
+
+  @override
+  String get financeInstaPayLink => 'رابط InstaPay';
+
+  @override
+  String get financeInstaPayLinkRequired => 'أدخل رابط InstaPay.';
+
+  @override
+  String get financeInstaPayLinkTooLong => 'يجب ألا يتجاوز الرابط 2048 حرفًا.';
+
+  @override
+  String get financeInstaPayFileNameTooLong =>
+      'اسم الصورة أطول من الحد المسموح.';
+
+  @override
+  String get financeInstaPaySave => 'حفظ الإعدادات';
+
+  @override
+  String get financeInstaPaySaved => 'تم حفظ إعدادات InstaPay.';
+
+  @override
+  String get teacherFinanceTitle => 'التحصيلات والعمولات';
+
+  @override
+  String get teacherFinanceCollectionsTab => 'التحصيل';
+
+  @override
+  String get teacherFinanceCommissionsTab => 'العمولات';
+
+  @override
+  String get financeSuccessfulPayments => 'المدفوعات الناجحة';
+
+  @override
+  String get financeTransactionsCount => 'عدد المعاملات';
+
+  @override
+  String get financePendingAmount => 'مبالغ معلقة';
+
+  @override
+  String get financeReviewAmount => 'قيد المراجعة';
+
+  @override
+  String get financeOutstandingDebtAmount => 'الديون المستحقة';
+
+  @override
+  String get financeFailedOrRefunded => 'فاشل أو مسترد';
+
+  @override
+  String get financePaymentMethods => 'حسب وسيلة الدفع والنوع';
+
+  @override
+  String get financeTransactionsTitle => 'معاملات الشهر';
+
+  @override
+  String get financeDebtsTitle => 'المديونيات';
+
+  @override
+  String get financeCommissionsTotalAmount => 'إجمالي العمولة';
+
+  @override
+  String get financeCommissionsSettledAmount => 'تمت تسويته';
+
+  @override
+  String get financeCommissionsOutstandingAmount => 'متبقٍ للتسوية';
+
+  @override
+  String get financeCommissionsEmptyTitle => 'لا توجد عمولات لهذه الفترة';
+
+  @override
+  String get financeTransactionsEmpty => 'لا توجد معاملات في الفترة المحددة.';
+
+  @override
+  String get financeDebtsEmpty => 'لا توجد مديونيات في الفترة المحددة.';
+
+  @override
+  String get financePaymentStatusRefunded => 'مستردة';
+
+  @override
+  String get financeCommissionStatusSettled => 'تمت التسوية';
+
+  @override
+  String get financeCommissionStatusPending => 'غير مسددة';
+
+  @override
+  String get financePaymentMethodCash => 'نقدي';
+
+  @override
+  String get financePaymentMethodInstaPay => 'InstaPay';
+
+  @override
+  String get financePaymentMethodPaymob => 'Paymob';
+
+  @override
+  String get financePaymentMethodOther => 'وسيلة أخرى';
+
+  @override
+  String get financePreviousMonth => 'الشهر السابق';
+
+  @override
+  String get financeNextMonth => 'الشهر التالي';
+
+  @override
   String get pendingPaymobReviews => 'مراجعات Paymob المعلقة';
 
   @override
@@ -667,6 +803,48 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get studentDashboardUnavailable =>
       'سيظهر ملخص الطالب عند توفر بياناته في الخدمة.';
+
+  @override
+  String get studentWelcomeBack => 'أهلًا بعودتك';
+
+  @override
+  String get studentProfileImage => 'الصورة الشخصية للطالب';
+
+  @override
+  String get studentTodaySchedule => 'حصص اليوم';
+
+  @override
+  String get studentNoSessionsToday => 'لا توجد حصص مجدولة اليوم.';
+
+  @override
+  String get studentOfflineData =>
+      'تعرض بيانات محفوظة؛ قد لا تشمل آخر التحديثات.';
+
+  @override
+  String get studentOfflineCopy => 'نسخة محفوظة';
+
+  @override
+  String get studentSessionRemaining => 'الوقت المتبقي للحصة الحالية';
+
+  @override
+  String get studentEnrollments => 'طلباتي ومجموعاتي';
+
+  @override
+  String get studentIdCardTitle => 'بطاقة هوية الطالب الذكية';
+
+  @override
+  String studentNumber(String id) {
+    return 'الرقم التعريفي · $id';
+  }
+
+  @override
+  String get studentIdCardFlipHint => 'اضغط على البطاقة لعرض رمز الحضور';
+
+  @override
+  String get studentAttendanceQrTitle => 'رمز تسجيل الحضور';
+
+  @override
+  String get studentAttendanceQrHint => 'اعرض هذا الرمز للمدرس لتسجيل حضورك.';
 
   @override
   String get roleMore => 'المزيد';
@@ -1187,6 +1365,162 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تسجيل طلب حضور تعويضي للمراجعة.';
 
   @override
+  String get compensationReviewTitle => 'مراجعة طلبات التعويض';
+
+  @override
+  String get compensationReviewSubtitle => 'راجع طلبات الحضور التعويضي للطلاب.';
+
+  @override
+  String get compensationEmptyTitle => 'لا توجد طلبات معلّقة';
+
+  @override
+  String get compensationEmptyDescription =>
+      'ستظهر هنا طلبات الحضور التعويضي الجديدة.';
+
+  @override
+  String get compensationFor => 'بدل حصة';
+
+  @override
+  String get compensationSessionTime => 'موعد الحصة';
+
+  @override
+  String get compensationRecordedAt => 'وقت الطلب';
+
+  @override
+  String get compensationDecisionSaved => 'تم حفظ قرار المراجعة.';
+
+  @override
+  String get studentTimelineTitle => 'سجل الحصص';
+
+  @override
+  String get studentTimelineEmpty => 'لا توجد حصص في هذه الفترة.';
+
+  @override
+  String get studentTimelineCancelled => 'حصة ملغاة';
+
+  @override
+  String get studentTimelineAttachments => 'ملفات الحصة';
+
+  @override
+  String get studentWeekTitle => 'جدولي الأسبوعي';
+
+  @override
+  String get studentAttendanceStatus => 'حالة الحضور';
+
+  @override
+  String get studentAttendanceUnknown => 'غير مسجل';
+
+  @override
+  String get studentPaymentsTitle => 'مدفوعات الحصة';
+
+  @override
+  String get studentPaymentsOpen => 'خيارات الدفع';
+
+  @override
+  String get studentPaymentOutstanding => 'إجمالي المبالغ المستحقة';
+
+  @override
+  String get studentPaymentBalance => 'رصيد الحساب';
+
+  @override
+  String get studentPaymentWallet => 'رصيد المحفظة';
+
+  @override
+  String get studentPaymentDebts => 'الديون المستحقة';
+
+  @override
+  String get studentPaymentHistory => 'المدفوعات السابقة';
+
+  @override
+  String get studentPaymentType => 'نوع الدفع';
+
+  @override
+  String get studentPaymentDebtSettlement => 'سداد الديون';
+
+  @override
+  String get studentPaymentPerSession => 'دفع الحصة';
+
+  @override
+  String get studentPaymentMonthly => 'اشتراك شهري';
+
+  @override
+  String get studentPaymentAmount => 'المبلغ';
+
+  @override
+  String get studentPaymentInstaPay => 'التحويل عبر InstaPay';
+
+  @override
+  String get studentPaymentInstaPayLink => 'رابط التحويل';
+
+  @override
+  String get studentPaymentInstaPayQr => 'امسح الرمز لبدء التحويل';
+
+  @override
+  String get studentPaymentNoInstaPay =>
+      'لا تتوفر بيانات تحويل InstaPay لهذا الحساب.';
+
+  @override
+  String get studentPaymentNoPayableOptions =>
+      'لا توجد أنواع دفع متاحة لهذه الحصة.';
+
+  @override
+  String get studentPaymentReceipt => 'إيصال التحويل';
+
+  @override
+  String get studentPaymentPickReceipt => 'اختيار صورة الإيصال';
+
+  @override
+  String get studentPaymentCamera => 'التقاط صورة بالكاميرا';
+
+  @override
+  String get studentPaymentGallery => 'اختيار صورة من المعرض';
+
+  @override
+  String get studentPaymentReceiptTooLarge => 'حجم الصورة أكبر من 10 ميجابايت.';
+
+  @override
+  String get studentPaymentReceiptInvalid =>
+      'اختر صورة بصيغة JPG أو PNG أو WebP.';
+
+  @override
+  String get studentPaymentSubmitReceipt => 'إرسال الإيصال للمراجعة';
+
+  @override
+  String get studentPaymentSubmitted => 'تم إرسال الإيصال لمراجعة المدرس.';
+
+  @override
+  String get studentPaymentSubscription => 'الاشتراك الشهري';
+
+  @override
+  String get studentPaymentStatusPending => 'قيد المراجعة';
+
+  @override
+  String get studentPaymentStatusSuccessful => 'مكتملة';
+
+  @override
+  String get studentPaymentStatusFailed => 'فشلت';
+
+  @override
+  String get studentPaymentStatusOther => 'حالة الدفع';
+
+  @override
+  String get studentPaymentPaymob => 'الدفع عبر Paymob';
+
+  @override
+  String get studentPaymentPaymobCheckout => 'المتابعة إلى صفحة الدفع الآمنة';
+
+  @override
+  String get studentPaymentPaymobKeysMissing =>
+      'تعذر بدء الدفع. حاول مجددًا أو استخدم InstaPay.';
+
+  @override
+  String get studentPaymentPaymobOpenFailed => 'تعذر فتح صفحة الدفع من Paymob.';
+
+  @override
+  String get studentPaymentPaymobPending =>
+      'ستتحدث حالة الدفع بعد تأكيدها من Paymob.';
+
+  @override
   String get attendanceScanCompleted => 'اكتمل مسح بطاقة الطالب.';
 
   @override
@@ -1345,6 +1679,44 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get attendanceSessionRecordsEmpty =>
       'لا توجد سجلات حضور لهذه الحصة بعد.';
+
+  @override
+  String get attendanceManualEntry => 'تسجيل حضور يدوي';
+
+  @override
+  String get attendanceManualChooseStudent => 'اختر طالبًا لتسجيل حضوره';
+
+  @override
+  String get attendanceManualSearch => 'ابحث عن طالب';
+
+  @override
+  String get attendanceManualNoStudents =>
+      'لا يوجد طلاب نشطون في هذه المجموعة.';
+
+  @override
+  String get attendanceManualConfirmTitle => 'تأكيد تسجيل الحضور يدويًا';
+
+  @override
+  String attendanceManualConfirmBody(Object studentName) {
+    return 'تسجيل حضور $studentName؟';
+  }
+
+  @override
+  String get attendanceManualReason => 'سبب تصحيح الحضور';
+
+  @override
+  String get attendanceManualReasonRequired =>
+      'أدخل سببًا لتصحيح الحضور بعد انتهاء الحصة.';
+
+  @override
+  String get attendanceManualRecorded => 'تم تسجيل الحضور يدويًا.';
+
+  @override
+  String get attendanceManualAlreadyRecorded =>
+      'الحضور مسجل لهذا الطالب بالفعل.';
+
+  @override
+  String get attendanceManualFailed => 'تعذر تسجيل الحضور يدويًا.';
 
   @override
   String get attendanceStatusPresent => 'حاضر';
@@ -2692,4 +3064,227 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enrollmentConfirmMove => 'نقل الطالب';
+
+  @override
+  String get adminFinanceTitle => 'مالية الإدارة';
+
+  @override
+  String get adminFinanceCollectionsTab => 'التحصيلات';
+
+  @override
+  String get adminFinancePaymobReviewsTab => 'مراجعات Paymob';
+
+  @override
+  String get adminFinanceCommissionsTab => 'عمولات المنصة';
+
+  @override
+  String get adminDashboardPendingPaymentReviews =>
+      'مراجعات إيصالات الدفع المعلقة';
+
+  @override
+  String get adminDashboardPaymobReviews => 'تسويات Paymob المعلقة';
+
+  @override
+  String get adminDashboardOpenPaymobReviews => 'فتح مراجعات Paymob';
+
+  @override
+  String get pendingCenterJoinRequests => 'طلبات انضمام السناتر المعلقة';
+
+  @override
+  String get adminFinanceProviderEvent => 'حدث مزود الدفع';
+
+  @override
+  String get adminFinanceTransaction => 'المعاملة';
+
+  @override
+  String get adminFinanceProviderAmount => 'المبلغ المؤكد من مزود الدفع';
+
+  @override
+  String get adminFinancePreviouslyRefunded => 'المبلغ المرتجع سابقًا';
+
+  @override
+  String get adminFinanceApproveAdjustment => 'قبول التسوية';
+
+  @override
+  String get adminFinanceRejectAdjustment => 'رفض التسوية';
+
+  @override
+  String get adminFinanceStudentDebtAdjustment => 'تعديل دين الطالب';
+
+  @override
+  String get adminFinanceCommissionReversal => 'عكس العمولة';
+
+  @override
+  String get adminFinanceCommissionServerValidation =>
+      'يتحقق الخادم من حد العمولة المسجل.';
+
+  @override
+  String get adminFinanceDecisionNote => 'ملاحظة القرار';
+
+  @override
+  String get adminFinanceDecisionNoteRequired =>
+      'أدخل ملاحظة قرار لا تتجاوز 300 حرف.';
+
+  @override
+  String get adminFinanceAdjustmentAmountInvalid =>
+      'أدخل مبلغًا صحيحًا بحد أقصى منزلتين عشريتين.';
+
+  @override
+  String get adminFinanceNoPaymobReviews => 'لا توجد مراجعات Paymob معلقة.';
+
+  @override
+  String get adminFinanceCommissionSettings => 'إعدادات العمولة';
+
+  @override
+  String get adminFinancePerSession => 'عمولة الحصة (جنيه)';
+
+  @override
+  String get adminFinanceMonthlySubscription => 'عمولة الاشتراك الشهري (جنيه)';
+
+  @override
+  String get adminFinanceCommissionAmountInvalid =>
+      'أدخل مبلغًا من 0 إلى 100,000 وبحد أقصى منزلتين عشريتين.';
+
+  @override
+  String get adminFinanceSaveSettings => 'حفظ الإعدادات';
+
+  @override
+  String get adminFinanceSettingsSaved => 'تم حفظ إعدادات العمولة.';
+
+  @override
+  String get adminFinanceAdjustmentResolved => 'تمت مراجعة تسوية Paymob.';
+
+  @override
+  String get adminFinanceTeacherSummaries => 'إجمالي العمولات حسب المدرس';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsMarkAllRead => 'قراءة الكل';
+
+  @override
+  String get notificationsAll => 'الكل';
+
+  @override
+  String get notificationsUnread => 'غير المقروءة';
+
+  @override
+  String get notificationsEmpty => 'لا توجد إشعارات حتى الآن.';
+
+  @override
+  String get notificationsNoUnread => 'لا توجد إشعارات غير مقروءة.';
+
+  @override
+  String get notificationsLoadError =>
+      'تعذر تحميل الإشعارات. تحقق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String get notificationsActionError => 'تعذر تنفيذ الإجراء. أعد المحاولة.';
+
+  @override
+  String get notificationsMarkedAllRead => 'تم تعليم الإشعارات كمقروءة.';
+
+  @override
+  String get notificationsShareWhatsApp => 'مشاركة عبر واتساب';
+
+  @override
+  String get notificationsShareError => 'تعذرت مشاركة الإشعار عبر واتساب.';
+
+  @override
+  String get notificationsLoadMore => 'تحميل المزيد';
+
+  @override
+  String get notificationsRetry => 'إعادة المحاولة';
+
+  @override
+  String get auditTitle => 'سجل التدقيق';
+
+  @override
+  String get auditSubtitle => 'راجع الإجراءات الإدارية على مساحة المدرس.';
+
+  @override
+  String get auditTargetFilter => 'تصفية بالمستخدم المتأثر';
+
+  @override
+  String get auditTargetId => 'معرف المستخدم (UUID)';
+
+  @override
+  String get auditInvalidTargetId => 'أدخل معرف UUID صحيحًا.';
+
+  @override
+  String get auditClearFilter => 'مسح التصفية';
+
+  @override
+  String get auditApplyFilter => 'تطبيق';
+
+  @override
+  String get auditAllTargets => 'كل المستخدمين المتأثرين';
+
+  @override
+  String get auditFilteredTarget => 'تصفية بمستخدم متأثر';
+
+  @override
+  String get auditActor => 'الفاعل';
+
+  @override
+  String get auditTarget => 'المستهدف';
+
+  @override
+  String get auditSystem => 'النظام';
+
+  @override
+  String get auditCreatedAt => 'وقت الحدث';
+
+  @override
+  String get auditAction => 'الإجراء';
+
+  @override
+  String get auditReason => 'السبب';
+
+  @override
+  String get auditDetailsTitle => 'تفاصيل الحدث';
+
+  @override
+  String get auditEmpty => 'لا توجد أحداث تدقيق.';
+
+  @override
+  String get auditLoadError =>
+      'تعذر تحميل سجل التدقيق. تحقق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String get auditRetry => 'إعادة المحاولة';
+
+  @override
+  String get auditLoadMore => 'تحميل المزيد';
+
+  @override
+  String get auditLoadMoreRetry => 'إعادة تحميل المزيد';
+
+  @override
+  String get auditLoadMoreError =>
+      'تعذر تحميل المزيد من الأحداث. أعد المحاولة.';
+
+  @override
+  String get connectivityTitle => 'اتصال الخدمة';
+
+  @override
+  String get connectivityChecking => 'جارٍ التحقق من استجابة الخادم';
+
+  @override
+  String get connectivityAvailable => 'الخادم يستجيب';
+
+  @override
+  String get connectivityUnavailable => 'تعذر التحقق من الاتصال بالخادم';
+
+  @override
+  String get connectivityNotChecked => 'لم يتم التحقق بعد';
+
+  @override
+  String connectivityLastChecked(String time) {
+    return 'آخر تحقق: $time';
+  }
+
+  @override
+  String get connectivityCheckNow => 'تحقق الآن';
 }

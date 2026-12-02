@@ -17,13 +17,15 @@ class AppQuickAction {
 }
 
 class AppQuickActionGrid extends StatelessWidget {
-  const AppQuickActionGrid({super.key, required this.actions})
+  const AppQuickActionGrid({super.key, required this.actions, this.padding})
     : assert(actions.length == 4);
 
   final List<AppQuickAction> actions;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) => GridView.builder(
+    padding: padding,
     itemCount: actions.length,
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),

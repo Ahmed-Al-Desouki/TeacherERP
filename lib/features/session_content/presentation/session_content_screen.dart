@@ -649,7 +649,7 @@ class _AttachmentCard extends StatelessWidget {
                   child: Image.network(
                     attachment.url,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _) => Container(
+                    errorBuilder: (_, _, stackTrace) => Container(
                       color: theme.colorScheme.surfaceContainerHighest,
                       child: const Icon(Icons.broken_image_outlined, size: 40),
                     ),

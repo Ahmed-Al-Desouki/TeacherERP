@@ -25,6 +25,10 @@ class AppApprovalCard extends StatelessWidget {
     this.avatarImageUrl,
     this.avatarDisplayName,
     this.onSwipe = false,
+    this.isBusy = false,
+    this.confirmSwipeDismiss,
+    this.onSwipeApprove,
+    this.onSwipeReject,
   });
 
   final Key itemKey;
@@ -42,6 +46,11 @@ class AppApprovalCard extends StatelessWidget {
   final String? avatarImageUrl;
   final String? avatarDisplayName;
   final bool onSwipe;
+  final bool isBusy;
+  final Future<bool> Function(DismissDirection direction)?
+  confirmSwipeDismiss;
+  final VoidCallback? onSwipeApprove;
+  final VoidCallback? onSwipeReject;
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +121,8 @@ class AppApprovalCard extends StatelessWidget {
                   label: approveLabel,
                   icon: Icons.check,
                   variant: AppButtonVariant.success,
-                  onPressed: () {
+                  isLoading: isBusy,
+                  onPressed: isBusy ? null : () {
                     HapticFeedback.selectionClick();
                     onApprove();
                   },
@@ -124,7 +134,8 @@ class AppApprovalCard extends StatelessWidget {
                   label: rejectLabel,
                   icon: Icons.close,
                   variant: AppButtonVariant.destructive,
-                  onPressed: () {
+                  isLoading: isBusy,
+                  onPressed: isBusy ? null : () {
                     HapticFeedback.selectionClick();
                     onReject();
                   },
@@ -153,13 +164,17 @@ class AppApprovalCard extends StatelessWidget {
         color: Theme.of(context).colorScheme.error,
         alignment: AlignmentDirectional.centerEnd,
       ),
-      confirmDismiss: (direction) async => true,
+      confirmDismiss: (direction) async => isBusy
+          ? false
+          : confirmSwipeDismiss == null
+          ? true
+          : confirmSwipeDismiss!(direction),
       onDismissed: (direction) {
         HapticFeedback.selectionClick();
         if (direction == DismissDirection.startToEnd) {
-          onApprove();
+          (onSwipeApprove ?? onApprove)();
         } else {
-          onReject();
+          (onSwipeReject ?? onReject)();
         }
       },
       child: card,

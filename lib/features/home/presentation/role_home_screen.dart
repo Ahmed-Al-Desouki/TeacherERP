@@ -29,6 +29,11 @@ import 'package:smart_teacher_erp/features/attendance/presentation/student_atten
 import 'package:smart_teacher_erp/features/group_admins/presentation/group_admin_cubit.dart';
 import 'package:smart_teacher_erp/features/schedule/presentation/schedule_cubit.dart';
 import 'package:smart_teacher_erp/features/schedule/presentation/schedule_management_screen.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_dashboard_cubit.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_schedule_page.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_identity_card_page.dart';
+import 'package:smart_teacher_erp/features/account_settings/presentation/account_connectivity_cubit.dart';
+import 'package:smart_teacher_erp/features/account_settings/presentation/account_connectivity_card.dart';
 
 export 'role_home_kind.dart';
 
@@ -58,6 +63,14 @@ class RoleHomeScreen extends StatelessWidget {
             child: groupStudents,
           )
         : groupStudents;
+    if (kind == RoleHomeKind.tenantStudent) {
+      return BlocProvider(
+        create: (_) =>
+            getIt<StudentDashboardCubit>()
+              ..load(getIt<SessionManager>().userId),
+        child: roleProviders,
+      );
+    }
     if (kind != RoleHomeKind.administrator) return roleProviders;
     return BlocProvider(
       create: (_) => getIt<AdministrationCubit>()..loadTeacherRequests(),
@@ -128,9 +141,14 @@ class _RoleHomeContent extends StatelessWidget {
         onSelect: onSelect,
         onWorkspaceTap: (activeId) =>
             _showWorkspaceSheet(context, state, activeId),
-        onNotificationsTap: () =>
-            _showNotificationSummary(context, state.unreadCount),
+        onNotificationsTap: () => context.push(AppRouter.kNotifications),
       );
+    }
+    if (kind == RoleHomeKind.tenantStudent && selectedIndex == 1) {
+      return StudentSchedulePage(studentId: getIt<SessionManager>().userId);
+    }
+    if (kind == RoleHomeKind.tenantStudent && selectedIndex == 3) {
+      return StudentIdentityCardPage(studentId: getIt<SessionManager>().userId);
     }
     if ((kind == RoleHomeKind.tenantOwner ||
             kind == RoleHomeKind.tenantStaff) &&
@@ -160,13 +178,16 @@ class _RoleHomeContent extends StatelessWidget {
     }
     if (selectedIndex == destinations.length - 1) {
       final localeController = getIt<AppLocaleController>();
-      return _MoreSettingsPage(
-        kind: kind,
-        locale: localeController.locale,
-        onLocaleSelected: (locale) =>
-            unawaited(localeController.setLocale(locale)),
-        onWorkspaceTap: (activeId) =>
-            _showWorkspaceSheet(context, state, activeId),
+      return BlocProvider<AccountConnectivityCubit>(
+        create: (_) => getIt<AccountConnectivityCubit>()..check(),
+        child: _MoreSettingsPage(
+          kind: kind,
+          locale: localeController.locale,
+          onLocaleSelected: (locale) =>
+              unawaited(localeController.setLocale(locale)),
+          onWorkspaceTap: (activeId) =>
+              _showWorkspaceSheet(context, state, activeId),
+        ),
       );
     }
     final destination = destinations[selectedIndex];
@@ -204,26 +225,6 @@ class _RoleHomeContent extends StatelessWidget {
             Navigator.of(sheetContext).pop();
             context.read<WorkspaceCubit>().selectTeacher(teacher.id);
           },
-        ),
-      ),
-    );
-  }
-
-  void _showNotificationSummary(BuildContext context, int? unreadCount) {
-    final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ListTile(
-            leading: const Icon(Icons.notifications_active_outlined),
-            title: Text(l10n.notifications),
-            subtitle: Text(
-              unreadCount?.toString() ?? l10n.notificationsUnavailable,
-            ),
-          ),
         ),
       ),
     );
@@ -327,6 +328,8 @@ class _MoreSettingsPage extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
+            const SizedBox(height: 16),
+            const AccountConnectivityCard(),
             if (isOwner || kind == RoleHomeKind.tenantStaff) ...[
               const SizedBox(height: 20),
               _MoreSectionTitle(title: strings.moreWorkspaceSection),
@@ -337,6 +340,13 @@ class _MoreSettingsPage extends StatelessWidget {
                 subtitle: strings.moreWorkspaceSwitchSubtitle,
                 onTap: () => onWorkspaceTap(null),
               ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.qr_code_scanner_rounded,
+                  title: strings.teacherRequestScannerTitle,
+                  subtitle: strings.teacherRequestScannerSubtitle,
+                  onTap: () => context.push(AppRouter.kTeacherRequestScanner),
+                ),
               if (isOwner)
                 _MoreNavigationCard(
                   icon: Icons.badge_outlined,
@@ -372,6 +382,40 @@ class _MoreSettingsPage extends StatelessWidget {
                 ),
               if (isOwner)
                 _MoreNavigationCard(
+                  icon: Icons.receipt_long_outlined,
+                  title: strings.pendingReceiptReviews,
+                  subtitle: strings.studentPaymentReceipt,
+                  onTap: () => context.push(AppRouter.kReceiptApprovals),
+                ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: strings.financeInstaPaySettingsTitle,
+                  subtitle: strings.financeInstaPaySettingsDescription,
+                  onTap: () => context.push(AppRouter.kInstaPaySettings),
+                ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.analytics_outlined,
+                  title: strings.teacherFinanceTitle,
+                  subtitle: strings.teacherFinanceCollectionsTab,
+                  onTap: () => context.push(AppRouter.kTeacherFinance),
+                ),
+              if (isOwner)
+                _MoreNavigationCard(
+                  icon: Icons.history_rounded,
+                  title: strings.auditTitle,
+                  subtitle: strings.auditSubtitle,
+                  onTap: () => context.push(AppRouter.kAuditLog),
+                ),
+              _MoreNavigationCard(
+                icon: Icons.fact_check_outlined,
+                title: strings.compensationReviewTitle,
+                subtitle: strings.compensationReviewSubtitle,
+                onTap: () => context.push(AppRouter.kCompensationReview),
+              ),
+              if (isOwner)
+                _MoreNavigationCard(
                   icon: Icons.assignment_ind_outlined,
                   title: strings.groupAdminRequestsTitle,
                   subtitle: strings.groupAdminRequestsSubtitle,
@@ -394,6 +438,17 @@ class _MoreSettingsPage extends StatelessWidget {
                 title: strings.enrollmentStaffRequests,
                 subtitle: strings.enrollmentSubtitle,
                 onTap: () => context.push(AppRouter.kEnrollmentRequests),
+              ),
+            ],
+            if (kind == RoleHomeKind.administrator) ...[
+              const SizedBox(height: 20),
+              _MoreSectionTitle(title: strings.adminFinanceTitle),
+              const SizedBox(height: 8),
+              _MoreNavigationCard(
+                icon: Icons.account_balance_outlined,
+                title: strings.adminFinanceTitle,
+                subtitle: strings.adminFinanceCommissionsTab,
+                onTap: () => context.push(AppRouter.kAdministrationFinance),
               ),
             ],
             if (kind == RoleHomeKind.tenantStudent) ...[

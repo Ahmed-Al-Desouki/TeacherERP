@@ -312,6 +312,9 @@ class RoleDashboard {
     required this.outstandingDebtAmount,
     required this.outstandingCommissionAmount,
     required this.upcomingSessions,
+    this.periodYear,
+    this.periodMonth,
+    this.generatedAt,
   });
 
   final Map<String, double> metrics;
@@ -321,6 +324,9 @@ class RoleDashboard {
   final double outstandingDebtAmount;
   final double outstandingCommissionAmount;
   final List<UpcomingSession> upcomingSessions;
+  final int? periodYear;
+  final int? periodMonth;
+  final DateTime? generatedAt;
 
   factory RoleDashboard.teacher(JsonMap json) {
     final sessions = json['upcomingSessions'];
@@ -328,6 +334,9 @@ class RoleDashboard {
       throw const FormatException('Invalid upcoming sessions.');
     }
     return RoleDashboard(
+      periodYear: requiredInt(json, 'periodYear'),
+      periodMonth: requiredInt(json, 'periodMonth'),
+      generatedAt: DateTime.parse(requiredString(json, 'generatedAtUtc')),
       metrics: {
         'activeGroups': requiredInt(json, 'activeGroups').toDouble(),
         'activeStudents': requiredInt(json, 'activeStudents').toDouble(),
@@ -359,6 +368,9 @@ class RoleDashboard {
   }
 
   factory RoleDashboard.administrator(JsonMap json) => RoleDashboard(
+    periodYear: requiredInt(json, 'periodYear'),
+    periodMonth: requiredInt(json, 'periodMonth'),
+    generatedAt: DateTime.parse(requiredString(json, 'generatedAtUtc')),
     metrics: {
       'activeTeachers': requiredInt(json, 'activeTeachers').toDouble(),
       'activeStudents': requiredInt(json, 'activeStudents').toDouble(),
@@ -375,6 +387,30 @@ class RoleDashboard {
         json,
         'pendingPaymentReviews',
       ).toDouble(),
+      'pendingPaymobAdjustments': requiredInt(
+        json,
+        'pendingPaymobAdjustments',
+      ).toDouble(),
+      'successfulPaymentsThisMonth': requiredInt(
+        json,
+        'successfulPaymentsThisMonth',
+      ).toDouble(),
+      'outstandingDebtCount': requiredInt(
+        json,
+        'outstandingDebtCount',
+      ).toDouble(),
+      'outstandingPlatformCommissionCount': requiredInt(
+        json,
+        'outstandingPlatformCommissionCount',
+      ).toDouble(),
+      'settledPlatformCommissionCount': requiredInt(
+        json,
+        'settledPlatformCommissionCount',
+      ).toDouble(),
+      'settledPlatformCommissionAmount': requiredDouble(
+        json,
+        'settledPlatformCommissionAmount',
+      ),
     },
     collectedAmount: requiredDouble(json, 'collectedAmountThisMonth'),
     pendingPaymentAmount: requiredDouble(json, 'pendingPaymentAmountThisMonth'),

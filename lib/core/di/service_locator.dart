@@ -46,6 +46,35 @@ import 'package:smart_teacher_erp/features/group_admins/data/group_admin_remote_
 import 'package:smart_teacher_erp/features/group_admins/data/group_admin_repository_impl.dart';
 import 'package:smart_teacher_erp/features/group_admins/domain/group_admin_repository.dart';
 import 'package:smart_teacher_erp/features/group_admins/presentation/group_admin_cubit.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/data/student_dashboard_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/data/student_dashboard_repository_impl.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/domain/student_dashboard_repository.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_dashboard_cubit.dart';
+import 'package:smart_teacher_erp/features/compensation_review/data/compensation_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/compensation_review/data/compensation_repository_impl.dart';
+import 'package:smart_teacher_erp/features/compensation_review/domain/compensation_repository.dart';
+import 'package:smart_teacher_erp/features/compensation_review/presentation/compensation_cubit.dart';
+import 'package:smart_teacher_erp/features/notifications/data/notifications_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/notifications/data/notifications_repository_impl.dart';
+import 'package:smart_teacher_erp/features/notifications/domain/notifications_repository.dart';
+import 'package:smart_teacher_erp/features/notifications/presentation/notifications_cubit.dart';
+import 'package:smart_teacher_erp/features/audit/data/audit_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/audit/data/audit_repository_impl.dart';
+import 'package:smart_teacher_erp/features/audit/domain/audit_repository.dart';
+import 'package:smart_teacher_erp/features/audit/presentation/audit_cubit.dart';
+import 'package:smart_teacher_erp/features/account_settings/presentation/account_connectivity_cubit.dart';
+import 'package:smart_teacher_erp/features/student_payments/data/student_payment_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/student_payments/data/student_payment_repository_impl.dart';
+import 'package:smart_teacher_erp/features/student_payments/domain/student_payment_repository.dart';
+import 'package:smart_teacher_erp/features/student_payments/presentation/student_payment_cubit.dart';
+import 'package:smart_teacher_erp/features/finance/data/finance_remote_data_source.dart';
+import 'package:smart_teacher_erp/features/finance/data/finance_repository_impl.dart';
+import 'package:smart_teacher_erp/features/finance/domain/finance_repository.dart';
+import 'package:smart_teacher_erp/features/finance/presentation/receipt_approvals_cubit.dart';
+import 'package:smart_teacher_erp/features/finance/presentation/instapay_settings_cubit.dart';
+import 'package:smart_teacher_erp/features/finance/presentation/administration_finance_cubit.dart';
+import 'package:smart_teacher_erp/features/finance/presentation/teacher_finance_cubit.dart';
+import 'package:smart_teacher_erp/core/notifications/firebase_push_registration_service.dart';
 import '../networking/api_service.dart';
 import '../storage/read_only_offline_cache.dart';
 import '../storage/device_identity.dart';
@@ -58,6 +87,9 @@ final getIt = GetIt.instance;
 Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<AppLocaleController>(AppLocaleController.new);
   getIt.registerLazySingleton<ReadOnlyOfflineCache>(ReadOnlyOfflineCache.new);
+  getIt.registerLazySingleton<FirebasePushRegistrationService>(
+    () => FirebasePushRegistrationService(getIt<ApiService>()),
+  );
   getIt.registerLazySingleton<DeviceIdentity>(DeviceIdentity.new);
   getIt.registerLazySingleton<GoogleIdentityDataSource>(
     GoogleIdentityDataSource.new,
@@ -67,6 +99,10 @@ Future<void> setupServiceLocator() async {
   getIt.registerLazySingleton<SessionManager>(
     () => SessionManager(
       refreshSession: () => getIt<ApiService>().refreshSession(),
+      onAuthenticated: () =>
+          getIt<FirebasePushRegistrationService>().registerCurrentDevice(),
+      onSigningOut: () =>
+          getIt<FirebasePushRegistrationService>().unregisterCurrentDevice(),
     ),
   );
 
@@ -170,6 +206,75 @@ Future<void> setupServiceLocator() async {
   );
   getIt.registerLazySingleton<GroupAdminRepository>(
     () => GroupAdminRepositoryImpl(getIt<GroupAdminRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<StudentDashboardRemoteDataSource>(
+    () => StudentDashboardRemoteDataSource(
+      getIt<ApiService>(),
+      getIt<ReadOnlyOfflineCache>(),
+    ),
+  );
+  getIt.registerLazySingleton<StudentDashboardRepository>(
+    () => StudentDashboardRepositoryImpl(
+      getIt<StudentDashboardRemoteDataSource>(),
+    ),
+  );
+  getIt.registerFactory<StudentDashboardCubit>(
+    () => StudentDashboardCubit(getIt<StudentDashboardRepository>()),
+  );
+  getIt.registerLazySingleton<CompensationRemoteDataSource>(
+    () => CompensationRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<CompensationRepository>(
+    () => CompensationRepositoryImpl(getIt<CompensationRemoteDataSource>()),
+  );
+  getIt.registerFactory<CompensationCubit>(
+    () => CompensationCubit(getIt<CompensationRepository>()),
+  );
+  getIt.registerLazySingleton<StudentPaymentRemoteDataSource>(
+    () => StudentPaymentRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<StudentPaymentRepository>(
+    () => StudentPaymentRepositoryImpl(getIt<StudentPaymentRemoteDataSource>()),
+  );
+  getIt.registerFactory<StudentPaymentCubit>(
+    () => StudentPaymentCubit(getIt<StudentPaymentRepository>()),
+  );
+  getIt.registerLazySingleton<FinanceRemoteDataSource>(
+    () => FinanceRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<NotificationsRemoteDataSource>(
+    () => NotificationsRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<NotificationsRepository>(
+    () => NotificationsRepositoryImpl(getIt<NotificationsRemoteDataSource>()),
+  );
+  getIt.registerFactory<NotificationsCubit>(
+    () => NotificationsCubit(getIt<NotificationsRepository>()),
+  );
+  getIt.registerLazySingleton<AuditRemoteDataSource>(
+    () => AuditRemoteDataSource(getIt<ApiService>()),
+  );
+  getIt.registerLazySingleton<AuditRepository>(
+    () => AuditRepositoryImpl(getIt<AuditRemoteDataSource>()),
+  );
+  getIt.registerFactory<AuditCubit>(() => AuditCubit(getIt<AuditRepository>()));
+  getIt.registerFactory<AccountConnectivityCubit>(
+    () => AccountConnectivityCubit(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton<FinanceRepository>(
+    () => FinanceRepositoryImpl(getIt<FinanceRemoteDataSource>()),
+  );
+  getIt.registerFactory<ReceiptApprovalsCubit>(
+    () => ReceiptApprovalsCubit(getIt<FinanceRepository>()),
+  );
+  getIt.registerFactory<InstaPaySettingsCubit>(
+    () => InstaPaySettingsCubit(getIt<FinanceRepository>()),
+  );
+  getIt.registerFactory<TeacherFinanceCubit>(
+    () => TeacherFinanceCubit(getIt<FinanceRepository>()),
+  );
+  getIt.registerFactory<AdministrationFinanceCubit>(
+    () => AdministrationFinanceCubit(getIt<FinanceRepository>()),
   );
   getIt.registerFactory<GroupAdminCubit>(
     () => GroupAdminCubit(getIt<GroupAdminRepository>()),

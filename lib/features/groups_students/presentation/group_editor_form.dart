@@ -103,9 +103,9 @@ class _GroupEditorFormState extends State<GroupEditorForm> {
           return AppErrorState(
             message: strings.authGenericError,
             retryLabel: strings.workspaceRetry,
-            onRetry: () => setState(
-              () => _centersFuture = getIt<WorkspaceRepository>().loadCenters(),
-            ),
+            onRetry: () => setState(() {
+              _centersFuture = getIt<WorkspaceRepository>().loadCenters();
+            }),
           );
         }
         return Form(
@@ -124,10 +124,10 @@ class _GroupEditorFormState extends State<GroupEditorForm> {
                           onPressed: () async {
                             await context.push(AppRouter.kCenters);
                             if (mounted) {
-                              setState(
-                                () => _centersFuture =
-                                    getIt<WorkspaceRepository>().loadCenters(),
-                              );
+                              setState(() {
+                                _centersFuture = getIt<WorkspaceRepository>()
+                                    .loadCenters();
+                              });
                             }
                           },
                           icon: const Icon(Icons.apartment_outlined),

@@ -15,6 +15,17 @@ class GroupAdminRepositoryImpl implements GroupAdminRepository {
   ) => _remote.loadSessionAttendance(sessionId, page);
 
   @override
+  Future<GroupAttendanceResult> recordManualAttendance({
+    required String studentId,
+    required String sessionId,
+    String? reason,
+  }) => _remote.recordManualAttendance(
+    studentId: studentId,
+    sessionId: sessionId,
+    reason: reason,
+  );
+
+  @override
   Future<GroupAdminContext> loadMyGroupAdminContext() =>
       _remote.loadMyGroupAdminContext();
 

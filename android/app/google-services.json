@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "820690058579",
+    "project_id": "smart-teacher-erp-d9e3f",
+    "storage_bucket": "smart-teacher-erp-d9e3f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:820690058579:android:d699a6117422d0b915b5a6",
+        "android_client_info": {
+          "package_name": "com.smartteacher.smart_teacher_erp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDE54pedxc1JUt9Np1_YKPoOgIxQxMj3SY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -7,6 +7,12 @@ abstract interface class GroupAdminRepository {
     PageRequest page,
   );
 
+  Future<GroupAttendanceResult> recordManualAttendance({
+    required String studentId,
+    required String sessionId,
+    String? reason,
+  });
+
   Future<GroupAdminContext> loadMyGroupAdminContext();
 
   Future<PageResult<GroupAttendanceRecord>> loadMyGroupSessionAttendance(

@@ -656,6 +656,146 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pendingReceiptReviews => 'Receipts awaiting review';
 
   @override
+  String get financeReceiptRejectConfirmationTitle =>
+      'Reject this transfer receipt?';
+
+  @override
+  String get financeReceiptRejectConfirmationBody =>
+      'The receipt will be rejected and removed from the review queue.';
+
+  @override
+  String get financeReceiptApproved => 'Receipt approved and payment recorded.';
+
+  @override
+  String get financeReceiptRejected => 'Receipt rejected.';
+
+  @override
+  String get financeReceiptsEmptyTitle => 'No receipts waiting';
+
+  @override
+  String get financeReceiptsEmptyDescription =>
+      'New receipts submitted by students will appear here.';
+
+  @override
+  String get financeInstaPaySettingsTitle => 'InstaPay settings';
+
+  @override
+  String get financeInstaPaySettingsDescription =>
+      'Update the transfer link and QR image shown to students.';
+
+  @override
+  String get financeInstaPayQrImage => 'Transfer QR image';
+
+  @override
+  String get financeInstaPayChangeQr => 'Choose QR image';
+
+  @override
+  String get financeInstaPayQrUnavailable =>
+      'No QR image has been uploaded yet.';
+
+  @override
+  String get financeInstaPayLink => 'InstaPay link';
+
+  @override
+  String get financeInstaPayLinkRequired => 'Enter an InstaPay link.';
+
+  @override
+  String get financeInstaPayLinkTooLong =>
+      'The link must be 2048 characters or fewer.';
+
+  @override
+  String get financeInstaPayFileNameTooLong =>
+      'The image file name is too long.';
+
+  @override
+  String get financeInstaPaySave => 'Save settings';
+
+  @override
+  String get financeInstaPaySaved => 'InstaPay settings saved.';
+
+  @override
+  String get teacherFinanceTitle => 'Collections and commissions';
+
+  @override
+  String get teacherFinanceCollectionsTab => 'Collections';
+
+  @override
+  String get teacherFinanceCommissionsTab => 'Commissions';
+
+  @override
+  String get financeSuccessfulPayments => 'Successful payments';
+
+  @override
+  String get financeTransactionsCount => 'Transaction count';
+
+  @override
+  String get financePendingAmount => 'Pending amount';
+
+  @override
+  String get financeReviewAmount => 'Under review';
+
+  @override
+  String get financeOutstandingDebtAmount => 'Outstanding debts';
+
+  @override
+  String get financeFailedOrRefunded => 'Failed or refunded';
+
+  @override
+  String get financePaymentMethods => 'By payment method and type';
+
+  @override
+  String get financeTransactionsTitle => 'Monthly transactions';
+
+  @override
+  String get financeDebtsTitle => 'Outstanding debts';
+
+  @override
+  String get financeCommissionsTotalAmount => 'Total commission';
+
+  @override
+  String get financeCommissionsSettledAmount => 'Settled';
+
+  @override
+  String get financeCommissionsOutstandingAmount => 'Remaining to settle';
+
+  @override
+  String get financeCommissionsEmptyTitle => 'No commissions for this period';
+
+  @override
+  String get financeTransactionsEmpty =>
+      'No transactions for the selected period.';
+
+  @override
+  String get financeDebtsEmpty => 'No debts for the selected period.';
+
+  @override
+  String get financePaymentStatusRefunded => 'Refunded';
+
+  @override
+  String get financeCommissionStatusSettled => 'Settled';
+
+  @override
+  String get financeCommissionStatusPending => 'Unsettled';
+
+  @override
+  String get financePaymentMethodCash => 'Cash';
+
+  @override
+  String get financePaymentMethodInstaPay => 'InstaPay';
+
+  @override
+  String get financePaymentMethodPaymob => 'Paymob';
+
+  @override
+  String get financePaymentMethodOther => 'Other method';
+
+  @override
+  String get financePreviousMonth => 'Previous month';
+
+  @override
+  String get financeNextMonth => 'Next month';
+
+  @override
   String get pendingPaymobReviews => 'Pending Paymob reviews';
 
   @override
@@ -675,6 +815,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get studentDashboardUnavailable =>
       'Student summary will appear when dashboard data is provided by the service.';
+
+  @override
+  String get studentWelcomeBack => 'Welcome back';
+
+  @override
+  String get studentProfileImage => 'Student profile image';
+
+  @override
+  String get studentTodaySchedule => 'Today\'s sessions';
+
+  @override
+  String get studentNoSessionsToday => 'There are no sessions scheduled today.';
+
+  @override
+  String get studentOfflineData =>
+      'Showing saved data; it may not include the latest updates.';
+
+  @override
+  String get studentOfflineCopy => 'Saved copy';
+
+  @override
+  String get studentSessionRemaining => 'Time remaining in the current session';
+
+  @override
+  String get studentEnrollments => 'My requests and groups';
+
+  @override
+  String get studentIdCardTitle => 'Smart Student\nID Pass Card';
+
+  @override
+  String studentNumber(String id) {
+    return 'Student ID · $id';
+  }
+
+  @override
+  String get studentIdCardFlipHint => 'Tap the card to show your attendance QR';
+
+  @override
+  String get studentAttendanceQrTitle => 'Attendance QR code';
+
+  @override
+  String get studentAttendanceQrHint =>
+      'Show this code to your teacher to record attendance.';
 
   @override
   String get roleMore => 'More';
@@ -1208,6 +1391,165 @@ class AppLocalizationsEn extends AppLocalizations {
       'A compensation attendance request was sent for review.';
 
   @override
+  String get compensationReviewTitle => 'Compensation reviews';
+
+  @override
+  String get compensationReviewSubtitle =>
+      'Review student compensation attendance requests.';
+
+  @override
+  String get compensationEmptyTitle => 'No pending requests';
+
+  @override
+  String get compensationEmptyDescription =>
+      'New compensation attendance requests will appear here.';
+
+  @override
+  String get compensationFor => 'for';
+
+  @override
+  String get compensationSessionTime => 'Session time';
+
+  @override
+  String get compensationRecordedAt => 'Requested at';
+
+  @override
+  String get compensationDecisionSaved => 'The review decision was saved.';
+
+  @override
+  String get studentTimelineTitle => 'Session history';
+
+  @override
+  String get studentTimelineEmpty => 'There are no sessions in this period.';
+
+  @override
+  String get studentTimelineCancelled => 'Cancelled session';
+
+  @override
+  String get studentTimelineAttachments => 'Session files';
+
+  @override
+  String get studentWeekTitle => 'My weekly schedule';
+
+  @override
+  String get studentAttendanceStatus => 'Attendance';
+
+  @override
+  String get studentAttendanceUnknown => 'Not recorded';
+
+  @override
+  String get studentPaymentsTitle => 'Session payments';
+
+  @override
+  String get studentPaymentsOpen => 'Payment options';
+
+  @override
+  String get studentPaymentOutstanding => 'Total outstanding';
+
+  @override
+  String get studentPaymentBalance => 'Account balance';
+
+  @override
+  String get studentPaymentWallet => 'Wallet credit';
+
+  @override
+  String get studentPaymentDebts => 'Outstanding debts';
+
+  @override
+  String get studentPaymentHistory => 'Recent payments';
+
+  @override
+  String get studentPaymentType => 'Payment type';
+
+  @override
+  String get studentPaymentDebtSettlement => 'Settle debts';
+
+  @override
+  String get studentPaymentPerSession => 'Session payment';
+
+  @override
+  String get studentPaymentMonthly => 'Monthly subscription';
+
+  @override
+  String get studentPaymentAmount => 'Amount';
+
+  @override
+  String get studentPaymentInstaPay => 'Pay by InstaPay';
+
+  @override
+  String get studentPaymentInstaPayLink => 'Transfer link';
+
+  @override
+  String get studentPaymentInstaPayQr => 'Scan to start the transfer';
+
+  @override
+  String get studentPaymentNoInstaPay =>
+      'InstaPay transfer details are unavailable for this account.';
+
+  @override
+  String get studentPaymentNoPayableOptions =>
+      'No payment types are available for this session.';
+
+  @override
+  String get studentPaymentReceipt => 'Transfer receipt';
+
+  @override
+  String get studentPaymentPickReceipt => 'Choose receipt image';
+
+  @override
+  String get studentPaymentCamera => 'Take a photo';
+
+  @override
+  String get studentPaymentGallery => 'Choose from gallery';
+
+  @override
+  String get studentPaymentReceiptTooLarge =>
+      'The image is larger than 10 MiB.';
+
+  @override
+  String get studentPaymentReceiptInvalid =>
+      'Choose a JPG, PNG, or WebP image.';
+
+  @override
+  String get studentPaymentSubmitReceipt => 'Submit receipt for review';
+
+  @override
+  String get studentPaymentSubmitted => 'Receipt submitted for teacher review.';
+
+  @override
+  String get studentPaymentSubscription => 'Monthly subscription';
+
+  @override
+  String get studentPaymentStatusPending => 'Pending review';
+
+  @override
+  String get studentPaymentStatusSuccessful => 'Completed';
+
+  @override
+  String get studentPaymentStatusFailed => 'Failed';
+
+  @override
+  String get studentPaymentStatusOther => 'Payment status';
+
+  @override
+  String get studentPaymentPaymob => 'Pay by Paymob';
+
+  @override
+  String get studentPaymentPaymobCheckout => 'Continue to secure checkout';
+
+  @override
+  String get studentPaymentPaymobKeysMissing =>
+      'Checkout could not be started. Try again or use InstaPay.';
+
+  @override
+  String get studentPaymentPaymobOpenFailed =>
+      'Could not open Paymob checkout.';
+
+  @override
+  String get studentPaymentPaymobPending =>
+      'Payment status will update after Paymob confirms it.';
+
+  @override
   String get attendanceScanCompleted => 'Student card scanned.';
 
   @override
@@ -1370,6 +1712,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get attendanceSessionRecordsEmpty =>
       'There are no attendance records for this session yet.';
+
+  @override
+  String get attendanceManualEntry => 'Record manually';
+
+  @override
+  String get attendanceManualChooseStudent =>
+      'Choose a student to record attendance';
+
+  @override
+  String get attendanceManualSearch => 'Search students';
+
+  @override
+  String get attendanceManualNoStudents =>
+      'No active students found in this group.';
+
+  @override
+  String get attendanceManualConfirmTitle => 'Confirm manual attendance';
+
+  @override
+  String attendanceManualConfirmBody(Object studentName) {
+    return 'Record attendance for $studentName?';
+  }
+
+  @override
+  String get attendanceManualReason => 'Correction reason';
+
+  @override
+  String get attendanceManualReasonRequired =>
+      'Enter a reason to correct attendance after the session.';
+
+  @override
+  String get attendanceManualRecorded => 'Manual attendance was recorded.';
+
+  @override
+  String get attendanceManualAlreadyRecorded =>
+      'Attendance was already recorded for this student.';
+
+  @override
+  String get attendanceManualFailed =>
+      'Manual attendance could not be recorded.';
 
   @override
   String get attendanceStatusPresent => 'Present';
@@ -2742,4 +3124,233 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enrollmentConfirmMove => 'Move student';
+
+  @override
+  String get adminFinanceTitle => 'Administration finance';
+
+  @override
+  String get adminFinanceCollectionsTab => 'Collections';
+
+  @override
+  String get adminFinancePaymobReviewsTab => 'Paymob reviews';
+
+  @override
+  String get adminFinanceCommissionsTab => 'Platform commissions';
+
+  @override
+  String get adminDashboardPendingPaymentReviews =>
+      'Pending payment receipt reviews';
+
+  @override
+  String get adminDashboardPaymobReviews => 'Pending Paymob adjustments';
+
+  @override
+  String get adminDashboardOpenPaymobReviews => 'Open Paymob reviews';
+
+  @override
+  String get pendingCenterJoinRequests => 'Pending center join requests';
+
+  @override
+  String get adminFinanceProviderEvent => 'Provider event';
+
+  @override
+  String get adminFinanceTransaction => 'Transaction';
+
+  @override
+  String get adminFinanceProviderAmount => 'Provider confirmed amount';
+
+  @override
+  String get adminFinancePreviouslyRefunded => 'Previously refunded';
+
+  @override
+  String get adminFinanceApproveAdjustment => 'Approve adjustment';
+
+  @override
+  String get adminFinanceRejectAdjustment => 'Reject adjustment';
+
+  @override
+  String get adminFinanceStudentDebtAdjustment => 'Student debt adjustment';
+
+  @override
+  String get adminFinanceCommissionReversal => 'Commission reversal';
+
+  @override
+  String get adminFinanceCommissionServerValidation =>
+      'The server checks the recorded commission limit.';
+
+  @override
+  String get adminFinanceDecisionNote => 'Decision note';
+
+  @override
+  String get adminFinanceDecisionNoteRequired =>
+      'Enter a decision note of up to 300 characters.';
+
+  @override
+  String get adminFinanceAdjustmentAmountInvalid =>
+      'Enter a valid amount with at most two decimal places.';
+
+  @override
+  String get adminFinanceNoPaymobReviews =>
+      'There are no pending Paymob reviews.';
+
+  @override
+  String get adminFinanceCommissionSettings => 'Commission settings';
+
+  @override
+  String get adminFinancePerSession => 'Per-session commission (EGP)';
+
+  @override
+  String get adminFinanceMonthlySubscription =>
+      'Monthly subscription commission (EGP)';
+
+  @override
+  String get adminFinanceCommissionAmountInvalid =>
+      'Enter an amount from 0 to 100,000 with at most two decimal places.';
+
+  @override
+  String get adminFinanceSaveSettings => 'Save settings';
+
+  @override
+  String get adminFinanceSettingsSaved => 'Commission settings saved.';
+
+  @override
+  String get adminFinanceAdjustmentResolved => 'Paymob review resolved.';
+
+  @override
+  String get adminFinanceTeacherSummaries => 'Commission totals by teacher';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get notificationsAll => 'All';
+
+  @override
+  String get notificationsUnread => 'Unread';
+
+  @override
+  String get notificationsEmpty => 'There are no notifications yet.';
+
+  @override
+  String get notificationsNoUnread => 'There are no unread notifications.';
+
+  @override
+  String get notificationsLoadError =>
+      'Could not load notifications. Check your connection and try again.';
+
+  @override
+  String get notificationsActionError =>
+      'The action could not be completed. Please try again.';
+
+  @override
+  String get notificationsMarkedAllRead => 'Notifications marked as read.';
+
+  @override
+  String get notificationsShareWhatsApp => 'Share on WhatsApp';
+
+  @override
+  String get notificationsShareError =>
+      'Could not share this notification on WhatsApp.';
+
+  @override
+  String get notificationsLoadMore => 'Load more';
+
+  @override
+  String get notificationsRetry => 'Retry';
+
+  @override
+  String get auditTitle => 'Audit log';
+
+  @override
+  String get auditSubtitle =>
+      'Review administrative actions in the teacher workspace.';
+
+  @override
+  String get auditTargetFilter => 'Filter by affected user';
+
+  @override
+  String get auditTargetId => 'User ID (UUID)';
+
+  @override
+  String get auditInvalidTargetId => 'Enter a valid UUID.';
+
+  @override
+  String get auditClearFilter => 'Clear filter';
+
+  @override
+  String get auditApplyFilter => 'Apply';
+
+  @override
+  String get auditAllTargets => 'All affected users';
+
+  @override
+  String get auditFilteredTarget => 'Filtered by affected user';
+
+  @override
+  String get auditActor => 'Actor';
+
+  @override
+  String get auditTarget => 'Target';
+
+  @override
+  String get auditSystem => 'System';
+
+  @override
+  String get auditCreatedAt => 'Event time';
+
+  @override
+  String get auditAction => 'Action';
+
+  @override
+  String get auditReason => 'Reason';
+
+  @override
+  String get auditDetailsTitle => 'Event details';
+
+  @override
+  String get auditEmpty => 'There are no audit events.';
+
+  @override
+  String get auditLoadError =>
+      'Could not load the audit log. Check your connection and try again.';
+
+  @override
+  String get auditRetry => 'Retry';
+
+  @override
+  String get auditLoadMore => 'Load more';
+
+  @override
+  String get auditLoadMoreRetry => 'Retry loading more';
+
+  @override
+  String get auditLoadMoreError =>
+      'Could not load more events. Please try again.';
+
+  @override
+  String get connectivityTitle => 'Service connection';
+
+  @override
+  String get connectivityChecking => 'Checking server response';
+
+  @override
+  String get connectivityAvailable => 'Server is responding';
+
+  @override
+  String get connectivityUnavailable =>
+      'Could not verify the server connection';
+
+  @override
+  String get connectivityNotChecked => 'Not checked yet';
+
+  @override
+  String connectivityLastChecked(String time) {
+    return 'Last checked: $time';
+  }
+
+  @override
+  String get connectivityCheckNow => 'Check now';
 }

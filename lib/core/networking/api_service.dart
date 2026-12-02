@@ -39,7 +39,12 @@ class ApiService {
           options.headers[ApiConstants.requestIdHeader] = requestId;
 
           try {
-            final teacherId = await _tenantIdProvider?.call();
+            final skipTenantId =
+                options.extra['skipTenantIdHeader'] == true ||
+                _isTenantIndependentEndpoint(options.path);
+            final teacherId = skipTenantId
+                ? null
+                : await _tenantIdProvider?.call();
             if (teacherId != null && teacherId.trim().isNotEmpty) {
               options.headers[ApiConstants.teacherIdHeader] = teacherId.trim();
             }
@@ -56,7 +61,12 @@ class ApiService {
             }
           }
 
-          _logSafely('REQUEST', options.method, requestId);
+          _logSafely(
+            'REQUEST',
+            options.method,
+            requestId,
+            path: options.uri.path,
+          );
           return handler.next(options);
         },
 
@@ -67,23 +77,20 @@ class ApiService {
             response.requestOptions.headers[ApiConstants.requestIdHeader]
                     as String? ??
                 'unknown',
+            path: response.requestOptions.uri.path,
           );
           return handler.next(response);
         },
 
         onError: (DioException e, handler) async {
-          if (kDebugMode && e.response != null) {
-            log(
-              '[API] raw error response: ${e.response?.data}',
-              name: 'DioClient',
-            );
-          }
+          _logApiErrorDetails(e);
           _logTransportError(e);
           _logSafely(
             'ERROR ${e.response?.statusCode ?? e.type.name}',
             e.requestOptions.method,
             e.requestOptions.headers[ApiConstants.requestIdHeader] as String? ??
                 'unknown',
+            path: e.requestOptions.uri.path,
           );
 
           if (e.response?.statusCode != 401 ||
@@ -144,6 +151,26 @@ class ApiService {
       _isPublicTeacherRequestEndpoint(path) ||
       path.endsWith(ApiConstants.logout) ||
       path.contains(ApiConstants.refresh);
+
+  bool _isTenantIndependentEndpoint(String path) {
+    final normalized = path.toLowerCase();
+    return normalized.startsWith('auth/') ||
+        normalized.startsWith('users/me/') ||
+        normalized == 'users/students' ||
+        normalized == 'users/verify-otp' ||
+        normalized == 'roles/my-roles' ||
+        normalized == 'sessions' ||
+        normalized.startsWith('sessions/') ||
+        normalized.startsWith('notifications') ||
+        normalized == 'teachers/mine' ||
+        normalized == 'teachers/current/profile' ||
+        normalized == 'centers' ||
+        normalized.startsWith('centers/') ||
+        normalized.startsWith('teacherrequests/') ||
+        normalized.startsWith('directory/') ||
+        normalized == 'dashboard/administrator' ||
+        normalized.startsWith('administration/');
+  }
 
   bool _isPublicTeacherRequestEndpoint(String path) {
     if (!path.startsWith(ApiConstants.teacherRequests)) return false;
@@ -230,21 +257,49 @@ class ApiService {
     return false;
   }
 
-  void _logSafely(String event, String method, String requestId) {
+  void _logSafely(
+    String event,
+    String method,
+    String requestId, {
+    required String path,
+  }) {
     if (kDebugMode) {
-      debugPrint('[API] $event $method requestId=$requestId');
+      debugPrint(
+        '[API] $event $method ${_redactPathIdentifiers(path)} '
+        'requestId=$requestId',
+      );
     }
+  }
+
+  String _redactPathIdentifiers(String path) {
+    final identifier = RegExp(
+      r'^(?:\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$',
+      caseSensitive: false,
+    );
+    return path
+        .split('/')
+        .map((segment) => identifier.hasMatch(segment) ? ':id' : segment)
+        .join('/');
+  }
+
+  void _logApiErrorDetails(DioException error) {
+    if (!kDebugMode || error.response == null) return;
+    final body = error.response?.data;
+    final errorCode = body is Map ? body['errorCode'] ?? body['code'] : null;
+    log(
+      '[API] error details path=${_redactPathIdentifiers(error.requestOptions.uri.path)} '
+      'status=${error.response?.statusCode ?? 'unknown'} '
+      'code=${errorCode is String ? errorCode : 'unknown'}',
+      name: 'DioClient',
+    );
   }
 
   void _logTransportError(DioException error) {
     if (!kDebugMode || error.error == null) return;
 
-    final cause = error.error!;
     log(
-      '[API] transport cause: ${cause.runtimeType}: $cause',
+      '[API] transport failure type: ${error.error.runtimeType}',
       name: 'DioClient',
-      error: cause,
-      stackTrace: error.stackTrace,
     );
   }
 
@@ -272,16 +327,39 @@ class ApiService {
   Future<Object?> get(
     String endpoint, {
     Map<String, Object?>? queryParameters,
+    bool includeTenantHeader = true,
   }) async {
     final response = await _dio.get<Object?>(
       endpoint,
       queryParameters: queryParameters,
+      options: Options(extra: {'skipTenantIdHeader': !includeTenantHeader}),
     );
     return response.data;
   }
 
-  Future<Object?> post(String endpoint, [Object? body]) async {
-    final response = await _dio.post<Object?>(endpoint, data: body);
+  Future<Object?> post(
+    String endpoint, [
+    Object? body,
+    bool includeTenantHeader = true,
+  ]) async {
+    final response = await _dio.post<Object?>(
+      endpoint,
+      data: body,
+      options: Options(extra: {'skipTenantIdHeader': !includeTenantHeader}),
+    );
+    return response.data;
+  }
+
+  Future<Object?> postWithHeaders(
+    String endpoint,
+    Object? body, {
+    required Map<String, Object?> headers,
+  }) async {
+    final response = await _dio.post<Object?>(
+      endpoint,
+      data: body,
+      options: Options(headers: headers),
+    );
     return response.data;
   }
 

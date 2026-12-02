@@ -3,7 +3,7 @@ class AppConfig {
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://smart-teachererp.runasp.net',
+    defaultValue: 'https://runasp.net',
   );
 
   static const String googleServerClientId = String.fromEnvironment(
@@ -16,4 +16,21 @@ class AppConfig {
     'GOOGLE_CLIENT_ID',
     defaultValue: '',
   );
+
+  static const String paymobIntegration = String.fromEnvironment(
+    'PAYMOB_INTEGRATION',
+    defaultValue: '',
+  );
+
+  static const String paymobBaseUrl = String.fromEnvironment(
+    'PAYMOB_BASE_URL',
+    defaultValue: 'https://accept.paymob.com',
+  );
+
+  static String? get paymobOnlineIntegration => switch (paymobIntegration) {
+    'CaggOnlineNonShopify' ||
+    'UigOnlineNewNonShopify' ||
+    'VpcOnlineNonShopify' => paymobIntegration,
+    _ => null,
+  };
 }

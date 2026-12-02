@@ -19,6 +19,20 @@ class GroupAdminRemoteDataSource {
     GroupAttendanceRecord.fromJson,
   );
 
+  Future<GroupAttendanceResult> recordManualAttendance({
+    required String studentId,
+    required String sessionId,
+    String? reason,
+  }) async => GroupAttendanceResult.fromJson(
+    requireGroupAdminJson(
+      await _api.post(ApiConstants.attendanceManual, {
+        'studentId': studentId,
+        'sessionId': sessionId,
+        'reason': reason?.trim().isEmpty ?? true ? null : reason?.trim(),
+      }),
+    ),
+  );
+
   Future<GroupAdminContext> loadMyGroupAdminContext() async =>
       GroupAdminContext.fromJson(
         requireGroupAdminJson(await _api.get('${ApiConstants.groupAdmins}/me')),

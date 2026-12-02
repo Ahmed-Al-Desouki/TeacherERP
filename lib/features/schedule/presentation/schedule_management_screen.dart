@@ -252,7 +252,7 @@ class ScheduleManagementScreen extends StatelessWidget {
               if (action == ScheduleSessionAction.attendance) {
                 context.push(
                   AppRouter.kSessionAttendance.replaceFirst(':id', session.id),
-                  extra: session.groupName,
+                  extra: session,
                 );
                 return;
               }

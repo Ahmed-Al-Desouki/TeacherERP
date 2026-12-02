@@ -6,6 +6,8 @@ enum SessionStatus { valid, invalid }
 
 class SessionManager extends ChangeNotifier {
   final Future<bool> Function()? _refreshSession;
+  final Future<void> Function()? _onAuthenticated;
+  final Future<void> Function()? _onSigningOut;
   String? _cachedUserId;
   String? _cachedRole;
   List<String> _tokenRoles = const [];
@@ -16,8 +18,13 @@ class SessionManager extends ChangeNotifier {
   bool _requiresRoleDiscovery = false;
   SessionStatus? _lastStatus;
 
-  SessionManager({Future<bool> Function()? refreshSession})
-    : _refreshSession = refreshSession;
+  SessionManager({
+    Future<bool> Function()? refreshSession,
+    Future<void> Function()? onAuthenticated,
+    Future<void> Function()? onSigningOut,
+  }) : _refreshSession = refreshSession,
+       _onAuthenticated = onAuthenticated,
+       _onSigningOut = onSigningOut;
 
   String get userId => _cachedUserId ?? '';
   String get userRole => _cachedRole ?? '';
@@ -31,10 +38,10 @@ class SessionManager extends ChangeNotifier {
       userRole.toLowerCase() == 'superadmin' ||
       userRole.toLowerCase() == 'teacher';
   bool get isTenantStaff => userRole.toLowerCase() == 'assistant';
+  bool get canAccessTenantStaffOperations => isTenantOwner || isTenantStaff;
   bool get isTenantStudent => userRole.toLowerCase() == 'student';
-  bool get canUseTeacherOnlyEndpoints => _tokenRoles.any(
-    (role) => role.toLowerCase() == 'superadmin',
-  );
+  bool get canUseTeacherOnlyEndpoints =>
+      _tokenRoles.any((role) => role.toLowerCase() == 'superadmin');
 
   Future<String?> get activeWorkspaceId =>
       SecureStorageHelper.getActiveTeacherId();
@@ -48,6 +55,7 @@ class SessionManager extends ChangeNotifier {
         await _restoreSelectedRole();
         await _restoreSessionRequirements();
         _setStatus(SessionStatus.valid);
+        await _registerPushDevice();
         return SessionStatus.valid;
       }
 
@@ -63,6 +71,7 @@ class SessionManager extends ChangeNotifier {
           await _restoreSelectedRole();
           await _restoreSessionRequirements();
           _setStatus(SessionStatus.valid);
+          await _registerPushDevice();
           return SessionStatus.valid;
         }
       }
@@ -95,6 +104,7 @@ class SessionManager extends ChangeNotifier {
     _requiresPasswordSetup = false;
     _requiresRoleDiscovery = false;
     _lastStatus = SessionStatus.invalid;
+    await _unregisterPushDevice();
     await SecureStorageHelper.clearAll();
     if (hadSessionState) notifyListeners();
   }
@@ -188,6 +198,12 @@ class SessionManager extends ChangeNotifier {
     final payload = JwtDecoder.decode(accessToken);
 
     final userId = (payload['nameid'] ?? payload['sub'] ?? '').toString();
+    final previousUserId = await SecureStorageHelper.getUserId();
+    if (previousUserId != null && previousUserId != userId) {
+      // A workspace selected by the previous account must not be sent as the
+      // X-Teacher-Id header after switching Google or password accounts.
+      await SecureStorageHelper.clearActiveTeacherId();
+    }
     final email = (payload['unique_name'] ?? payload['email'] ?? '').toString();
     _tokenRoles = _roles(payload['role'] ?? payload['Role']);
     final role = _tokenRoles.isEmpty ? 'Student' : _tokenRoles.first;
@@ -212,6 +228,7 @@ class SessionManager extends ChangeNotifier {
       requiresRoleDiscovery: requiresRoleDiscovery,
       timeZoneId: timeZoneId,
     );
+    await _registerPushDevice();
     notifyListeners();
   }
 
@@ -249,5 +266,21 @@ class SessionManager extends ChangeNotifier {
           .toList();
     }
     return const [];
+  }
+
+  Future<void> _registerPushDevice() async {
+    try {
+      await _onAuthenticated?.call();
+    } catch (_) {
+      // Push registration must never block sign-in or session restoration.
+    }
+  }
+
+  Future<void> _unregisterPushDevice() async {
+    try {
+      await _onSigningOut?.call();
+    } catch (_) {
+      // Local sign-out must still finish if the push endpoint is unavailable.
+    }
   }
 }

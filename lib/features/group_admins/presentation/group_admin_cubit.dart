@@ -259,6 +259,34 @@ class GroupAdminCubit extends Cubit<GroupAdminState> {
     }
   }
 
+  Future<GroupAttendanceResult?> recordManualAttendance({
+    required String studentId,
+    required String sessionId,
+    String? reason,
+  }) async {
+    if (state.busyAction != null || isClosed) return null;
+    emit(state.copyWith(busyAction: 'manualAttendance', clearError: true));
+    try {
+      final result = await _repository.recordManualAttendance(
+        studentId: studentId,
+        sessionId: sessionId,
+        reason: reason,
+      );
+      if (!isClosed) {
+        emit(state.copyWith(clearBusyAction: true));
+        await loadSessionAttendance(sessionId);
+      }
+      return result;
+    } catch (error) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(clearBusyAction: true, errorMessage: _message(error)),
+        );
+      }
+      return null;
+    }
+  }
+
   Future<void> loadGroupAdmins(String groupId) async {
     if (_adminsLoading || isClosed) return;
     _adminsLoading = true;

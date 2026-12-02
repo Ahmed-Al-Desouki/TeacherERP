@@ -38,6 +38,7 @@ import '../../features/groups_students/presentation/group_detail_screen.dart';
 import '../../features/groups_students/presentation/group_editor_screen.dart';
 import '../../features/groups_students/presentation/group_join_codes_screen.dart';
 import '../../features/groups_students/presentation/groups_students_cubit.dart';
+import '../../features/groups_students/domain/groups_students_models.dart';
 import '../../features/groups_students/presentation/student_detail_screen.dart';
 import '../../features/enrollment/presentation/enrollment_cubit.dart';
 import '../../features/enrollment/presentation/enrollment_requests_screen.dart';
@@ -49,9 +50,20 @@ import '../../features/group_admins/presentation/group_admin_attendance_screen.d
 import '../../features/group_admins/presentation/group_admin_management_screen.dart';
 import '../../features/group_admins/presentation/group_admin_requests_screen.dart';
 import '../../features/group_admins/presentation/session_attendance_screen.dart';
+import '../../features/schedule/domain/schedule_models.dart';
 import '../../features/session_content/presentation/session_content_cubit.dart';
 import '../../features/session_content/presentation/session_content_screen.dart';
-import '../../features/schedule/domain/schedule_models.dart';
+import '../../features/compensation_review/presentation/compensation_review_screen.dart';
+import '../../features/student_payments/presentation/student_payment_screen.dart';
+import '../../features/finance/presentation/receipt_approvals_screen.dart';
+import '../../features/finance/presentation/instapay_settings_screen.dart';
+import '../../features/finance/presentation/teacher_finance_screen.dart';
+import '../../features/finance/presentation/administration_finance_screen.dart';
+import '../../features/finance/presentation/administration_finance_cubit.dart';
+import '../../features/notifications/presentation/notifications_cubit.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/audit/presentation/audit_cubit.dart';
+import '../../features/audit/presentation/audit_log_screen.dart';
 
 abstract class AppRouter {
   // 1. مسارات المصادقة والبداية (Auth & Onboarding)
@@ -95,6 +107,14 @@ abstract class AppRouter {
   static const kStudentDetail = '/workspace/students/:id';
   static const kEnrollmentRequests = '/workspace/enrollment-requests';
   static const kMyEnrollments = '/student/enrollments';
+  static const kCompensationReview = '/workspace/compensation-reviews';
+  static const kStudentPayments = '/student/payments/:sessionId';
+  static const kReceiptApprovals = '/workspace/finance/instapay-receipts';
+  static const kInstaPaySettings = '/workspace/finance/instapay-settings';
+  static const kTeacherFinance = '/workspace/finance/reports';
+  static const kAdministrationFinance = '/administrator/finance';
+  static const kNotifications = '/notifications';
+  static const kAuditLog = '/workspace/audit-log';
 
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
@@ -155,6 +175,49 @@ abstract class AppRouter {
               context.push(kCenters);
             },
           ),
+        ),
+      ),
+      GoRoute(
+        path: kCompensationReview,
+        builder: (context, state) => const CompensationReviewScreen(),
+      ),
+      GoRoute(
+        path: kStudentPayments,
+        builder: (context, state) =>
+            StudentPaymentScreen(sessionId: state.pathParameters['sessionId']!),
+      ),
+      GoRoute(
+        path: kReceiptApprovals,
+        builder: (context, state) => const ReceiptApprovalsScreen(),
+      ),
+      GoRoute(
+        path: kInstaPaySettings,
+        builder: (context, state) => const InstaPaySettingsScreen(),
+      ),
+      GoRoute(
+        path: kTeacherFinance,
+        builder: (context, state) => const TeacherFinanceScreen(),
+      ),
+      GoRoute(
+        path: kAdministrationFinance,
+        builder: (context, state) => AdministrationFinanceScreen(
+          initialTab: state.uri.queryParameters['tab'] == 'paymob'
+              ? AdministrationFinanceTab.paymobReviews
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: kNotifications,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<NotificationsCubit>(),
+          child: const NotificationsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: kAuditLog,
+        builder: (context, state) => BlocProvider(
+          create: (_) => getIt<AuditCubit>(),
+          child: const AuditLogScreen(),
         ),
       ),
       GoRoute(
@@ -291,12 +354,30 @@ abstract class AppRouter {
         path: kSessionAttendance,
         builder: (context, state) {
           final sessionId = state.pathParameters['id']!;
-          return BlocProvider(
-            create: (_) =>
-                getIt<GroupAdminCubit>()..loadSessionAttendance(sessionId),
+          final session = state.extra is ScheduleSession
+              ? state.extra! as ScheduleSession
+              : null;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) =>
+                    getIt<GroupAdminCubit>()..loadSessionAttendance(sessionId),
+              ),
+              if (session?.groupId != null)
+                BlocProvider(
+                  create: (_) => getIt<GroupsStudentsCubit>()
+                    ..loadStudents(
+                      groupId: session!.groupId,
+                      status: StudentMembershipStatus.active,
+                    ),
+                ),
+            ],
             child: SessionAttendanceScreen(
               sessionId: sessionId,
-              groupName: state.extra is String ? state.extra! as String : null,
+              groupName: session?.groupName,
+              groupId: session?.groupId,
+              sessionEndTime: session?.endTime,
+              isCancelled: session?.isCancelled ?? false,
             ),
           );
         },
@@ -490,22 +571,7 @@ abstract class AppRouter {
     if (sessionStatus == SessionStatus.invalid) {
       if (location == kSplash) return kLogin;
       final flow = state.uri.queryParameters['flow'];
-      if (_isRoleHome(location) ||
-          location == kSessions ||
-          location == kTeacherRequestScanner ||
-          location == kPasswordSettings ||
-          location == kWorkspaceSettings ||
-          location == kAssistantTeam ||
-          location == kAttendanceSettings ||
-          location == kCenters ||
-          location.startsWith('/directory') ||
-          location == kEnrollmentRequests ||
-          location == kMyEnrollments ||
-          location == kGroupAdminAttendance ||
-          location.startsWith('/attendance/sessions/') ||
-          location.startsWith('/schedule/sessions/') ||
-          location.startsWith('/workspace/groups') ||
-          location.startsWith('/workspace/students/') ||
+      if (_requiresAuthentication(location) ||
           (location == kOnboarding && _isProtectedOnboardingFlow(flow))) {
         return _loginLocation(state.uri.toString());
       }
@@ -528,12 +594,22 @@ abstract class AppRouter {
       return _onboardingLocation(requiredFlow);
     }
 
-    if (location == kTeacherRequestScanner && !session.isTenantOwner) {
+    if (_ownerOnlyRoutes.contains(location) && !session.isTenantOwner) {
+      return _roleHomeLocation(session);
+    }
+    if (location == kAdministrationFinance && !session.isAdministrator) {
       return _roleHomeLocation(session);
     }
     if (location == kEnrollmentRequests &&
         !session.isTenantOwner &&
         !session.isTenantStaff) {
+      return _roleHomeLocation(session);
+    }
+    if (location == kCompensationReview &&
+        !session.canAccessTenantStaffOperations) {
+      return _roleHomeLocation(session);
+    }
+    if (location.startsWith('/student/payments/') && !session.isTenantStudent) {
       return _roleHomeLocation(session);
     }
     if (location == kMyEnrollments && !session.isTenantStudent) {
@@ -543,11 +619,11 @@ abstract class AppRouter {
       return _roleHomeLocation(session);
     }
     if (location.startsWith('/attendance/sessions/') &&
-        !session.canUseTeacherOnlyEndpoints) {
+        !session.canAccessTenantStaffOperations) {
       return _roleHomeLocation(session);
     }
     if (location.startsWith('/schedule/sessions/') &&
-        !session.canUseTeacherOnlyEndpoints) {
+        !session.canAccessTenantStaffOperations) {
       return _roleHomeLocation(session);
     }
     if (location == kGroupAdminRequests && !session.isTenantOwner) {
@@ -583,14 +659,17 @@ abstract class AppRouter {
     if (location == kGroupCreate && !session.isTenantOwner) {
       return _roleHomeLocation(session);
     }
-    if ((location == kCenterCreate || location.endsWith('/edit')) &&
-        !session.canUseTeacherOnlyEndpoints) {
-      return location == kCenterCreate ? kCenters : _roleHomeLocation(session);
+    if (location == kCenterCreate && !session.canUseTeacherOnlyEndpoints) {
+      return kCenters;
     }
     if (location.startsWith('/workspace/centers/') &&
-        location.endsWith('/edit') &&
-        state.extra is! CenterProfile) {
-      return kCenters;
+        location.endsWith('/edit')) {
+      final center = state.extra;
+      if (!session.isTenantOwner ||
+          center is! CenterProfile ||
+          !center.isOwner) {
+        return kCenters;
+      }
     }
 
     if (location == kOnboarding) {
@@ -615,6 +694,51 @@ abstract class AppRouter {
       location == kAssistantHome ||
       location == kTeacherDashboard ||
       location == kAdministratorHome;
+
+  static const _ownerOnlyRoutes = <String>{
+    kTeacherRequestScanner,
+    kTeacherProfile,
+    kWorkspaceSettings,
+    kAssistantTeam,
+    kAttendanceSettings,
+    kGroupAdminRequests,
+    kAuditLog,
+    kReceiptApprovals,
+    kInstaPaySettings,
+    kTeacherFinance,
+  };
+
+  static bool _requiresAuthentication(String location) =>
+      _isRoleHome(location) ||
+      const <String>{
+        kSessions,
+        kTeacherRequestScanner,
+        kPasswordSettings,
+        kWorkspaceSettings,
+        kTeacherProfile,
+        kAssistantTeam,
+        kAttendanceSettings,
+        kCenters,
+        kDirectory,
+        kGroupAdminRequests,
+        kGroupAdminAttendance,
+        kEnrollmentRequests,
+        kMyEnrollments,
+        kCompensationReview,
+        kReceiptApprovals,
+        kInstaPaySettings,
+        kTeacherFinance,
+        kAdministrationFinance,
+        kNotifications,
+        kAuditLog,
+      }.contains(location) ||
+      location.startsWith('/student/payments/') ||
+      location.startsWith('/directory/') ||
+      location.startsWith('/attendance/sessions/') ||
+      location.startsWith('/schedule/sessions/') ||
+      location.startsWith('/workspace/groups/') ||
+      location.startsWith('/workspace/students/') ||
+      location.startsWith('/workspace/centers/');
 
   static bool _isProtectedOnboardingFlow(String? flow) =>
       flow == 'password' ||
