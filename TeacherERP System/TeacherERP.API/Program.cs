@@ -85,6 +85,7 @@ if (!isTesting)
 
     builder.Services.AddHangfireServer(); // لتشغيل الـ Background Server
     healthChecks.AddCheck<HangfireWorkerHealthCheck>("hangfire-worker", failureStatus: HealthStatus.Unhealthy, tags: new[] { "ready", "components" }, timeout: TimeSpan.FromSeconds(5));
+    builder.Services.AddScoped<IPushNotificationScheduler, HangfirePushNotificationScheduler>();
 }
 
 // Global Exception Handler
@@ -168,8 +169,6 @@ using (var scope = app.Services.CreateScope())
 
 if (!isTesting)
 {
-    builder.Services.AddScoped<IPushNotificationScheduler, HangfirePushNotificationScheduler>();
-
     // Hangfire يزيل تلقائياً المهام الناجحة/المحذوفة المنتهية؛ نحتفظ بالفاشلة لمراجعتها ولا نحذف جداول Hangfire يدوياً.
     // مهمة دورية يومياً (3 صباحاً UTC) لحذف جلسات الدخول المنتهية منذ أكثر من 30 يوم
     app.Services.GetRequiredService<IRecurringJobManager>()
