@@ -23,12 +23,20 @@ public sealed class AttendanceFlowIntegrationTests : IClassFixture<CustomWebAppl
         bool withSession = true,
         bool withMembership = true,
         bool autoRegister = true,
-        MembershipStatus? memberStatus = null)
+        MembershipStatus? memberStatus = null,
+        decimal? perSessionPrice = null,
+        decimal? monthlyPrice = null)
     {
         ScanScenario? scenario = null;
         await _factory.SeedAsync(async db =>
         {
             var teacher = await TestData.CreateTeacherAsync(db);
+            if (perSessionPrice is not null || monthlyPrice is not null)
+            {
+                var group = await db.Groups.IgnoreQueryFilters()
+                    .SingleAsync(g => g.Id == teacher.GroupId);
+                group.UpdatePricing(perSessionPrice, monthlyPrice);
+            }
             var studentId = await TestData.AddStudentAsync(
                 db, teacher.TenantId, withMembership ? teacher.GroupId : null, withMembership);
             var student = await db.Users.IgnoreQueryFilters().SingleAsync(u => u.Id == studentId);
@@ -252,6 +260,61 @@ public sealed class AttendanceFlowIntegrationTests : IClassFixture<CustomWebAppl
         Assert.True(await _factory.QueryAsync(db => db.AttendanceRecords.IgnoreQueryFilters()
             .AnyAsync(a => a.SessionId == s.SessionId && a.StudentId == s.StudentId
                            && a.Status == AttendanceStatus.Present && a.ScannedVia == ScanMethod.SelfScan)));
+    }
+
+    [Fact]
+    public async Task SelfScan_RequiresSessionPaymentBeforeCreatingAttendance()
+    {
+        var scenario = await SeedScanAsync(perSessionPrice: 50m, monthlyPrice: 500m);
+        using var client = StudentClient(scenario);
+
+        var response = await client.PostAsJsonAsync("/api/Attendance/scan", ScanBody(scenario));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Attendance.PaymentRequired", await ErrorCodeAsync(response));
+        Assert.False(await _factory.QueryAsync(db => db.AttendanceRecords.IgnoreQueryFilters()
+            .AnyAsync(record => record.SessionId == scenario.SessionId
+                && record.StudentId == scenario.StudentId)));
+    }
+
+    [Fact]
+    public async Task CashSessionPayment_IsIdempotentAndUnlocksAttendance()
+    {
+        var scenario = await SeedScanAsync(perSessionPrice: 50m, monthlyPrice: 500m);
+        const string idempotencyKey = "qr-cash-payment-retry-001";
+        var owner = _factory.CreateClientFor(scenario.Teacher.OwnerId, scenario.Teacher.TenantId);
+        var body = new
+        {
+            studentId = scenario.StudentId,
+            sessionId = scenario.SessionId,
+            paymentType = "PerSession",
+            amount = 50m,
+            method = "Cash",
+            idempotencyKey
+        };
+
+        var firstPayment = await owner.PostAsJsonAsync("/api/Finance/cash-payments", body);
+        var retryPayment = await owner.PostAsJsonAsync("/api/Finance/cash-payments", body);
+        Assert.Equal(HttpStatusCode.OK, firstPayment.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, retryPayment.StatusCode);
+        using var firstJson = JsonDocument.Parse(await firstPayment.Content.ReadAsStringAsync());
+        using var retryJson = JsonDocument.Parse(await retryPayment.Content.ReadAsStringAsync());
+        Assert.Equal(
+            firstJson.RootElement.GetProperty("transactionId").GetGuid(),
+            retryJson.RootElement.GetProperty("transactionId").GetGuid());
+
+        var attendance = await StudentClient(scenario)
+            .PostAsJsonAsync("/api/Attendance/scan", ScanBody(scenario));
+
+        Assert.Equal(HttpStatusCode.OK, attendance.StatusCode);
+        Assert.Equal(1, await _factory.QueryAsync(db => db.Transactions.IgnoreQueryFilters()
+            .CountAsync(transaction => transaction.TenantId == scenario.Teacher.TenantId
+                && transaction.StudentId == scenario.StudentId
+                && transaction.IdempotencyKey == idempotencyKey)));
+        Assert.True(await _factory.QueryAsync(db => db.AttendanceRecords.IgnoreQueryFilters()
+            .AnyAsync(record => record.SessionId == scenario.SessionId
+                && record.StudentId == scenario.StudentId
+                && record.Status == AttendanceStatus.Present)));
     }
 
     [Fact]

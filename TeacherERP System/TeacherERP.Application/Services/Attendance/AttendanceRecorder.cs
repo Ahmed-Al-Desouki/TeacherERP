@@ -129,6 +129,34 @@ namespace TeacherERP.Application.Attendance
                     new AttendanceResultDto(AttendanceOutcome.AlreadyRecorded, session.SessionId, session.GroupName, existing.Status, request.StudentId, existing.Id));
             }
 
+            Guid? compensates = null;
+            if (active is not null && !isOwnGroup)
+            {
+                compensates = await _attendanceRepository.FindCompensableSessionAsync(
+                    request.TenantId, active.GroupId, request.StudentId, now,
+                    AttendancePolicy.CompensationWindowDays, cancellationToken);
+            }
+
+            if (request.RequireSuccessfulPayment && compensates is null)
+            {
+                var coverage = await _financialLedger.GetAttendanceCoverageAsync(
+                    request.TenantId, request.StudentId, session.SessionId, cancellationToken);
+                if (coverage.IsFailure)
+                {
+                    return Reject(request, coverage.Error, session.GroupId, session.SessionId);
+                }
+
+                if (!coverage.Value!.IsCovered)
+                {
+                    var paymentError = coverage.Value.HasPendingPayment
+                        ? AttendanceErrors.PaymentPending
+                        : coverage.Value.Status == AttendancePaymentCoverageStatus.PartialPayment
+                            ? AttendanceErrors.PaymentPartial
+                            : AttendanceErrors.PaymentRequired;
+                    return Reject(request, paymentError, session.GroupId, session.SessionId);
+                }
+            }
+
             var student = await _userRepository.GetByIdAsync(request.StudentId, cancellationToken);
             var studentName = student?.FullName ?? "A student";
 
@@ -177,13 +205,10 @@ namespace TeacherERP.Application.Attendance
 
             // 5) حضور عادي لمجموعته، أو تعويض لو الحصة لمجموعة أخرى عند نفس المدرس (معلّق، أو معتمد فوراً لمسح الأدمن المفعّل له ذلك)
             var status = AttendanceStatus.Present;
-            Guid? compensates = null;
 
             if (active is not null && !isOwnGroup)
             {
                 status = request.AutoApproveCompensation ? AttendanceStatus.Present : AttendanceStatus.PendingCompensation;
-                compensates = await _attendanceRepository.FindCompensableSessionAsync(
-                    request.TenantId, active.GroupId, request.StudentId, now, AttendancePolicy.CompensationWindowDays, cancellationToken);
             }
 
             var record = AttendanceRecord.RecordPresence(

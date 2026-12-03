@@ -128,7 +128,7 @@ namespace TeacherERP.API.Security
                 ? await _tenantRepository.GetAssistantCenterIdsAsync(membership.TenantId, userId, cancellationToken)
                 : Array.Empty<Guid>();
             _currentTenant.Set(new TenantContext(membership.TenantId, membership.Role, membership.MemberStatus,
-                userId, allowedCenterIds));
+                userId, allowedCenterIds, membership.HasFinancialDelegation));
             return null;
         }
     }

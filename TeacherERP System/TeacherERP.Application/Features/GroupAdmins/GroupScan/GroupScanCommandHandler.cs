@@ -91,7 +91,8 @@ namespace TeacherERP.Application.Features.GroupAdmins.GroupScan
                     tenant.TenantId, studentId.Value, ScanMethod.AdminScan, request.Latitude, request.Longitude,
                     RecordedByUserId: adminId, PreferredGroupId: group.Value,
                     EnforceGeofence: true, RegisterImmediately: autoApprove,
-                    RestrictToGroupId: group.Value, AutoApproveCompensation: autoApprove),
+                    RestrictToGroupId: group.Value, AutoApproveCompensation: autoApprove,
+                    RequireSuccessfulPayment: true),
                 cancellationToken);
 
             // كل مسح ناجح غير مكرر للأدمن يتسجل في الـ Audit (السجل نفسه فيه RecordedByUserId كمان)

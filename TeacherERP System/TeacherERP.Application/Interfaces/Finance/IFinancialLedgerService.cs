@@ -15,8 +15,30 @@ namespace TeacherERP.Application.Interfaces
         bool HasMonthlySubscription, int SubscriptionYear, int SubscriptionMonth,
         bool CanPrepayPerSession = false);
 
+    public enum AttendancePaymentCoverageStatus
+    {
+        Free,
+        SessionPayment,
+        MonthlySubscription,
+        WalletCredit,
+        PendingPayment,
+        PartialPayment,
+        Unpaid,
+        Compensation
+    }
+
+    public sealed record FinancialAttendanceCoverage(
+        bool IsCovered,
+        AttendancePaymentCoverageStatus Status,
+        decimal AmountDue,
+        decimal? PerSessionPrice,
+        decimal? MonthlyPrice,
+        bool HasPendingPayment,
+        bool CanCollectPerSession,
+        bool CanCollectMonthlySubscription);
+
     public sealed record CashPaymentRequest(Guid StudentId, Guid SessionId, PaymentType PaymentType,
-        decimal Amount, PaymentProvider Method = PaymentProvider.Cash);
+        decimal Amount, PaymentProvider Method = PaymentProvider.Cash, string? IdempotencyKey = null);
     public sealed record CashPaymentResult(Guid TransactionId, PaymentType PaymentType, decimal Amount,
         decimal RemainingDebt, bool MonthlyCoverageCreated);
     public sealed record TeacherPaymentSettingsDto(string InstaPayLink, string QrImageUrl);
@@ -25,6 +47,8 @@ namespace TeacherERP.Application.Interfaces
     public interface IFinancialLedgerService
     {
         Task<Result<FinancialPaymentOptions>> GetOptionsAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
+        Task<Result<FinancialAttendanceCoverage>> GetAttendanceCoverageAsync(Guid tenantId, Guid studentId,
+            Guid sessionId, CancellationToken cancellationToken);
         Task RecordPresentAttendanceAsync(Guid tenantId, Guid studentId, Guid sessionId, Guid? compensatesSessionId,
             CancellationToken cancellationToken);
         Task<Result<CashPaymentResult>> CollectCashAsync(Guid tenantId, Guid processorId, CashPaymentRequest request,

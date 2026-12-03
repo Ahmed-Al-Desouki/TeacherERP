@@ -1,4 +1,5 @@
 using MediatR;
+using TeacherERP.Application.Interfaces;
 using TeacherERP.Domain.Shared;
 
 namespace TeacherERP.Application.Features.Attendance.AdminScan;
@@ -21,6 +22,7 @@ public sealed record AdminScanPreviewDto(
     bool HasCompensableSession,
     bool CanConfirm,
     string? BlockReasonCode,
+    bool CanCollectCash,
     IReadOnlyList<AdminScanPreviewSessionDto> RunningSessions);
 
 public sealed record AdminScanPreviewSessionDto(
@@ -29,4 +31,5 @@ public sealed record AdminScanPreviewSessionDto(
     string GroupName,
     string CenterName,
     DateTime StartTimeUtc,
-    DateTime EndTimeUtc);
+    DateTime EndTimeUtc,
+    FinancialAttendanceCoverage PaymentCoverage);

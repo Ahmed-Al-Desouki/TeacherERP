@@ -29,7 +29,8 @@ namespace TeacherERP.Application.Interfaces
         bool RegisterImmediately,
         Guid? RestrictToGroupId,
         bool AutoApproveCompensation = false,
-        double? AccuracyMeters = null);
+        double? AccuracyMeters = null,
+        bool RequireSuccessfulPayment = false);
 
     // مصدر واحد لقواعد الحضور: اختيار الحصة، الموقع، التسجيل التلقائي، التعويض، والإشعارات
     public interface IAttendanceRecorder

@@ -27,7 +27,8 @@ public class WalkInLocationRecorderTests
     private readonly IFinancialLedgerService _financialLedger = Substitute.For<IFinancialLedgerService>();
 
     private readonly RunningSessionInfo _running = new(
-        Guid.NewGuid(), Guid.NewGuid(), "Math A", Now.AddMinutes(-5), Now.AddMinutes(55), null, null, 100);
+        Guid.NewGuid(), Guid.NewGuid(), "Math A", "Main center",
+        Now.AddMinutes(-5), Now.AddMinutes(55), null, null, 100);
 
     private AttendanceRecorder CreateRecorder()
         => new(_attendance, _enrollment, _enrollmentService, _notifications, _users, _unitOfWork,

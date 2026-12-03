@@ -627,7 +627,7 @@ Content-Type: application/json
   "amount": 100.00
 }
 
-### C2 - Collect today's session (prior debts must be settled first; excess becomes wallet credit)
+### C2 - Collect today's session fee. Older debts remain separate; use one stable key when retrying after a timeout.
 POST {{TeacherERP.API_HostAddress}}/api/Finance/cash-payments
 Authorization: Bearer {{token}}
 X-Teacher-Id: {{teacherId}}
@@ -637,7 +637,9 @@ Content-Type: application/json
   "studentId": "{{studentId}}",
   "sessionId": "{{sessionId}}",
   "paymentType": "PerSession",
-  "amount": 50.00
+  "amount": 50.00,
+  "method": "Cash",
+  "idempotencyKey": "cash-scan-student-session-001"
 }
 
 ### C2 - Buy the selected group's calendar-month subscription (includes today's session)
@@ -998,4 +1000,16 @@ Content-Type: application/json
 {
   "name": "اسم المدرس",
   "subject": "الرياضيات"
+}
+
+### تسجيل الحضور يدوياً أثناء الحصة (يتطلب تغطية دفع ناجحة؛ صحّح الحصة المنتهية بسبب)
+POST {{TeacherERP.API_HostAddress}}/api/Attendance/manual
+Authorization: Bearer {{token}}
+X-Teacher-Id: {{teacherId}}
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "sessionId": "{{sessionId}}",
+  "reason": null
 }

@@ -79,7 +79,7 @@ namespace TeacherERP.Application.Features.Attendance.ScanAttendance
                     settings.TenantId, studentId, ScanMethod.SelfScan, request.Latitude, request.Longitude,
                     RecordedByUserId: null, PreferredGroupId: request.GroupId,
                     EnforceGeofence: true, RegisterImmediately: settings.AutoRegisterOnScan, RestrictToGroupId: null,
-                    AccuracyMeters: accuracy),
+                    AccuracyMeters: accuracy, RequireSuccessfulPayment: true),
                 cancellationToken);
         }
 

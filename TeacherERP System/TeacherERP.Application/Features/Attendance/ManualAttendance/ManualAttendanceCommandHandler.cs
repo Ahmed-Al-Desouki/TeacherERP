@@ -100,7 +100,8 @@ namespace TeacherERP.Application.Features.Attendance.ManualAttendance
                         tenant.TenantId, request.StudentId, ScanMethod.ManualEntry, null, null,
                         RecordedByUserId: staffId, PreferredGroupId: session.GroupId,
                         EnforceGeofence: false, RegisterImmediately: true,
-                        RestrictToGroupId: session.GroupId),
+                        RestrictToGroupId: session.GroupId,
+                        RequireSuccessfulPayment: true),
                     cancellationToken);
             }
 

@@ -75,24 +75,71 @@ namespace TeacherERP.Tests.Unit
         }
 
         [Fact]
-        public async Task CollectCash_PerSessionRejectsWhenPreviousDebtRemains()
+        public async Task CollectCash_PerSessionPaysTodayWithoutAutomaticallySettlingOlderDebt()
         {
             var (service, repository, enrollment, _) = CreateService();
             var member = TenantMember.Create(TenantId, StudentId, TenantRole.Student);
+            var oldDebt = FinancialObligation.Create(TenantId, StudentId, GroupId, Guid.NewGuid(),
+                "Older group", new DateTime(2026, 11, 17), 25m);
+            var today = FinancialObligation.Create(TenantId, StudentId, GroupId, SessionId,
+                "Math group", new DateTime(2026, 11, 18), 50m);
             enrollment.GetMemberAsync(TenantId, StudentId, Arg.Any<CancellationToken>()).Returns(member);
             repository.GetSessionInfoAsync(TenantId, StudentId, SessionId, Arg.Any<CancellationToken>()).Returns(SessionInfo(50m));
             repository.HasPresentAttendanceAsync(TenantId, StudentId, SessionId, Arg.Any<CancellationToken>()).Returns(true);
             repository.GetOutstandingObligationsAsync(TenantId, StudentId, Arg.Any<CancellationToken>())
-                .Returns(new List<FinancialObligation>
-                {
-                    FinancialObligation.Create(TenantId, StudentId, GroupId, Guid.NewGuid(), "Older group", new DateTime(2026, 11, 17), 25m),
-                    FinancialObligation.Create(TenantId, StudentId, GroupId, SessionId, "Math group", new DateTime(2026, 11, 18), 50m)
-                });
+                .Returns(new List<FinancialObligation> { oldDebt, today });
+            repository.GetObligationAsync(TenantId, StudentId, SessionId, Arg.Any<CancellationToken>())
+                .Returns(today);
 
             var result = await service.CollectCashAsync(TenantId, Guid.NewGuid(),
                 new CashPaymentRequest(StudentId, SessionId, PaymentType.PerSession, 50m), CancellationToken.None);
 
-            Assert.Equal("Finance.PreviousDebtMustBeSettled", result.Error.Code);
+            Assert.True(result.IsSuccess);
+            Assert.Equal(0m, today.OutstandingAmount);
+            Assert.Equal(25m, oldDebt.OutstandingAmount);
+            repository.Received(1).AddPayment(Arg.Is<Transaction>(x => x.Amount == 50m));
+        }
+
+        [Fact]
+        public async Task CollectCash_RetryWithSameIdempotencyKeyReturnsExistingPayment()
+        {
+            var (service, repository, _, _) = CreateService();
+            const string key = "cash-retry-key-0001";
+            var request = new CashPaymentRequest(StudentId, SessionId, PaymentType.PerSession,
+                50m, PaymentProvider.Cash, key);
+            var payment = Transaction.CreatePayment(TenantId, StudentId, Guid.NewGuid(), 50m,
+                PaymentType.PerSession, SessionId, paymentMethod: PaymentProvider.Cash,
+                idempotencyKey: key, requestFingerprint: CashRequestFingerprint(request));
+            repository.GetPaymentByIdempotencyAsync(TenantId, StudentId, key, Arg.Any<CancellationToken>())
+                .Returns(payment);
+            repository.GetOutstandingObligationsAsync(TenantId, StudentId, Arg.Any<CancellationToken>())
+                .Returns(new List<FinancialObligation>());
+
+            var result = await service.CollectCashAsync(TenantId, Guid.NewGuid(), request, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(payment.Id, result.Value!.TransactionId);
+            repository.DidNotReceive().AddPayment(Arg.Any<Transaction>());
+        }
+
+        [Fact]
+        public async Task CollectCash_RejectsReusingIdempotencyKeyForDifferentAmount()
+        {
+            var (service, repository, _, _) = CreateService();
+            const string key = "cash-retry-key-0002";
+            var original = new CashPaymentRequest(StudentId, SessionId, PaymentType.PerSession,
+                50m, PaymentProvider.Cash, key);
+            var payment = Transaction.CreatePayment(TenantId, StudentId, Guid.NewGuid(), 50m,
+                PaymentType.PerSession, SessionId, paymentMethod: PaymentProvider.Cash,
+                idempotencyKey: key, requestFingerprint: CashRequestFingerprint(original));
+            repository.GetPaymentByIdempotencyAsync(TenantId, StudentId, key, Arg.Any<CancellationToken>())
+                .Returns(payment);
+
+            var differentRequest = original with { Amount = 55m };
+            var result = await service.CollectCashAsync(TenantId, Guid.NewGuid(),
+                differentRequest, CancellationToken.None);
+
+            Assert.Equal("Finance.IdempotencyKeyReused", result.Error.Code);
             repository.DidNotReceive().AddPayment(Arg.Any<Transaction>());
         }
 
@@ -185,5 +232,13 @@ namespace TeacherERP.Tests.Unit
 
         private static FinancialSessionInfo SessionInfo(decimal? perSession, decimal? monthly = null) =>
             new(TenantId, StudentId, GroupId, SessionId, "Math group", "UTC", DateTime.SpecifyKind(new DateTime(2026, 11, 18), DateTimeKind.Utc), perSession, monthly, Guid.Empty);
+
+        private static string CashRequestFingerprint(CashPaymentRequest request)
+        {
+            var value = string.Join("|", request.SessionId.ToString("N"), request.PaymentType,
+                request.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), request.Method);
+            return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(value)));
+        }
     }
 }

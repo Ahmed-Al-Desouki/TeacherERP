@@ -29,5 +29,8 @@ namespace TeacherERP.Application.Features.Attendance
         public static readonly Error CorrectionWindowClosed = new("Attendance.CorrectionWindowClosed", "The correction period for this session has ended.");
         public static readonly Error StudentNotInGroup = new("Attendance.StudentNotInGroup", "The student was not enrolled in this group at the time of the session.");
         public static readonly Error AlreadyHasRecord = new("Attendance.AlreadyHasRecord", "The student already has a record for this session that cannot be corrected.");
+        public static readonly Error PaymentRequired = new("Attendance.PaymentRequired", "The session must be paid before attendance can be recorded.");
+        public static readonly Error PaymentPending = new("Attendance.PaymentPending", "The payment has not been confirmed yet.");
+        public static readonly Error PaymentPartial = new("Attendance.PaymentPartial", "The session payment is incomplete.");
     }
 }

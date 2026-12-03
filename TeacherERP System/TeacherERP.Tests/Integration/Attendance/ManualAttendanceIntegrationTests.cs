@@ -44,6 +44,54 @@ public sealed class ManualAttendanceIntegrationTests : IClassFixture<CustomWebAp
     }
 
     [Fact]
+    public async Task ManualAttendance_RequiresSuccessfulPaymentAndRecordsAfterCashCollection()
+    {
+        SeededTeacher teacher = null!;
+        Guid studentId = default, sessionId = default;
+        await _factory.SeedAsync(async db =>
+        {
+            teacher = await TestData.CreateTeacherAsync(db);
+            var group = await db.Groups.IgnoreQueryFilters()
+                .SingleAsync(item => item.Id == teacher.GroupId);
+            group.UpdatePricing(50m, 500m);
+            studentId = await TestData.AddStudentAsync(db, teacher.TenantId, teacher.GroupId);
+            sessionId = await TestData.AddSessionAsync(
+                db, teacher.TenantId, teacher.GroupId, DateTime.UtcNow.AddMinutes(-5), TimeSpan.FromMinutes(45));
+        });
+
+        var client = _factory.CreateClientFor(teacher.OwnerId, teacher.TenantId);
+        var unpaid = await client.PostAsJsonAsync("/api/Attendance/manual", new
+        {
+            studentId,
+            sessionId,
+            reason = (string?)null
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, unpaid.StatusCode);
+        Assert.Equal("Attendance.PaymentRequired", await ErrorCodeAsync(unpaid));
+
+        var cashPayment = await client.PostAsJsonAsync("/api/Finance/cash-payments", new
+        {
+            studentId,
+            sessionId,
+            paymentType = "PerSession",
+            amount = 50m,
+            method = "Cash",
+            idempotencyKey = $"manual-cash-{Guid.NewGuid():N}"
+        });
+        Assert.Equal(HttpStatusCode.OK, cashPayment.StatusCode);
+
+        var recorded = await client.PostAsJsonAsync("/api/Attendance/manual", new
+        {
+            studentId,
+            sessionId,
+            reason = (string?)null
+        });
+        Assert.Equal(HttpStatusCode.OK, recorded.StatusCode);
+        var body = await recorded.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Recorded", body.GetProperty("outcome").GetString());
+    }
+
+    [Fact]
     public async Task ManualCorrection_RequiresReasonAndConvertsAnAbsenceToPresent()
     {
         SeededTeacher teacher = null!;

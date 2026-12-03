@@ -4,7 +4,8 @@ namespace TeacherERP.Application.Interfaces
 {
     // السنتر الحالي للطلب (أو الـ Job) وصفة المستخدم فيه وحالة عضويته (لتتحقق منها قواعد الحضور وغيرها)
     public record TenantContext(Guid TenantId, TenantRole Role, MembershipStatus MemberStatus,
-        Guid? UserId = null, IReadOnlyCollection<Guid>? AllowedCenterIds = null)
+        Guid? UserId = null, IReadOnlyCollection<Guid>? AllowedCenterIds = null,
+        bool HasFinancialDelegation = false)
     {
         public IReadOnlyCollection<Guid> CenterIds => AllowedCenterIds ?? Array.Empty<Guid>();
     }

@@ -52,7 +52,8 @@ namespace TeacherERP.Domain.Entities
 
         public static Transaction CreatePayment(Guid tenantId, Guid studentId, Guid adminId, decimal amount,
             PaymentType type, Guid? sessionId = null, string? receiptUrl = null,
-            PaymentProvider paymentMethod = PaymentProvider.Cash)
+            PaymentProvider paymentMethod = PaymentProvider.Cash, string? idempotencyKey = null,
+            string? requestFingerprint = null)
         {
             return new Transaction
             {
@@ -65,7 +66,9 @@ namespace TeacherERP.Domain.Entities
                 Status = receiptUrl == null ? TransactionStatus.Successful : TransactionStatus.PendingApproval,
                 RelatedSessionId = sessionId,
                 ReceiptImageUrl = receiptUrl,
-                Provider = paymentMethod
+                Provider = paymentMethod,
+                IdempotencyKey = idempotencyKey,
+                RequestFingerprint = requestFingerprint
             };
         }
 

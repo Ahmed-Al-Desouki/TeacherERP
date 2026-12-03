@@ -34,6 +34,22 @@ namespace TeacherERP.Infrastructure.Repositories
                 .SingleOrDefaultAsync(cancellationToken);
         }
 
+        public Task<FinancialSessionInfo?> GetSessionInfoForAttendanceAsync(
+            Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken)
+        {
+            var assistantScope = _currentTenant.Current?.Role == TenantRole.Assistant;
+            var allowedCenterIds = _currentTenant.Current?.CenterIds.ToArray() ?? Array.Empty<Guid>();
+            return (from s in _context.Sessions.IgnoreQueryFilters().AsNoTracking()
+                    join g in _context.Groups.IgnoreQueryFilters().AsNoTracking()
+                        on new { s.TenantId, s.GroupId } equals new { g.TenantId, GroupId = g.Id }
+                    where s.Id == sessionId && s.TenantId == tenantId && !s.IsCancelled
+                        && (!assistantScope || allowedCenterIds.Contains(g.CenterId))
+                    select new FinancialSessionInfo(s.TenantId, studentId, s.GroupId, s.Id,
+                        g.Name, _context.Tenants.Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).First(),
+                        s.StartTime, g.PerSessionPrice, g.MonthlyPrice, g.CenterId, s.EndTime))
+                .SingleOrDefaultAsync(cancellationToken);
+        }
+
         public Task<bool> HasPresentAttendanceAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken) =>
             _context.AttendanceRecords.IgnoreQueryFilters().AnyAsync(x => x.TenantId == tenantId && x.StudentId == studentId && x.SessionId == sessionId
                 && x.Status == AttendanceStatus.Present, cancellationToken);
@@ -47,6 +63,15 @@ namespace TeacherERP.Infrastructure.Repositories
                 && x.Status == TransactionStatus.Successful)
                 .OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
                 .FirstOrDefaultAsync(cancellationToken);
+
+        public async Task<decimal> GetSuccessfulPerSessionPaymentTotalAsync(
+            Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken) =>
+            await _context.Transactions.IgnoreQueryFilters()
+                .Where(x => x.TenantId == tenantId && x.StudentId == studentId
+                    && x.Type == PaymentType.PerSession && x.RelatedSessionId == sessionId
+                    && (x.Status == TransactionStatus.Successful
+                        || x.Status == TransactionStatus.PartiallyRefunded))
+                .SumAsync(x => (decimal?)(x.Amount - x.ProviderRefundedAmount), cancellationToken) ?? 0m;
 
         public Task<bool> HasRecordedPerSessionPaymentAsync(
             Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken) =>
@@ -179,6 +204,11 @@ namespace TeacherERP.Infrastructure.Repositories
             _context.Transactions.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.TenantId == tenantId
                 && x.StudentId == studentId && x.Provider == PaymentProvider.Paymob
                 && x.IdempotencyKey == idempotencyKey, cancellationToken);
+
+        public Task<Transaction?> GetPaymentByIdempotencyAsync(Guid tenantId, Guid studentId,
+            string idempotencyKey, CancellationToken cancellationToken) =>
+            _context.Transactions.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.TenantId == tenantId
+                && x.StudentId == studentId && x.IdempotencyKey == idempotencyKey, cancellationToken);
 
         public Task<Transaction?> GetPaymobPaymentForCallbackAsync(string? specialReference,
             string? providerOrderId, CancellationToken cancellationToken)

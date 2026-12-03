@@ -46,8 +46,10 @@ namespace TeacherERP.Application.Interfaces
     public interface IFinancialLedgerRepository
     {
         Task<FinancialSessionInfo?> GetSessionInfoAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
+        Task<FinancialSessionInfo?> GetSessionInfoForAttendanceAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
         Task<bool> HasPresentAttendanceAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
         Task<Transaction?> GetSuccessfulPerSessionPaymentAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
+        Task<decimal> GetSuccessfulPerSessionPaymentTotalAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
         Task<bool> HasRecordedPerSessionPaymentAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
         Task<List<FinancialObligation>> GetOutstandingObligationsAsync(Guid tenantId, Guid studentId, CancellationToken cancellationToken);
         Task<FinancialObligation?> GetObligationAsync(Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken);
@@ -66,6 +68,8 @@ namespace TeacherERP.Application.Interfaces
             Guid tenantId, PageRequest page, CancellationToken cancellationToken);
 
         Task<Transaction?> GetPaymobPaymentByIdempotencyAsync(Guid tenantId, Guid studentId,
+            string idempotencyKey, CancellationToken cancellationToken);
+        Task<Transaction?> GetPaymentByIdempotencyAsync(Guid tenantId, Guid studentId,
             string idempotencyKey, CancellationToken cancellationToken);
         Task<Transaction?> GetPaymobPaymentForCallbackAsync(string? specialReference,
             string? providerOrderId, CancellationToken cancellationToken);

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1760" viewBox="0 0 1440 1760" role="img" aria-labelledby="title desc">
+  <title id="title">تصور صفحة مسح الحضور بالثيم الفاتح وبطاقة بالحجم الحالي</title>
+  <desc id="desc">يحافظ على ترتيب صفحة المسح الحالية وحجم بطاقة الطالب، ويضيف بيانات الحصة وحالة الدفع ومصدر التغطية، مع أمثلة لاختلاف الصلاحيات.</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B192C"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0F766E"/><stop offset="1" stop-color="#115E59"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0B192C" flood-opacity=".10"/></filter>
+    <style>
+      text { font-family: "Segoe UI", "Noto Sans Arabic", Arial, sans-serif; fill: #0B192C; }
+      .ar { direction: rtl; unicode-bidi: plaintext; text-anchor: end; }
+      .muted { fill: #64748B; }
+      .line { stroke: #E2E8F0; stroke-width: 1.5; }
+      .card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1440" height="1760" fill="#F8FAFC"/>
+  <rect width="1440" height="190" fill="url(#hero)"/>
+  <text x="1370" y="58" class="ar" font-size="18" fill="#99F6E4" font-weight="700">تصور معدل على صورتك</text>
+  <text x="1370" y="112" class="ar" font-size="34" fill="#FFFFFF" font-weight="700">نفس صفحة المسح · نفس حجم البطاقة</text>
+  <text x="1370" y="154" class="ar" font-size="17" fill="#CBD5E1">الثيم العادي الفاتح؛ أضفنا معلومات الدفع والحصة داخل البطاقة نفسها.</text>
+
+  <!-- Main app screen -->
+  <g transform="translate(55 220)">
+    <rect width="585" height="1475" rx="38" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="14" y="14" width="557" height="1447" rx="29" fill="#F8FAFC"/>
+    <rect x="237" y="25" width="110" height="7" rx="4" fill="#CBD5E1"/>
+    <text x="530" y="85" class="ar" font-size="25" font-weight="700">تسجيل الحضور بالمسح</text>
+    <text x="530" y="119" class="ar muted" font-size="15">امسح رمز QR الموجود على بطاقة الطالب لتسجيل حضوره في الحصة الجارية.</text>
+
+    <!-- camera panel, matching existing position -->
+    <rect x="40" y="150" width="505" height="410" rx="28" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="59" y="169" width="467" height="372" rx="22" fill="#D9E4EC"/>
+    <path d="M175 248v-27h48M398 248v-27h-48M175 454v27h48M398 454v27h-48" fill="none" stroke="#60A5FA" stroke-width="6" stroke-linecap="round"/>
+    <rect x="232" y="317" width="110" height="110" rx="18" fill="#FFFFFF" opacity=".92"/>
+    <g fill="#1E3A8A"><rect x="246" y="331" width="28" height="28"/><rect x="253" y="338" width="14" height="14" fill="#fff"/><rect x="300" y="331" width="28" height="28"/><rect x="307" y="338" width="14" height="14" fill="#fff"/><rect x="246" y="385" width="28" height="28"/><rect x="253" y="392" width="14" height="14" fill="#fff"/><path d="M282 333h9v9h-9zm10 14h9v9h-9zm-10 12h9v9h-9zm20 0h9v9h-9zm-20 13h9v9h-9zm10 11h9v9h-9zm20 10h9v9h-9z"/></g>
+    <rect x="78" y="495" width="429" height="31" rx="15" fill="#FFFFFF" opacity=".9"/>
+    <text x="490" y="516" class="ar" font-size="12" fill="#334155">الكاميرا جاهزة · الحصة: رياضيات ١٢:٠٠ م</text>
+
+    <!-- same-size student card -->
+    <rect x="40" y="580" width="505" height="500" rx="27" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" filter="url(#shadow)"/>
+    <circle cx="474" cy="641" r="42" fill="#DBEAFE"/><text x="474" y="651" text-anchor="middle" font-size="27" fill="#1E3A8A" font-weight="700">م</text>
+    <text x="412" y="624" class="ar" font-size="22" font-weight="700">مريم أحمد</text>
+    <text x="412" y="653" class="ar muted" font-size="14">رقم الطالب · 74f5084e</text>
+    <rect x="286" y="674" width="198" height="38" rx="19" fill="#DCFCE7"/><text x="468" y="699" class="ar" font-size="13" fill="#166534" font-weight="700">العضوية: نشطة ✓</text>
+    <text x="520" y="749" class="ar muted" font-size="13">الغياب المتتالي</text><text x="290" y="749" class="ar" font-size="14" font-weight="700">١ حصة</text>
+    <line x1="65" y1="774" x2="520" y2="774" class="line"/>
+    <text x="520" y="805" class="ar" font-size="14" font-weight="700">الحصة الحالية</text>
+    <text x="520" y="832" class="ar muted" font-size="13">رياضيات · مجموعة أحمد · ٣ ديسمبر، ١٢:٠٠ م</text>
+    <rect x="66" y="850" width="451" height="73" rx="17" fill="#DCFCE7"/>
+    <circle cx="485" cy="886" r="14" fill="#BBF7D0"/><text x="485" y="892" text-anchor="middle" font-size="14" fill="#166534" font-weight="700">✓</text>
+    <text x="458" y="879" class="ar" font-size="14" fill="#166534" font-weight="700">الدفع: مدفوع</text>
+    <text x="458" y="902" class="ar" font-size="12" fill="#166534">ثمن الحصة · ٥٠٫٠٠ ج.م</text>
+    <rect x="66" y="937" width="451" height="55" rx="15" fill="#EFF6FF"/>
+    <text x="494" y="971" class="ar" font-size="13" fill="#1E3A8A" font-weight="700">جاهز لتسجيل الحضور</text>
+    <rect x="300" y="1010" width="217" height="48" rx="15" fill="url(#teal)"/><text x="408" y="1041" text-anchor="middle" font-size="14" fill="#FFFFFF" font-weight="700">قبول الحضور ✓</text>
+    <rect x="66" y="1010" width="217" height="48" rx="15" fill="#FFFFFF" stroke="#CBD5E1"/><text x="174" y="1041" text-anchor="middle" font-size="14" fill="#B91C1C" font-weight="700">رفض التسجيل ×</text>
+
+    <!-- manual entry kept below -->
+    <rect x="40" y="1100" width="505" height="190" rx="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <text x="515" y="1145" class="ar" font-size="19" font-weight="700">أو أدخل رمز بطاقة الطالب يدويًا</text>
+    <rect x="66" y="1165" width="451" height="54" rx="15" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="494" y="1199" class="ar muted" font-size="14">رمز الطالب</text>
+    <rect x="66" y="1232" width="451" height="42" rx="14" fill="#EFF6FF"/><text x="291" y="1259" text-anchor="middle" font-size="13" fill="#1E3A8A" font-weight="700">بحث عن الطالب</text>
+
+    <rect x="14" y="1320" width="557" height="124" rx="0" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="518" y="1371" class="ar muted" font-size="14">⌂</text><text x="518" y="1404" class="ar muted" font-size="11">الرئيسية</text>
+    <text x="410" y="1371" class="ar muted" font-size="14">▦</text><text x="410" y="1404" class="ar muted" font-size="11">الجدول</text>
+    <rect x="237" y="1334" width="111" height="89" rx="22" fill="url(#teal)"/><text x="292" y="1370" text-anchor="middle" font-size="22" fill="#FFFFFF">▦</text><text x="292" y="1399" text-anchor="middle" font-size="12" fill="#FFFFFF" font-weight="700">الحضور</text>
+    <text x="170" y="1371" class="ar muted" font-size="14">♙</text><text x="170" y="1404" class="ar muted" font-size="11">الطلاب</text>
+    <text x="60" y="1371" class="ar muted" font-size="14">•••</text><text x="60" y="1404" class="ar muted" font-size="11">المزيد</text>
+  </g>
+
+  <!-- variants beside the base layout -->
+  <g transform="translate(700 220)">
+    <rect width="685" height="470" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" filter="url(#shadow)"/>
+    <text x="645" y="47" class="ar" font-size="21" font-weight="700">نفس البطاقة، وتتغير بيانات حالتها فقط</text>
+    <text x="645" y="76" class="ar muted" font-size="14">لا نضيف كروت طويلة جديدة؛ نحدّث منطقة حالة الدفع وأزرارها.</text>
+    <!-- paid subscription -->
+    <rect x="28" y="105" width="629" height="94" rx="18" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <circle cx="615" cy="151" r="23" fill="#DBEAFE"/><text x="615" y="157" text-anchor="middle" font-size="14" fill="#1E3A8A" font-weight="700">ع</text>
+    <text x="578" y="141" class="ar" font-size="15" font-weight="700">عمر خالد · الحصة الحالية</text><text x="578" y="166" class="ar muted" font-size="12">العضوية نشطة · الغياب المتتالي: ٠</text>
+    <rect x="60" y="125" width="232" height="48" rx="14" fill="#CCFBF1"/><text x="276" y="146" class="ar" font-size="12" fill="#115E59" font-weight="700">الدفع: مغطى باشتراك ديسمبر</text><text x="276" y="164" class="ar" font-size="10" fill="#115E59">قبول الحضور متاح</text>
+    <!-- unpaid / no financial permission -->
+    <rect x="28" y="216" width="629" height="102" rx="18" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <circle cx="615" cy="267" r="23" fill="#DBEAFE"/><text x="615" y="273" text-anchor="middle" font-size="14" fill="#1E3A8A" font-weight="700">س</text>
+    <text x="578" y="254" class="ar" font-size="15" font-weight="700">سلمى محمود · الحصة الحالية</text><text x="578" y="278" class="ar muted" font-size="12">العضوية نشطة · الغياب المتتالي: ١</text>
+    <rect x="60" y="235" width="232" height="52" rx="14" fill="#FEF3C7"/><text x="276" y="257" class="ar" font-size="12" fill="#92400E" font-weight="700">الدفع: غير مدفوع · ٥٠ ج.م</text><text x="276" y="278" class="ar" font-size="10" fill="#92400E">الحضور غير مسجل</text>
+    <text x="646" y="305" class="ar" font-size="11" fill="#64748B">طالب مسؤول مجموعة أو مساعد غير مفوض: لا يظهر زر التحصيل.</text>
+    <!-- awaiting receipt -->
+    <rect x="28" y="335" width="629" height="102" rx="18" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <circle cx="615" cy="386" r="23" fill="#DBEAFE"/><text x="615" y="392" text-anchor="middle" font-size="14" fill="#1E3A8A" font-weight="700">ي</text>
+    <text x="578" y="373" class="ar" font-size="15" font-weight="700">يوسف علي · الحصة الحالية</text><text x="578" y="397" class="ar muted" font-size="12">العضوية نشطة · الغياب المتتالي: ٠</text>
+    <rect x="60" y="354" width="232" height="52" rx="14" fill="#FFF7ED"/><text x="276" y="376" class="ar" font-size="12" fill="#9A3412" font-weight="700">إيصال قيد المراجعة</text><text x="276" y="397" class="ar" font-size="10" fill="#9A3412">لا حضور حتى تأكيد الدفع</text>
+  </g>
+
+  <g transform="translate(700 720)">
+    <rect width="685" height="474" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" filter="url(#shadow)"/>
+    <text x="645" y="47" class="ar" font-size="21" font-weight="700">لو الموظف مخوّل ماليًا</text>
+    <text x="645" y="76" class="ar muted" font-size="14">زر واحد إضافي داخل نفس البطاقة؛ لا يغيّر حجمها.</text>
+    <rect x="28" y="104" width="629" height="228" rx="20" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <circle cx="615" cy="148" r="23" fill="#DBEAFE"/><text x="615" y="154" text-anchor="middle" font-size="14" fill="#1E3A8A" font-weight="700">س</text>
+    <text x="578" y="136" class="ar" font-size="15" font-weight="700">سلمى محمود · الحصة الحالية</text><text x="578" y="160" class="ar muted" font-size="12">العضوية نشطة · الغياب المتتالي: ١</text>
+    <rect x="60" y="179" width="564" height="54" rx="15" fill="#FEF3C7"/><text x="605" y="202" class="ar" font-size="13" fill="#92400E" font-weight="700">الدفع غير مكتمل · المستحق ٥٠٫٠٠ ج.م</text><text x="605" y="222" class="ar" font-size="11" fill="#92400E">الحضور لا يُسجل إلا بعد تأكيد استلام كامل المبلغ</text>
+    <rect x="347" y="251" width="277" height="54" rx="15" fill="url(#teal)"/><text x="486" y="284" text-anchor="middle" font-size="13" fill="#FFFFFF" font-weight="700">استلام كاش وتسجيل الحضور</text>
+    <rect x="60" y="251" width="277" height="54" rx="15" fill="#FFFFFF" stroke="#CBD5E1"/><text x="198" y="284" text-anchor="middle" font-size="13" fill="#B91C1C" font-weight="700">رفض التسجيل</text>
+    <rect x="28" y="355" width="629" height="84" rx="18" fill="#EFF6FF"/><text x="625" y="386" class="ar" font-size="13" fill="#1E3A8A" font-weight="700">الاشتراك الشهري</text><text x="625" y="410" class="ar" font-size="12" fill="#475569">يظهر كخيار عند أهلية الطالب فقط، ثم تأكيد المبلغ المستلم.</text>
+  </g>
+
+  <g transform="translate(700 1224)">
+    <rect width="685" height="471" rx="28" fill="#0B192C"/>
+    <text x="645" y="48" class="ar" font-size="21" fill="#FFFFFF" font-weight="700">المعلومات التي تبقى داخل البطاقة</text>
+    <text x="645" y="94" class="ar" font-size="15" fill="#CBD5E1">• اسم الطالب وصورته وحالة العضوية.</text>
+    <text x="645" y="134" class="ar" font-size="15" fill="#CBD5E1">• الحصة الحالية: المادة والمجموعة والموعد.</text>
+    <text x="645" y="174" class="ar" font-size="15" fill="#CBD5E1">• حالة التغطية ومصدرها: حصة، اشتراك، أو مستحق.</text>
+    <text x="645" y="214" class="ar" font-size="15" fill="#CBD5E1">• عدد مرات الغياب المتتالي وحالة تسجيل الحضور.</text>
+    <text x="645" y="254" class="ar" font-size="15" fill="#CBD5E1">• أزرار الإجراء حسب صلاحية الدور.</text>
+    <line x1="38" y1="286" x2="647" y2="286" stroke="#334155" stroke-width="1.5"/>
+    <text x="645" y="329" class="ar" font-size="14" fill="#99F6E4" font-weight="700">التغيير محدود:</text>
+    <text x="645" y="366" class="ar" font-size="13" fill="#CBD5E1">نحتفظ بالكاميرا أعلى الصفحة، بطاقة الطالب بالحجم الحالي،</text>
+    <text x="645" y="393" class="ar" font-size="13" fill="#CBD5E1">الإدخال اليدوي أسفلها، وشريط التنقل كما هو.</text>
+    <text x="645" y="441" class="ar" font-size="12" fill="#94A3B8">الاختلاف الظاهر هنا هو الثيم الفاتح العادي، لا الدارك مود.</text>
+  </g>
+</svg>

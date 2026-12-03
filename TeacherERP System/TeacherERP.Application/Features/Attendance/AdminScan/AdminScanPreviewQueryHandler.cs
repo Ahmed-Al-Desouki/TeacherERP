@@ -17,6 +17,7 @@ public sealed class AdminScanPreviewQueryHandler
     private readonly IAttendanceRepository _attendance;
     private readonly IEnrollmentRepository _enrollment;
     private readonly IUserRepository _users;
+    private readonly IFinancialLedgerService _financialLedger;
     private readonly TimeProvider _timeProvider;
 
     public AdminScanPreviewQueryHandler(
@@ -25,6 +26,7 @@ public sealed class AdminScanPreviewQueryHandler
         IAttendanceRepository attendance,
         IEnrollmentRepository enrollment,
         IUserRepository users,
+        IFinancialLedgerService financialLedger,
         TimeProvider timeProvider)
     {
         _currentUser = currentUser;
@@ -32,6 +34,7 @@ public sealed class AdminScanPreviewQueryHandler
         _attendance = attendance;
         _enrollment = enrollment;
         _users = users;
+        _financialLedger = financialLedger;
         _timeProvider = timeProvider;
     }
 
@@ -66,6 +69,16 @@ public sealed class AdminScanPreviewQueryHandler
         var running = await _attendance.GetRunningSessionsAsync(
             tenant.TenantId, now, AttendancePolicy.EarlyCheckInMinutes, null,
             cancellationToken);
+        var canCollectCash = tenant.Role == TenantRole.Owner || tenant.HasFinancialDelegation;
+        var paymentCoverageBySession = new Dictionary<Guid, FinancialAttendanceCoverage>();
+        foreach (var session in running)
+        {
+            var coverage = await _financialLedger.GetAttendanceCoverageAsync(
+                tenant.TenantId, studentId.Value, session.SessionId, cancellationToken);
+            if (coverage.IsFailure)
+                return Result<AdminScanPreviewDto>.Failure(coverage.Error);
+            paymentCoverageBySession[session.SessionId] = coverage.Value!;
+        }
 
         var suggestedGroupId = request.GroupId;
         if (suggestedGroupId is null && activeEnrollment is not null &&
@@ -102,6 +115,21 @@ public sealed class AdminScanPreviewQueryHandler
                 AttendancePolicy.CompensationWindowDays, cancellationToken) is not null;
         }
 
+        var selectedCoverage = selectedSession is null
+            ? null
+            : paymentCoverageBySession[selectedSession.SessionId];
+        if (selectedCoverage is not null && hasCompensableSession)
+        {
+            selectedCoverage = selectedCoverage with
+            {
+                IsCovered = true,
+                Status = AttendancePaymentCoverageStatus.Compensation,
+                AmountDue = 0m,
+                CanCollectPerSession = false,
+                CanCollectMonthlySubscription = false
+            };
+        }
+
         var blockReason = member?.Status switch
         {
             MembershipStatus.Blacklisted => EnrollmentErrors.NotAllowed.Code,
@@ -109,6 +137,9 @@ public sealed class AdminScanPreviewQueryHandler
             _ when running.Count == 0 => AttendanceErrors.NoSessionNow.Code,
             _ when suggestedGroupId is null => AttendanceErrors.ChooseGroup.Code,
             _ when alreadyRecorded => AttendanceErrors.AlreadyHasRecord.Code,
+            _ when selectedCoverage?.HasPendingPayment == true => AttendanceErrors.PaymentPending.Code,
+            _ when selectedCoverage?.Status == AttendancePaymentCoverageStatus.PartialPayment => AttendanceErrors.PaymentPartial.Code,
+            _ when selectedCoverage?.IsCovered == false => AttendanceErrors.PaymentRequired.Code,
             _ => null
         };
 
@@ -133,9 +164,28 @@ public sealed class AdminScanPreviewQueryHandler
             hasCompensableSession,
             blockReason is null,
             blockReason,
-            running.Select(session => new AdminScanPreviewSessionDto(
-                session.SessionId, session.GroupId, session.GroupName, session.CenterName,
-                session.StartTime, session.EndTime)).ToArray());
+            canCollectCash,
+            running.Select(session =>
+            {
+                var coverage = selectedSession?.SessionId == session.SessionId && selectedCoverage is not null
+                    ? selectedCoverage
+                    : paymentCoverageBySession[session.SessionId];
+                if (!canCollectCash)
+                {
+                    coverage = coverage with
+                    {
+                        AmountDue = 0m,
+                        PerSessionPrice = null,
+                        MonthlyPrice = null,
+                        CanCollectPerSession = false,
+                        CanCollectMonthlySubscription = false
+                    };
+                }
+
+                return new AdminScanPreviewSessionDto(
+                    session.SessionId, session.GroupId, session.GroupName, session.CenterName,
+                    session.StartTime, session.EndTime, coverage);
+            }).ToArray());
 
         return Result<AdminScanPreviewDto>.Success(dto);
     }

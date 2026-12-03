@@ -1,4 +1,7 @@
 using System.Data;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using TeacherERP.Application.Interfaces;
 using TeacherERP.Domain.Entities;
 using TeacherERP.Domain.Shared;
@@ -70,6 +73,106 @@ namespace TeacherERP.Application.Finance
                     && !sessionPaymentAlreadyRecorded));
         }
 
+        public async Task<Result<FinancialAttendanceCoverage>> GetAttendanceCoverageAsync(
+            Guid tenantId, Guid studentId, Guid sessionId, CancellationToken cancellationToken)
+        {
+            var info = await _repository.GetSessionInfoForAttendanceAsync(
+                tenantId, studentId, sessionId, cancellationToken);
+            if (info is null || info.TenantId != tenantId)
+                return Result<FinancialAttendanceCoverage>.Failure(FinanceErrors.StudentOrSessionNotFound);
+
+            var currentObligation = await _repository.GetObligationAsync(
+                tenantId, studentId, sessionId, cancellationToken);
+            var price = info.PerSessionPrice;
+            if (price is not > 0)
+            {
+                return Result<FinancialAttendanceCoverage>.Success(new FinancialAttendanceCoverage(
+                    true, AttendancePaymentCoverageStatus.Free, 0m, price, info.MonthlyPrice,
+                    false, false, false));
+            }
+
+            var period = GetCalendarMonth(info);
+            var hasSubscription = await _repository.HasMonthlySubscriptionAsync(
+                tenantId, studentId, info.GroupId, period.Year, period.Month, cancellationToken);
+            if (hasSubscription)
+            {
+                return Result<FinancialAttendanceCoverage>.Success(new FinancialAttendanceCoverage(
+                    true, AttendancePaymentCoverageStatus.MonthlySubscription, 0m, price,
+                    info.MonthlyPrice, false, false, false));
+            }
+
+            if (currentObligation?.IsSettled == true)
+            {
+                return Result<FinancialAttendanceCoverage>.Success(new FinancialAttendanceCoverage(
+                    true, AttendancePaymentCoverageStatus.SessionPayment, 0m, price,
+                    info.MonthlyPrice, false, false, false));
+            }
+
+            var successfulPrepaymentTotal = await _repository.GetSuccessfulPerSessionPaymentTotalAsync(
+                tenantId, studentId, sessionId, cancellationToken);
+            var member = await _enrollmentRepository.GetMemberAsync(tenantId, studentId, cancellationToken);
+            var debts = await _repository.GetOutstandingObligationsAsync(tenantId, studentId, cancellationToken);
+            var previousDebt = debts.Where(x => x.SessionId != sessionId)
+                .Sum(x => x.OutstandingAmount);
+            var availableCredit = Math.Max(0m, member?.CurrentBalance ?? 0m);
+            var creditAfterPreviousDebt = Math.Max(0m, availableCredit - previousDebt);
+            var obligationDue = currentObligation?.OutstandingAmount ?? price.Value;
+
+            if (currentObligation is null && successfulPrepaymentTotal > 0)
+            {
+                obligationDue = Math.Max(0m, price.Value - Math.Min(price.Value, successfulPrepaymentTotal));
+            }
+
+            var hasPendingPayment = await _repository.HasOpenExternalPaymentAsync(
+                    tenantId, studentId, PaymentType.PerSession, sessionId, cancellationToken)
+                || await _repository.HasOpenExternalPaymentAsync(
+                    tenantId, studentId, PaymentType.MonthlySubscription, sessionId, cancellationToken);
+
+            var isCoveredByPayment = successfulPrepaymentTotal >= price.Value
+                && currentObligation is null && obligationDue == 0m;
+            var isCoveredByWallet = currentObligation is null
+                && obligationDue > 0m && creditAfterPreviousDebt >= obligationDue;
+            var isCovered = obligationDue <= 0m || isCoveredByWallet;
+            if (isCovered)
+            {
+                return Result<FinancialAttendanceCoverage>.Success(new FinancialAttendanceCoverage(
+                    true,
+                    isCoveredByPayment
+                        ? AttendancePaymentCoverageStatus.SessionPayment
+                        : AttendancePaymentCoverageStatus.WalletCredit,
+                    0m,
+                    price,
+                    info.MonthlyPrice,
+                    hasPendingPayment,
+                    false,
+                    false));
+            }
+
+            var amountDue = currentObligation is null
+                ? Math.Max(0m, obligationDue - creditAfterPreviousDebt)
+                : obligationDue;
+            var hasPartialSuccessfulPayment = currentObligation is null
+                && successfulPrepaymentTotal > 0 && successfulPrepaymentTotal < price.Value;
+            var canCollectPerSession = !hasPendingPayment
+                && (currentObligation is not null || successfulPrepaymentTotal < price.Value);
+            var canCollectMonthlySubscription = !hasPendingPayment
+                && info.MonthlyPrice is > 0 && previousDebt <= availableCredit;
+
+            return Result<FinancialAttendanceCoverage>.Success(new FinancialAttendanceCoverage(
+                false,
+                hasPendingPayment
+                    ? AttendancePaymentCoverageStatus.PendingPayment
+                    : hasPartialSuccessfulPayment
+                        ? AttendancePaymentCoverageStatus.PartialPayment
+                        : AttendancePaymentCoverageStatus.Unpaid,
+                amountDue,
+                price,
+                info.MonthlyPrice,
+                hasPendingPayment,
+                canCollectPerSession,
+                canCollectMonthlySubscription));
+        }
+
         public async Task RecordPresentAttendanceAsync(Guid tenantId, Guid studentId, Guid sessionId,
             Guid? compensatesSessionId, CancellationToken cancellationToken)
         {
@@ -86,6 +189,15 @@ namespace TeacherERP.Application.Finance
             var price = info.PerSessionPrice.Value;
             var obligation = FinancialObligation.Create(tenantId, studentId, info.GroupId, sessionId,
                 info.GroupName, info.SessionStartUtc, price);
+            var prepayment = await _repository.GetSuccessfulPerSessionPaymentAsync(
+                tenantId, studentId, sessionId, cancellationToken);
+            var prepaymentAmount = await _repository.GetSuccessfulPerSessionPaymentTotalAsync(
+                tenantId, studentId, sessionId, cancellationToken);
+            if (prepaymentAmount > 0)
+            {
+                var sessionPayment = Math.Min(price, prepaymentAmount);
+                if (sessionPayment > 0) obligation.ApplyPayment(sessionPayment);
+            }
             if (member is not null)
             {
                 var credit = Math.Max(0m, member.CurrentBalance);
@@ -97,16 +209,16 @@ namespace TeacherERP.Application.Finance
                 }
                 var usedOnPreviousDebt = Math.Max(0m, member.CurrentBalance) - credit;
                 if (usedOnPreviousDebt > 0) member.DeductBalance(usedOnPreviousDebt);
-                var appliedCredit = Math.Min(credit, price);
+                var appliedCredit = Math.Min(credit, obligation.OutstandingAmount);
                 if (appliedCredit > 0) obligation.ApplyPayment(appliedCredit);
-                member.DeductBalance(price);
+                if (appliedCredit > 0) member.DeductBalance(appliedCredit);
+                if (obligation.OutstandingAmount > 0)
+                    member.DeductBalance(obligation.OutstandingAmount);
             }
             _repository.AddObligation(obligation);
 
             if (obligation.IsSettled)
             {
-                var prepayment = await _repository.GetSuccessfulPerSessionPaymentAsync(
-                    tenantId, studentId, sessionId, cancellationToken);
                 if (prepayment is not null
                     && !await _repository.HasSessionCommissionAsync(
                         tenantId, studentId, sessionId, cancellationToken))
@@ -128,6 +240,28 @@ namespace TeacherERP.Application.Finance
         {
             return _unitOfWork.ExecuteInTransactionAsync(async () =>
             {
+                if (!string.IsNullOrWhiteSpace(request.IdempotencyKey))
+                {
+                    if (request.IdempotencyKey.Length is < 8 or > 128)
+                        return Result<CashPaymentResult>.Failure(FinanceErrors.InvalidIdempotencyKey);
+
+                    var fingerprint = CreateCashRequestFingerprint(request);
+                    var previous = await _repository.GetPaymentByIdempotencyAsync(
+                        tenantId, request.StudentId, request.IdempotencyKey, cancellationToken);
+                    if (previous is not null)
+                    {
+                        if (previous.Provider != request.Method || previous.RequestFingerprint != fingerprint)
+                            return Result<CashPaymentResult>.Failure(FinanceErrors.IdempotencyKeyReused);
+
+                        var debts = await _repository.GetOutstandingObligationsAsync(
+                            tenantId, request.StudentId, cancellationToken);
+                        return Result<CashPaymentResult>.Success(new CashPaymentResult(
+                            previous.Id, previous.Type, previous.Amount,
+                            debts.Sum(x => x.OutstandingAmount),
+                            previous.Type == PaymentType.MonthlySubscription));
+                    }
+                }
+
                 var result = await CollectCashCoreAsync(tenantId, processorId, request, cancellationToken);
                 if (result.IsFailure) return result;
 
@@ -143,6 +277,13 @@ namespace TeacherERP.Application.Finance
                 IsolationLevel.Serializable, cancellationToken);
         }
 
+        private static string CreateCashRequestFingerprint(CashPaymentRequest request)
+        {
+            var value = string.Join("|", request.SessionId.ToString("N"), request.PaymentType,
+                request.Amount.ToString("0.00", CultureInfo.InvariantCulture), request.Method);
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+        }
+
         private async Task<Result<CashPaymentResult>> CollectCashCoreAsync(Guid tenantId, Guid processorId,
             CashPaymentRequest request, CancellationToken cancellationToken, Transaction? externalPayment = null)
         {
@@ -152,7 +293,13 @@ namespace TeacherERP.Application.Finance
             if (externalPayment is null && request.Method is not (PaymentProvider.Cash or PaymentProvider.Other))
                 return Result<CashPaymentResult>.Failure(FinanceErrors.UnsupportedPaymentType);
 
-            var info = await _repository.GetSessionInfoAsync(tenantId, request.StudentId, request.SessionId, cancellationToken);
+            var member = await _enrollmentRepository.GetMemberAsync(
+                tenantId, request.StudentId, cancellationToken);
+            var info = member is null
+                ? await _repository.GetSessionInfoForAttendanceAsync(
+                    tenantId, request.StudentId, request.SessionId, cancellationToken)
+                : await _repository.GetSessionInfoAsync(
+                    tenantId, request.StudentId, request.SessionId, cancellationToken);
             if (info is null || info.TenantId != tenantId)
                 return Result<CashPaymentResult>.Failure(FinanceErrors.StudentOrSessionNotFound);
             var hasPresentAttendance = await _repository.HasPresentAttendanceAsync(
@@ -163,15 +310,16 @@ namespace TeacherERP.Application.Finance
                     tenantId, request.StudentId, cancellationToken);
             var canPrepayForSession = info.SessionEndUtc is { } sessionEnd
                 && sessionEnd > _timeProvider.GetUtcNow().UtcDateTime
-                && activeEnrollment is { Status: EnrollmentStatus.Active }
-                && activeEnrollment.GroupId == info.GroupId;
+                && (activeEnrollment is null
+                    || activeEnrollment is { Status: EnrollmentStatus.Active }
+                        && activeEnrollment.GroupId == info.GroupId);
             if (!hasPresentAttendance && !canPrepayForSession && externalPayment is null)
                 return Result<CashPaymentResult>.Failure(FinanceErrors.StudentOrSessionNotFound);
 
-            var member = await _enrollmentRepository.GetMemberAsync(tenantId, request.StudentId, cancellationToken);
-            if (member is null) return Result<CashPaymentResult>.Failure(FinanceErrors.StudentOrSessionNotFound);
+            if (member is { Role: not TenantRole.Student })
+                return Result<CashPaymentResult>.Failure(FinanceErrors.StudentOrSessionNotFound);
             var assistantScope = _currentTenant?.Current?.Role == TenantRole.Assistant;
-            var availableMemberBalance = assistantScope ? 0m : member.CurrentBalance;
+            var availableMemberBalance = assistantScope ? 0m : member?.CurrentBalance ?? 0m;
 
             var debts = await _repository.GetOutstandingObligationsAsync(tenantId, request.StudentId, cancellationToken);
             var currentDebt = await _repository.GetObligationAsync(tenantId, request.StudentId, request.SessionId, cancellationToken);
@@ -180,6 +328,8 @@ namespace TeacherERP.Application.Finance
             var remainingDebt = debts.Sum(x => x.OutstandingAmount);
             var paymentType = request.PaymentType;
             var cashAmount = request.Amount;
+            if (member is null && paymentType == PaymentType.DebtSettlement)
+                return Result<CashPaymentResult>.Failure(FinanceErrors.StudentOrSessionNotFound);
             var commissionableSessions = new List<Guid>();
             var paymentAllocations = new List<(Guid ObligationId, Guid GroupId, decimal Amount)>();
             var commissionSettings = await _repository.GetPlatformCommissionSettingsAsync(cancellationToken)
@@ -193,10 +343,19 @@ namespace TeacherERP.Application.Finance
                 && info.PerSessionPrice is > 0
                 && (!hasMonthlySubscription || externalPayment is not null)
                 && (canPrepayForSession || externalPayment is not null);
+            var successfulPrepaymentTotal = currentDebt is null && request.PaymentType == PaymentType.PerSession
+                ? await _repository.GetSuccessfulPerSessionPaymentTotalAsync(
+                    tenantId, request.StudentId, request.SessionId, cancellationToken)
+                : 0m;
             if (canCreditUnattendedSessionPayment && externalPayment is null
                 && await _repository.HasRecordedPerSessionPaymentAsync(
                     tenantId, request.StudentId, request.SessionId, cancellationToken))
-                return Result<CashPaymentResult>.Failure(FinanceErrors.SessionChargeNotFound);
+            {
+                if (successfulPrepaymentTotal >= info.PerSessionPrice!.Value)
+                    return Result<CashPaymentResult>.Failure(FinanceErrors.SessionChargeNotFound);
+                if (successfulPrepaymentTotal == 0m)
+                    return Result<CashPaymentResult>.Failure(FinanceErrors.PaymentAlreadyPending);
+            }
 
             // Validate every branch before mutating tracked balances or debts. This is especially
             // important when this method participates in a larger webhook transaction that also
@@ -211,8 +370,6 @@ namespace TeacherERP.Application.Finance
             }
             else if (paymentType == PaymentType.PerSession)
             {
-                if (walletAfterPreviousDebts == 0m && previousOutstanding > Math.Max(0m, availableMemberBalance))
-                    return Result<CashPaymentResult>.Failure(FinanceErrors.PreviousDebtMustBeSettled);
                 if ((currentDebt is null && !canCreditUnattendedSessionPayment)
                     || currentDebt?.IsSettled == true)
                     return Result<CashPaymentResult>.Failure(FinanceErrors.SessionChargeNotFound);
@@ -242,7 +399,7 @@ namespace TeacherERP.Application.Finance
                 availableCredit -= debt.ApplyPayment(availableCredit);
             }
             var walletUsedForPreviousDebt = initialCredit - availableCredit;
-            if (walletUsedForPreviousDebt > 0) member.DeductBalance(walletUsedForPreviousDebt);
+            if (walletUsedForPreviousDebt > 0) member?.DeductBalance(walletUsedForPreviousDebt);
 
             if (paymentType == PaymentType.DebtSettlement)
             {
@@ -250,35 +407,47 @@ namespace TeacherERP.Application.Finance
                 paymentAllocations = ApplyCashToDebts(debts, request.Amount);
                 commissionableSessions.AddRange(debts.Where(x => x.IsSettled && unpaidSessionIds.Contains(x.SessionId))
                     .Select(x => x.SessionId));
-                member.AddBalance(request.Amount);
+                member?.AddBalance(request.Amount);
             }
             else if (paymentType == PaymentType.PerSession)
             {
                 if (currentDebt is not null)
                 {
-                    currentDebt.ApplyPayment(request.Amount);
+                    var applied = currentDebt.ApplyPayment(request.Amount);
                     if (currentDebt.IsSettled) commissionableSessions.Add(currentDebt.SessionId);
+                    // CurrentBalance mirrors the account's net debt/credit; paying an
+                    // existing obligation must first clear its negative balance too.
+                    if (request.Amount > 0 && member is not null)
+                        member.AddBalance(request.Amount);
                 }
-                member.AddBalance(request.Amount);
+                else if (canCreditUnattendedSessionPayment && request.Amount > info.PerSessionPrice!.Value)
+                {
+                    if (member is null)
+                        return Result<CashPaymentResult>.Failure(FinanceErrors.InvalidAmount);
+                    member.AddBalance(request.Amount - info.PerSessionPrice.Value);
+                }
             }
             else if (paymentType == PaymentType.MonthlySubscription)
             {
                 var monthlyPrice = info.MonthlyPrice!.Value;
-                var walletCredit = Math.Max(0m, availableMemberBalance);
+                var walletCredit = availableCredit;
                 var walletContribution = Math.Min(walletCredit, monthlyPrice);
                 var period = GetCalendarMonth(info);
 
                 // قيمة الباقة تُسجّل في الاشتراك؛ الزيادة النقدية وحدها تصبح رصيداً للمستقبل.
-                if (walletContribution > 0) member.DeductBalance(walletContribution);
-                if (request.Amount + walletContribution > monthlyPrice) member.AddBalance(request.Amount + walletContribution - monthlyPrice);
+                if (walletContribution > 0) member?.DeductBalance(walletContribution);
+                if (request.Amount + walletContribution > monthlyPrice && member is not null)
+                    member.AddBalance(request.Amount + walletContribution - monthlyPrice);
                 if (currentDebt is not null)
                 {
                     if (currentDebt.OutstandingAmount > 0) currentDebt.ApplyPayment(currentDebt.OutstandingAmount);
                     // إلغاء استحقاق حصة اليوم لأن الاشتراك الشهري يشملها.
-                    member.AddBalance(info.PerSessionPrice ?? 0m);
+                    member?.AddBalance(info.PerSessionPrice ?? 0m);
                 }
                 var payment = externalPayment ?? Transaction.CreatePayment(tenantId, request.StudentId, processorId,
-                    request.Amount, PaymentType.MonthlySubscription, request.SessionId, paymentMethod: request.Method);
+                    request.Amount, PaymentType.MonthlySubscription, request.SessionId,
+                    paymentMethod: request.Method, idempotencyKey: request.IdempotencyKey,
+                    requestFingerprint: externalPayment is null ? CreateCashRequestFingerprint(request) : null);
                 if (externalPayment is null)
                     _repository.AddPayment(payment);
                 else
@@ -304,7 +473,9 @@ namespace TeacherERP.Application.Finance
             {
                 var successfulPayment = Transaction.CreatePayment(tenantId, request.StudentId, processorId,
                     cashAmount, paymentType, paymentType == PaymentType.PerSession ? request.SessionId : null,
-                    paymentMethod: request.Method);
+                    paymentMethod: request.Method, idempotencyKey: request.IdempotencyKey,
+                    requestFingerprint: request.IdempotencyKey is null
+                        ? null : CreateCashRequestFingerprint(request));
                 transactionId = successfulPayment.Id;
                 _repository.AddPayment(successfulPayment);
             }
@@ -493,6 +664,8 @@ namespace TeacherERP.Application.Finance
         public static readonly Error MonthlyPriceNotConfigured = new("Finance.MonthlyPriceNotConfigured", "A monthly price is not configured for this group.");
         public static readonly Error InsufficientPayment = new("Finance.InsufficientPayment", "The payment is less than the monthly subscription price.");
         public static readonly Error SubscriptionAlreadyExists = new("Finance.SubscriptionAlreadyExists", "The student already has a subscription for this group and calendar month.");
+        public static readonly Error InvalidIdempotencyKey = new("Finance.InvalidIdempotencyKey", "The cash payment idempotency key must contain between 8 and 128 characters.");
+        public static readonly Error IdempotencyKeyReused = new("Finance.IdempotencyKeyReused", "The idempotency key was already used with different payment details.");
         public static readonly Error UnsupportedPaymentType = new("Finance.UnsupportedPaymentType", "This payment type is not supported by the cash payment endpoint.");
         public static readonly Error PaymentSettingsRequired = new("Finance.PaymentSettingsRequired", "The teacher has not configured InstaPay yet.");
         public static readonly Error InvalidPaymentLink = new("Finance.InvalidPaymentLink", "A valid HTTPS InstaPay link is required.");
