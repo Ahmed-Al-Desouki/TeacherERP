@@ -33,7 +33,7 @@ class AppQuickActionGrid extends StatelessWidget {
       crossAxisCount: 2,
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
-      childAspectRatio: 1.45,
+      childAspectRatio: 1.15,
     ),
     itemBuilder: (context, index) {
       final action = actions[index];
@@ -57,6 +57,8 @@ class AppQuickActionGrid extends StatelessWidget {
             Text(
               action.label,
               textAlign: TextAlign.center,
+              maxLines: 2,
+              softWrap: true,
               style: Theme.of(context).textTheme.labelLarge,
             ),
           ],

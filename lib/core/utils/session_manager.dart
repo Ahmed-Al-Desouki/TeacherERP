@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import '../storage/secure_storage_helper.dart';
@@ -16,6 +18,7 @@ class SessionManager extends ChangeNotifier {
   bool _requiresProfileCompletion = false;
   bool _requiresPasswordSetup = false;
   bool _requiresRoleDiscovery = false;
+  bool _offlineSession = false;
   SessionStatus? _lastStatus;
 
   SessionManager({
@@ -33,6 +36,7 @@ class SessionManager extends ChangeNotifier {
   bool get requiresProfileCompletion => _requiresProfileCompletion;
   bool get requiresPasswordSetup => _requiresPasswordSetup;
   bool get requiresRoleDiscovery => _requiresRoleDiscovery;
+  bool get isOfflineSession => _offlineSession;
   bool get isAdministrator => userRole.toLowerCase() == 'administrator';
   bool get isTenantOwner =>
       userRole.toLowerCase() == 'superadmin' ||
@@ -50,12 +54,20 @@ class SessionManager extends ChangeNotifier {
     try {
       final accessToken = await SecureStorageHelper.getAccessToken();
 
+      if (_offlineSession &&
+          accessToken != null &&
+          JwtDecoder.isExpired(accessToken)) {
+        _setStatus(SessionStatus.valid);
+        return SessionStatus.valid;
+      }
+
       if (accessToken != null && !JwtDecoder.isExpired(accessToken)) {
         _extractClaims(JwtDecoder.decode(accessToken));
+        _offlineSession = false;
         await _restoreSelectedRole();
         await _restoreSessionRequirements();
         _setStatus(SessionStatus.valid);
-        await _registerPushDevice();
+        unawaited(_registerPushDevice());
         return SessionStatus.valid;
       }
 
@@ -68,12 +80,23 @@ class SessionManager extends ChangeNotifier {
             renewedAccessToken != null &&
             !JwtDecoder.isExpired(renewedAccessToken)) {
           _extractClaims(JwtDecoder.decode(renewedAccessToken));
+          _offlineSession = false;
           await _restoreSelectedRole();
           await _restoreSessionRequirements();
           _setStatus(SessionStatus.valid);
-          await _registerPushDevice();
+          unawaited(_registerPushDevice());
           return SessionStatus.valid;
         }
+      }
+
+      final retainedAccessToken = await SecureStorageHelper.getAccessToken();
+      final retainedRefreshToken = await SecureStorageHelper.getRefreshToken();
+      if (accessToken != null &&
+          retainedAccessToken == accessToken &&
+          retainedRefreshToken != null &&
+          retainedRefreshToken.isNotEmpty &&
+          await _restoreOfflineSession(accessToken)) {
+        return SessionStatus.valid;
       }
 
       await clearSession();
@@ -103,6 +126,7 @@ class SessionManager extends ChangeNotifier {
     _requiresProfileCompletion = false;
     _requiresPasswordSetup = false;
     _requiresRoleDiscovery = false;
+    _offlineSession = false;
     _lastStatus = SessionStatus.invalid;
     await _unregisterPushDevice();
     await SecureStorageHelper.clearAll();
@@ -187,6 +211,25 @@ class SessionManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> _restoreOfflineSession(String accessToken) async {
+    try {
+      _extractClaims(JwtDecoder.decode(accessToken));
+      if (_cachedUserId == null ||
+          _cachedUserId!.isEmpty ||
+          _tokenRoles.isEmpty) {
+        return false;
+      }
+      await _restoreSelectedRole();
+      if (!isTenantStudent) return false;
+      await _restoreSessionRequirements();
+      _offlineSession = true;
+      _setStatus(SessionStatus.valid);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> saveUserFromToken({
     required String accessToken,
     required String refreshToken,
@@ -214,6 +257,7 @@ class SessionManager extends ChangeNotifier {
     _requiresProfileCompletion = requiresProfileCompletion;
     _requiresPasswordSetup = requiresPasswordSetup;
     _requiresRoleDiscovery = requiresRoleDiscovery;
+    _offlineSession = false;
     _cachedTimeZoneId = timeZoneId;
     _lastStatus = SessionStatus.valid;
 

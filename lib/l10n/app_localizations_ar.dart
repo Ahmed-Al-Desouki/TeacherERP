@@ -694,6 +694,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeInstaPayLinkTooLong => 'يجب ألا يتجاوز الرابط 2048 حرفًا.';
 
   @override
+  String get financeInstaPayLinkInvalid =>
+      'أدخل رابط دفع InstaPay الرسمي من ipn.eg (يبدأ الرابط بـ https://ipn.eg/S/...).';
+
+  @override
   String get financeInstaPayFileNameTooLong =>
       'اسم الصورة أطول من الحد المسموح.';
 
@@ -822,6 +826,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentOfflineCopy => 'نسخة محفوظة';
+
+  @override
+  String get studentOfflineActionsDisabled =>
+      'أنت غير متصل بالإنترنت. يمكنك عرض بطاقة الطالب المحفوظة، بينما تحتاج باقي الخدمات إلى اتصال.';
+
+  @override
+  String get studentOfflineNoSavedCard =>
+      'لا توجد نسخة محفوظة من بطاقة الطالب بعد. اتصل بالإنترنت مرة واحدة لعرضها دون اتصال.';
+
+  @override
+  String get studentRetryConnection => 'إعادة الاتصال';
 
   @override
   String get studentSessionRemaining => 'الوقت المتبقي للحصة الحالية';
@@ -1450,14 +1465,84 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentPaymentInstaPay => 'التحويل عبر InstaPay';
 
   @override
+  String get studentPaymentMethods => 'طرق الدفع';
+
+  @override
   String get studentPaymentInstaPayLink => 'رابط التحويل';
 
   @override
   String get studentPaymentInstaPayQr => 'امسح الرمز لبدء التحويل';
 
   @override
+  String get studentPaymentInstaPayMisconfigured =>
+      'إعداد InstaPay غير صحيح. اطلب من مالك المدرسة تحديث رابط الدفع الرسمي ورمز QR.';
+
+  @override
+  String get studentPaymentOpenInstaPay => 'فتح رابط الدفع في InstaPay';
+
+  @override
+  String get studentPaymentOpenInstaPayFailed =>
+      'تعذر فتح رابط الدفع في InstaPay.';
+
+  @override
+  String get studentPaymentCopyFailed => 'تعذر نسخ الرابط. حاول مرة أخرى.';
+
+  @override
+  String get studentPaymentInstaPaySteps =>
+      '١) افتح الرابط أو امسح الرمز وحوّل المبلغ الموضح. ٢) تأكد من اسم المستفيد ونجاح التحويل داخل InstaPay. ٣) ارجع هنا وأرفق صورة الإيصال ثم أرسلها للمراجعة. يظل الدين قائمًا حتى تعتمد المدرسة الإيصال.';
+
+  @override
+  String get studentPaymentMethodInstaPay => 'InstaPay';
+
+  @override
+  String get studentPaymentMethodPaymob => 'بطاقة بنكية عبر Paymob';
+
+  @override
+  String get studentPaymentInstaPayStepsTitle => 'خطوات التحويل';
+
+  @override
+  String get studentPaymentInstaPayStep1Title => 'افتح InstaPay';
+
+  @override
+  String get studentPaymentInstaPayStep1Body =>
+      'اضغط على الرابط أو امسح رمز QR لبدء التحويل.';
+
+  @override
+  String get studentPaymentInstaPayStep2Title => 'راجع بيانات التحويل';
+
+  @override
+  String get studentPaymentInstaPayStep2Body =>
+      'حوّل المبلغ المحدد وتأكد من اسم المستفيد ونجاح العملية في InstaPay.';
+
+  @override
+  String get studentPaymentInstaPayStep3Title => 'أرسل الإيصال للمراجعة';
+
+  @override
+  String get studentPaymentInstaPayStep3Body =>
+      'ارفع صورة الإيصال من هنا. يظل الدفع غير معتمد حتى يراجعه مالك المدرسة.';
+
+  @override
+  String get studentPaymentQrUnavailable =>
+      'تعذر تحميل رمز QR. استخدم رابط التحويل.';
+
+  @override
+  String get studentPaymentQrTapToEnlarge => 'اضغط على الرمز لعرضه بحجم أكبر.';
+
+  @override
+  String get studentPaymentHistoryEmpty => 'لا توجد مدفوعات مسجلة بعد.';
+
+  @override
+  String get studentPaymentHistoryShowAll => 'عرض كل المدفوعات';
+
+  @override
+  String get studentPaymentHistoryShowLess => 'عرض آخر 3 مدفوعات';
+
+  @override
   String get studentPaymentNoInstaPay =>
       'لا تتوفر بيانات تحويل InstaPay لهذا الحساب.';
+
+  @override
+  String get studentPaymentNoMethods => 'لا تتوفر طرق دفع لهذا الحساب حاليًا.';
 
   @override
   String get studentPaymentNoPayableOptions =>
@@ -1468,6 +1553,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentPaymentPickReceipt => 'اختيار صورة الإيصال';
+
+  @override
+  String get studentPaymentReceiptPickHint =>
+      'بعد إتمام التحويل، أرفق صورة الإيصال لتفعيل الإرسال للمراجعة.';
 
   @override
   String get studentPaymentCamera => 'التقاط صورة بالكاميرا';
@@ -1507,7 +1596,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get studentPaymentPaymob => 'الدفع عبر Paymob';
 
   @override
-  String get studentPaymentPaymobCheckout => 'المتابعة إلى صفحة الدفع الآمنة';
+  String get studentPaymentPaymobUnavailable =>
+      'خيار Paymob غير مفعّل في هذه النسخة. استخدم InstaPay أو اطلب من المسؤول تفعيله.';
+
+  @override
+  String get studentPaymentPaymobCheckout => 'الدفع عبر Paymob داخل التطبيق';
+
+  @override
+  String get studentPaymentPaymobCard => 'بطاقة بنكية (VPC)';
+
+  @override
+  String get studentPaymentPaymobOnline => 'دفع إلكتروني (UIG)';
+
+  @override
+  String get studentPaymentPaymobCash => 'دفع نقدي (Paymob)';
+
+  @override
+  String get studentPaymentPaymobSuccessTitle => 'تم الدفع بنجاح';
+
+  @override
+  String studentPaymentPaymobSuccessMessage(String amount, String currency) {
+    return 'تم تأكيد دفع $amount $currency.';
+  }
+
+  @override
+  String get studentPaymentPaymobContinue => 'العودة إلى المدفوعات';
+
+  @override
+  String get studentPaymentPaymobFailed =>
+      'لم تكتمل عملية الدفع. يمكنك المحاولة مرة أخرى.';
 
   @override
   String get studentPaymentPaymobKeysMissing =>
@@ -2488,7 +2605,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groupSlotDurationRange =>
-      'يجب أن تكون مدة الحصة بين 15 و480 دقيقة.';
+      'مدة الحصة يجب أن تكون من 15 إلى 480 دقيقة، ويجب أن تنتهي في نفس اليوم.';
 
   @override
   String get groupSlotOverlap => 'لا يمكن تداخل حصص المجموعة.';
@@ -3287,4 +3404,57 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connectivityCheckNow => 'تحقق الآن';
+
+  @override
+  String get attendancePaymentFree => 'حصة مجانية';
+
+  @override
+  String get attendancePaymentPaid => 'مدفوعة للحصة';
+
+  @override
+  String get attendancePaymentMonthly => 'مغطاة بالاشتراك الشهري';
+
+  @override
+  String get attendancePaymentWallet => 'مغطاة من رصيد الطالب';
+
+  @override
+  String get attendancePaymentPending => 'الدفع قيد المراجعة';
+
+  @override
+  String get attendancePaymentPartial => 'الدفع غير مكتمل';
+
+  @override
+  String get attendancePaymentUnpaid => 'لم تُدفع بعد';
+
+  @override
+  String get attendancePaymentCompensation => 'حصة تعويضية';
+
+  @override
+  String get attendanceCollectCash => 'تحصيل كاش';
+
+  @override
+  String get attendanceCompleteAttendance => 'تسجيل الحضور';
+
+  @override
+  String get attendanceConfirmCashPayment => 'تأكيد استلام المبلغ';
+
+  @override
+  String get attendanceCashReceivedConfirm =>
+      'تأكد من استلام المبلغ نقدًا من الطالب قبل تسجيله.';
+
+  @override
+  String get attendanceCashPerSession => 'دفع الحصة';
+
+  @override
+  String get attendanceCashMonthly => 'اشتراك الشهر';
+
+  @override
+  String get attendanceCashPaymentSuccess =>
+      'تم تسجيل الدفع النقدي. جارٍ تسجيل الحضور.';
+
+  @override
+  String get attendancePaymentAmount => 'المبلغ';
+
+  @override
+  String get attendanceCashRetry => 'إعادة محاولة تسجيل الدفع بنفس رقم العملية';
 }

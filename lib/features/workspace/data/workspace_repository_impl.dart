@@ -8,7 +8,8 @@ class WorkspaceRepositoryImpl implements WorkspaceRepository {
   final WorkspaceRemoteDataSource _remote;
 
   @override
-  Future<List<TeacherWorkspace>> loadTeachers() => _remote.loadTeachers();
+  Future<List<TeacherWorkspace>> loadTeachers({Duration? timeout}) =>
+      _remote.loadTeachers(timeout: timeout);
 
   @override
   Future<List<CenterWorkspace>> loadCenters() => _remote.loadCenters();

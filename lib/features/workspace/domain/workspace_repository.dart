@@ -1,7 +1,7 @@
 import 'workspace_models.dart';
 
 abstract interface class WorkspaceRepository {
-  Future<List<TeacherWorkspace>> loadTeachers();
+  Future<List<TeacherWorkspace>> loadTeachers({Duration? timeout});
   Future<List<CenterWorkspace>> loadCenters();
   Future<RoleDashboard> loadDashboard({
     required bool administrator,

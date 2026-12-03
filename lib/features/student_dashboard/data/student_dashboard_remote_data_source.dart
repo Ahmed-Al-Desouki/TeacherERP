@@ -1,6 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:smart_teacher_erp/core/networking/api_constants.dart';
 import 'package:smart_teacher_erp/core/networking/api_service.dart';
+import 'package:smart_teacher_erp/core/networking/network_failure_utils.dart';
 import 'package:smart_teacher_erp/core/storage/read_only_offline_cache.dart';
+import 'package:smart_teacher_erp/core/storage/secure_storage_helper.dart';
 import 'package:smart_teacher_erp/features/student_dashboard/domain/student_dashboard_models.dart';
 
 class StudentDashboardRemoteDataSource {
@@ -9,33 +12,73 @@ class StudentDashboardRemoteDataSource {
   final ApiService _api;
   final ReadOnlyOfflineCache _cache;
 
-  Future<StudentDashboardData> load({required String studentId}) async {
-    final cachedCard = await _cache.readStudentCard(studentId: studentId);
-    final cachedSessions = await _cache.readTodaySchedule(studentId: studentId);
+  Future<StudentDashboardData> load({
+    required String studentId,
+    bool offlineOnly = false,
+  }) async {
+    final workspaceId = await SecureStorageHelper.getActiveTeacherId();
+    if (workspaceId == null || workspaceId.isEmpty) {
+      throw StateError('No active student workspace.');
+    }
+    CachedObject? cachedCard;
+    CachedSchedule? cachedSessions;
     try {
+      cachedCard = await _cache.readStudentCard(
+        studentId: studentId,
+        workspaceId: workspaceId,
+      );
+      cachedSessions = await _cache.readTodaySchedule(
+        studentId: studentId,
+        workspaceId: workspaceId,
+      );
+    } catch (_) {
+      // Continue to the live API when local storage is unavailable.
+    }
+    if (offlineOnly) {
+      if (cachedCard == null) throw StateError('No saved student card.');
+      return _fromCache(cachedCard, cachedSessions);
+    }
+    try {
+      final cardResponse = await _api.get(ApiConstants.myStudentCard);
+      final cardMap = _asMap(cardResponse);
+      final card = _parseCard(cardMap);
+      try {
+        await _cache.saveStudentCard(
+          studentId: studentId,
+          workspaceId: workspaceId,
+          card: cardMap,
+        );
+        cachedCard = await _cache.readStudentCard(
+          studentId: studentId,
+          workspaceId: workspaceId,
+        );
+      } catch (_) {
+        // Keep showing live card data if local storage is unavailable.
+      }
       final results = await Future.wait<Object?>([
-        _api.get(ApiConstants.myStudentCard),
         _api.get(ApiConstants.myStudentSchedule),
         _api.get(
           ApiConstants.myStudentTimeline,
           queryParameters: _todayQuery(),
         ),
       ]);
-      final cardMap = _asMap(results[0]);
-      final schedule = _asMap(results[1]);
-      final timeline = _asMap(results[2]);
-      final card = _parseCard(cardMap);
+      final schedule = _asMap(results[0]);
+      final timeline = _asMap(results[1]);
       final sessions = _parseTodaySessions(timeline);
       final weeklySlots = _parseWeeklySlots(schedule);
       final todaySlots = weeklySlots
           .where((slot) => slot.day == DateTime.now().weekday % 7)
           .toList(growable: false);
 
-      await _cache.saveStudentCard(studentId: studentId, card: cardMap);
-      await _cache.saveTodaySchedule(
-        studentId: studentId,
-        sessions: sessions.map(_sessionJson).toList(growable: false),
-      );
+      try {
+        await _cache.saveTodaySchedule(
+          studentId: studentId,
+          workspaceId: workspaceId,
+          sessions: sessions.map(_sessionJson).toList(growable: false),
+        );
+      } catch (_) {
+        // Schedule cache is optional; use the live response for this session.
+      }
       return StudentDashboardData(
         card: card,
         todaySessions: sessions,
@@ -43,22 +86,26 @@ class StudentDashboardRemoteDataSource {
         weeklySlots: weeklySlots,
         isOffline: false,
       );
-    } catch (_) {
-      final cardMap = cachedCard?.value;
-      if (cardMap == null) rethrow;
-      return StudentDashboardData(
-        card: _parseCard(cardMap),
-        todaySessions:
-            cachedSessions?.sessions
-                .map(_parseCachedSession)
-                .toList(growable: false) ??
-            const [],
-        todaySlots: const [],
-        weeklySlots: const [],
-        isOffline: true,
-      );
+    } on DioException catch (error) {
+      if (!isNetworkUnavailable(error) || cachedCard == null) rethrow;
+      return _fromCache(cachedCard, cachedSessions);
     }
   }
+
+  StudentDashboardData _fromCache(
+    CachedObject cachedCard,
+    CachedSchedule? cachedSessions,
+  ) => StudentDashboardData(
+    card: _parseCard(cachedCard.value),
+    todaySessions:
+        cachedSessions?.sessions
+            .map(_parseCachedSession)
+            .toList(growable: false) ??
+        const [],
+    todaySlots: const [],
+    weeklySlots: const [],
+    isOffline: true,
+  );
 
   Future<StudentTimelinePage> loadTimeline({
     required int page,

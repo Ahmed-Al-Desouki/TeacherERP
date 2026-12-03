@@ -69,70 +69,98 @@ class _AdministrationRequestsTabState extends State<AdministrationRequestsTab> {
             ),
           ),
           const SizedBox(height: 14),
-          BlocBuilder<AdministrationCubit, AdministrationState>(
-            builder: (context, state) {
-              if (state.isLoadingRequests && state.requests.isEmpty) {
-                return const AppLoadingState();
-              }
-              if (state.errorMessage != null && state.requests.isEmpty) {
-                return AppErrorState(
-                  message: state.errorMessage!,
-                  retryLabel: l10n.workspaceRetry,
-                  onRetry: () => context
-                      .read<AdministrationCubit>()
-                      .loadTeacherRequests(status: state.selectedRequestStatus),
-                );
-              }
-              if (state.requests.isEmpty) {
-                return AppCard(
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.inbox_outlined,
-                        size: 36,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(l10n.adminNoRequests),
-                    ],
-                  ),
-                );
-              }
-              return Column(
-                children: [
-                  for (final request in state.requests) ...[
-                    AdminTeacherRequestCard(
-                      key: ValueKey(request.id),
-                      request: request,
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  if (state.errorMessage != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        state.errorMessage!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+          Expanded(
+            child: BlocBuilder<AdministrationCubit, AdministrationState>(
+              builder: (context, state) {
+                if (state.isLoadingRequests && state.requests.isEmpty) {
+                  return const AppLoadingState();
+                }
+                if (state.errorMessage != null && state.requests.isEmpty) {
+                  return AppErrorState(
+                    message: state.errorMessage!,
+                    retryLabel: l10n.workspaceRetry,
+                    onRetry: () =>
+                        context.read<AdministrationCubit>().loadTeacherRequests(
+                          status: state.selectedRequestStatus,
                         ),
+                  );
+                }
+                if (state.requests.isEmpty) {
+                  return AppCard(
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.inbox_outlined,
+                          size: 36,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(l10n.adminNoRequests),
+                      ],
+                    ),
+                  );
+                }
+                final hasFooter =
+                    state.errorMessage != null ||
+                    state.isLoadingMoreRequests ||
+                    state.requestHasMore;
+                return ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  itemCount: state.requests.length + (hasFooter ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index < state.requests.length) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: AdminTeacherRequestCard(
+                          key: ValueKey(state.requests[index].id),
+                          request: state.requests[index],
+                        ),
+                      );
+                    }
+                    if (state.errorMessage != null) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Column(
+                          children: [
+                            Text(
+                              state.errorMessage!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: context
+                                  .read<AdministrationCubit>()
+                                  .loadMoreTeacherRequests,
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text(l10n.workspaceRetry),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    if (state.isLoadingMoreRequests) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    return Center(
+                      child: TextButton.icon(
+                        onPressed: context
+                            .read<AdministrationCubit>()
+                            .loadMoreTeacherRequests,
+                        icon: const Icon(Icons.expand_more_rounded),
+                        label: Text(l10n.centerLoadMore),
                       ),
-                    ),
-                  if (state.isLoadingMoreRequests)
-                    const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator(),
-                    )
-                  else if (state.requestHasMore)
-                    TextButton.icon(
-                      onPressed: context
-                          .read<AdministrationCubit>()
-                          .loadMoreTeacherRequests,
-                      icon: const Icon(Icons.expand_more_rounded),
-                      label: Text(l10n.centerLoadMore),
-                    ),
-                ],
-              );
-            },
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ],
       ),

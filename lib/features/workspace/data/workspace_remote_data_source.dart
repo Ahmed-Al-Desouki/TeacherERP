@@ -7,9 +7,10 @@ class WorkspaceRemoteDataSource {
 
   final ApiService _api;
 
-  Future<List<TeacherWorkspace>> loadTeachers() async => _list(
-    await _api.get(ApiConstants.myTeachers),
-  ).map(TeacherWorkspace.fromJson).toList(growable: false);
+  Future<List<TeacherWorkspace>> loadTeachers({Duration? timeout}) async =>
+      _list(
+        await _api.get(ApiConstants.myTeachers, timeout: timeout),
+      ).map(TeacherWorkspace.fromJson).toList(growable: false);
 
   Future<List<CenterWorkspace>> loadCenters() async => _list(
     await _api.get(ApiConstants.myCenters),

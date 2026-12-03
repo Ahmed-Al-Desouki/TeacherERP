@@ -283,7 +283,11 @@ Future<void> setupServiceLocator() async {
     () => AdministrationCubit(getIt<AdministrationRepository>()),
   );
   getIt.registerFactory<WorkspaceCubit>(
-    () => WorkspaceCubit(getIt<WorkspaceRepository>(), getIt<SessionManager>()),
+    () => WorkspaceCubit(
+      getIt<WorkspaceRepository>(),
+      getIt<SessionManager>(),
+      getIt<ReadOnlyOfflineCache>(),
+    ),
   );
   getIt.registerFactory<WorkspaceManagementCubit>(
     () => WorkspaceManagementCubit(getIt<WorkspaceRepository>()),

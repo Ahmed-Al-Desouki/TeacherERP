@@ -18,6 +18,8 @@ class SignatureDashboardHeader extends StatelessWidget {
     required this.onWorkspaceTap,
     required this.onNotificationsTap,
     this.subtitle,
+    this.notificationsEnabled = true,
+    this.onNotificationsUnavailable,
   });
 
   final String greeting;
@@ -29,6 +31,8 @@ class SignatureDashboardHeader extends StatelessWidget {
   final String notificationsTooltip;
   final VoidCallback onWorkspaceTap;
   final VoidCallback onNotificationsTap;
+  final bool notificationsEnabled;
+  final VoidCallback? onNotificationsUnavailable;
 
   /// Distance from the top of the screen to where the content (spotlight card)
   /// starts. The card overlaps the lower part of the hero by [_cardOverlap].
@@ -77,10 +81,12 @@ class SignatureDashboardHeader extends StatelessWidget {
                   const SizedBox(width: 10),
                   Semantics(
                     label: notificationsTooltip,
-                    button: true,
+                    button: notificationsEnabled,
                     child: IconButton(
                       tooltip: notificationsTooltip,
-                      onPressed: onNotificationsTap,
+                      onPressed: notificationsEnabled
+                          ? onNotificationsTap
+                          : onNotificationsUnavailable,
                       style: IconButton.styleFrom(
                         minimumSize: const Size(44, 44),
                         backgroundColor: Colors.white.withValues(alpha: .1),
@@ -422,39 +428,26 @@ class DashboardMetricGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final columns = constraints.maxWidth > 700 ? 4 : 2;
-      final tiles = <Widget>[
-        for (final item in labels)
-          _DashboardMetricTile(
-            label: item.$2,
-            value: item.$1 == 'monthlyCollection'
-                ? (collectedAmount ?? 0)
-                : metrics[item.$1] ?? 0,
-            icon: item.$3,
-            accent: item.$4,
-            monthly: item.$1 == 'monthlyCollection',
-          ),
-      ];
-      // Rows size to their tallest tile so two-line labels never overflow.
-      return Column(
+      final spacing = 12.0;
+      final tileWidth =
+          (constraints.maxWidth - (spacing * (columns - 1))) / columns;
+      return Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
         children: [
-          for (var start = 0; start < tiles.length; start += columns) ...[
-            if (start > 0) const SizedBox(height: 12),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var column = 0; column < columns; column++) ...[
-                    if (column > 0) const SizedBox(width: 12),
-                    Expanded(
-                      child: start + column < tiles.length
-                          ? tiles[start + column]
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
+          for (final item in labels)
+            SizedBox(
+              width: tileWidth,
+              child: _DashboardMetricTile(
+                label: item.$2,
+                value: item.$1 == 'monthlyCollection'
+                    ? (collectedAmount ?? 0)
+                    : metrics[item.$1] ?? 0,
+                icon: item.$3,
+                accent: item.$4,
+                monthly: item.$1 == 'monthlyCollection',
               ),
             ),
-          ],
         ],
       );
     },

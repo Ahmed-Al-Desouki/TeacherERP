@@ -8,30 +8,30 @@ The app reads these values through `String.fromEnvironment` in `lib/core/config/
 
 | Define | Purpose | Default / accepted values |
 |---|---|---|
-| `API_BASE_URL` | HTTPS API origin | `https://runasp.net`; set to the deployment's HTTPS API origin when different. |
+| `API_BASE_URL` | HTTPS API origin | `https://smart-teachererp.runasp.net`; set to the deployment's HTTPS API origin when different. `ApiConstants` appends `/api/`. |
 | `GOOGLE_SERVER_CLIENT_ID` | Google Sign-In OAuth web/server client ID | The project's configured client ID in `AppConfig`; replace it for another Firebase/OAuth project. This is a public client identifier, not a client secret. |
-| `PAYMOB_INTEGRATION` | Enables hosted Paymob checkout | Optional. Supported online values: `CaggOnlineNonShopify`, `UigOnlineNewNonShopify`, `VpcOnlineNonShopify`. Omit to hide Paymob checkout. |
+| `PAYMOB_INTEGRATIONS` | Methods shown in the in-app Paymob selector | Currently only `VpcOnlineNonShopify` is enabled in the UI. `UigOnlineNewNonShopify` and `CashCashChannel` remain supported by the existing API code but are hidden because their tests failed. CAGG and Shopify are excluded. |
 | `PAYMOB_BASE_URL` | Paymob Unified Checkout origin | `https://accept.paymob.com`; use HTTPS. |
 
 Example Android release build:
 
 ```powershell
 flutter build apk --release `
-  --dart-define=API_BASE_URL=https://api.example.com `
+  --dart-define=API_BASE_URL=https://smart-teachererp.runasp.net `
   --dart-define=GOOGLE_SERVER_CLIENT_ID=YOUR_OAUTH_WEB_CLIENT_ID
 ```
 
-Add Paymob only for a deployment whose backend integration is configured:
+To choose which configured Paymob integrations students can select in the app:
 
 ```powershell
 flutter build apk --release `
-  --dart-define=API_BASE_URL=https://api.example.com `
+  --dart-define=API_BASE_URL=https://smart-teachererp.runasp.net `
   --dart-define=GOOGLE_SERVER_CLIENT_ID=YOUR_OAUTH_WEB_CLIENT_ID `
-  --dart-define=PAYMOB_INTEGRATION=CaggOnlineNonShopify `
+  --dart-define=PAYMOB_INTEGRATIONS=VpcOnlineNonShopify `
   --dart-define=PAYMOB_BASE_URL=https://accept.paymob.com
 ```
 
-Paymob private credentials and webhook signing secrets belong only on the backend. The app receives short-lived checkout values from its API to open Unified Checkout; it does not contain Paymob server credentials.
+Paymob private credentials and webhook signing secrets belong only on the backend. Configure `Paymob__ApiKey`, `Paymob__SecretKey`, `Paymob__HmacSecret`, the matching backend integration IDs, and public HTTPS callback/redirect URLs in the backend host's environment settings. The UI currently shows only VPC Online. UIG Online New and Cash Channel mappings remain in code but are intentionally excluded from the client allow-list until their Sandbox failures are resolved. CAGG and Shopify are also excluded. Keep the selected UI method, backend integration ID, and Paymob key mode (Test/Live) aligned. The app sends one selected integration per payment attempt, embeds Paymob Unified Checkout in an in-app WebView, and relies on the backend webhook as the source of truth. It does not contain Paymob server credentials.
 
 ## Firebase client configuration
 

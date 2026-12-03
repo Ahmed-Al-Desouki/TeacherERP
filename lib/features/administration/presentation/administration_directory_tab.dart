@@ -98,125 +98,136 @@ class _AdministrationDirectoryTabState
             ],
           ),
           const SizedBox(height: 12),
-          BlocBuilder<AdministrationCubit, AdministrationState>(
-            builder: (context, state) {
-              if (state.isSearchingDirectory) {
-                return const SizedBox(
-                  height: 160,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (state.directoryError != null) {
-                return SizedBox(
-                  height: 160,
-                  child: Center(
-                    child: Text(
-                      state.directoryError!,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                );
-              }
-              final empty = isTeachers
-                  ? state.teachers.isEmpty
-                  : state.centers.isEmpty;
-              if (empty) {
-                return SizedBox(
-                  height: 160,
-                  child: Center(
-                    child: Text(
-                      l10n.adminNoDirectoryResults,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                );
-              }
-              final itemCount = isTeachers
-                  ? state.teachers.length
-                  : state.centers.length;
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: itemCount + (state.directoryHasMore ? 1 : 0),
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  if (index == itemCount) {
-                    return Center(
-                      child: TextButton.icon(
-                        onPressed: context
-                            .read<AdministrationCubit>()
-                            .loadMoreDirectory,
-                        icon: const Icon(Icons.expand_more_rounded),
-                        label: Text(l10n.centerLoadMore),
-                      ),
-                    );
-                  }
-                  if (isTeachers) {
-                    final teacher = state.teachers[index];
-                    return AppCard(
-                      child: Column(
-                        children: [
-                          ListTile(
-                            leading: const Icon(Icons.school_outlined),
-                            title: Text(teacher.fullName),
-                            subtitle: Text(
-                              teacher.email,
-                              textDirection: TextDirection.ltr,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 72,
-                              end: 12,
-                            ),
-                            child: Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                StatusBadge(
-                                  label: teacher.isActivated
-                                      ? l10n.adminAccountActivated
-                                      : l10n.adminAccountNeedsActivation,
-                                  tone: teacher.isActivated
-                                      ? StatusBadgeTone.success
-                                      : StatusBadgeTone.warning,
-                                ),
-                                StatusBadge(
-                                  label: teacher.tenantStatus == 'Active'
-                                      ? l10n.adminTenantActive
-                                      : l10n.adminTenantSuspended,
-                                  tone: teacher.tenantStatus == 'Active'
-                                      ? StatusBadgeTone.success
-                                      : StatusBadgeTone.neutral,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: TextButton.icon(
-                              onPressed: () => _createCenterForTeacher(teacher),
-                              icon: const Icon(Icons.add_business_outlined),
-                              label: Text(l10n.adminCreateCenter),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  final center = state.centers[index];
-                  return AdminDirectoryCard(
-                    center: center,
-                    onLinkTeacher: () => _linkTeacher(center),
-                    onOpen: () => _showCenterTeachers(center),
+          Expanded(
+            child: BlocBuilder<AdministrationCubit, AdministrationState>(
+              builder: (context, state) {
+                if (state.isSearchingDirectory) {
+                  return const SizedBox(
+                    height: 160,
+                    child: Center(child: CircularProgressIndicator()),
                   );
-                },
-              );
-            },
+                }
+                if (state.directoryError != null) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          state.directoryError!,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: _load,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(
+                            AppLocalizations.of(context)!.workspaceRetry,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                final empty = isTeachers
+                    ? state.teachers.isEmpty
+                    : state.centers.isEmpty;
+                if (empty) {
+                  return SizedBox(
+                    height: 160,
+                    child: Center(
+                      child: Text(
+                        l10n.adminNoDirectoryResults,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                final itemCount = isTeachers
+                    ? state.teachers.length
+                    : state.centers.length;
+                return ListView.separated(
+                  itemCount: itemCount + (state.directoryHasMore ? 1 : 0),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    if (index == itemCount) {
+                      return Center(
+                        child: TextButton.icon(
+                          onPressed: context
+                              .read<AdministrationCubit>()
+                              .loadMoreDirectory,
+                          icon: const Icon(Icons.expand_more_rounded),
+                          label: Text(l10n.centerLoadMore),
+                        ),
+                      );
+                    }
+                    if (isTeachers) {
+                      final teacher = state.teachers[index];
+                      return AppCard(
+                        child: Column(
+                          children: [
+                            ListTile(
+                              leading: const Icon(Icons.school_outlined),
+                              title: Text(teacher.fullName),
+                              subtitle: Text(
+                                teacher.email,
+                                textDirection: TextDirection.ltr,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 72,
+                                end: 12,
+                              ),
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  StatusBadge(
+                                    label: teacher.isActivated
+                                        ? l10n.adminAccountActivated
+                                        : l10n.adminAccountNeedsActivation,
+                                    tone: teacher.isActivated
+                                        ? StatusBadgeTone.success
+                                        : StatusBadgeTone.warning,
+                                  ),
+                                  StatusBadge(
+                                    label: teacher.tenantStatus == 'Active'
+                                        ? l10n.adminTenantActive
+                                        : l10n.adminTenantSuspended,
+                                    tone: teacher.tenantStatus == 'Active'
+                                        ? StatusBadgeTone.success
+                                        : StatusBadgeTone.neutral,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton.icon(
+                                onPressed: () =>
+                                    _createCenterForTeacher(teacher),
+                                icon: const Icon(Icons.add_business_outlined),
+                                label: Text(l10n.adminCreateCenter),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    final center = state.centers[index];
+                    return AdminDirectoryCard(
+                      center: center,
+                      onLinkTeacher: () => _linkTeacher(center),
+                      onOpen: () => _showCenterTeachers(center),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ],
       ),

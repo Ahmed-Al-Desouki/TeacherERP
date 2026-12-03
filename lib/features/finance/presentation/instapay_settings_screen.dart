@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_teacher_erp/core/di/service_locator.dart';
 import 'package:smart_teacher_erp/core/utils/show_snack_bar.dart';
+import 'package:smart_teacher_erp/core/utils/instapay_link.dart';
 import 'package:smart_teacher_erp/core/widgets/app_button.dart';
 import 'package:smart_teacher_erp/core/widgets/app_state_widgets.dart';
 import 'package:smart_teacher_erp/core/widgets/app_text_field.dart';
@@ -126,6 +127,9 @@ class _InstaPaySettingsBodyState extends State<_InstaPaySettingsBody> {
               }
               if (value.length > 2048) {
                 return l10n.financeInstaPayLinkTooLong;
+              }
+              if (!isValidInstaPayPaymentLink(value)) {
+                return l10n.financeInstaPayLinkInvalid;
               }
               return null;
             },

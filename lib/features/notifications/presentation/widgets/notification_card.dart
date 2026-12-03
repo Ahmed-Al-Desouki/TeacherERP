@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:smart_teacher_erp/core/widgets/app_card.dart';
 import '../../domain/notification_models.dart';
 
+enum _NotificationCardAction { share }
+
 class NotificationCard extends StatelessWidget {
   const NotificationCard({
     super.key,
@@ -63,28 +65,37 @@ class NotificationCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (!item.isRead) ...[
-                          Icon(
-                            Icons.circle,
-                            size: 8,
-                            color: theme.colorScheme.primary,
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.circle,
+                                size: 8,
+                                color: theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                unreadLabel,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            unreadLabel,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
                         ],
                         Text(
                           DateFormat.yMMMd(
                             locale,
                           ).add_jm().format(item.createdAt),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -95,17 +106,20 @@ class NotificationCard extends StatelessWidget {
                 ),
               ),
               if (item.canShare)
-                PopupMenuButton<void>(
+                PopupMenuButton<_NotificationCardAction>(
                   tooltip: shareLabel,
-                  onSelected: (_) => onShare(),
+                  enabled: !busy,
+                  onSelected: (action) {
+                    if (action == _NotificationCardAction.share) onShare();
+                  },
                   itemBuilder: (_) => [
-                    PopupMenuItem<void>(
-                      value: null,
+                    PopupMenuItem<_NotificationCardAction>(
+                      value: _NotificationCardAction.share,
                       child: Row(
                         children: [
                           const Icon(Icons.share_outlined),
                           const SizedBox(width: 8),
-                          Text(shareLabel),
+                          Flexible(child: Text(shareLabel)),
                         ],
                       ),
                     ),

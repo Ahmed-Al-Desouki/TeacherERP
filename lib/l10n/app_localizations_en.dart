@@ -704,6 +704,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The link must be 2048 characters or fewer.';
 
   @override
+  String get financeInstaPayLinkInvalid =>
+      'Enter an InstaPay payment link from ipn.eg (the link should start with https://ipn.eg/S/...).';
+
+  @override
   String get financeInstaPayFileNameTooLong =>
       'The image file name is too long.';
 
@@ -834,6 +838,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentOfflineCopy => 'Saved copy';
+
+  @override
+  String get studentOfflineActionsDisabled =>
+      'You’re offline. Your saved student card is available; other services need an internet connection.';
+
+  @override
+  String get studentOfflineNoSavedCard =>
+      'There is no saved student card yet. Connect to the internet once to make it available offline.';
+
+  @override
+  String get studentRetryConnection => 'Reconnect';
 
   @override
   String get studentSessionRemaining => 'Time remaining in the current session';
@@ -1477,14 +1492,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentPaymentInstaPay => 'Pay by InstaPay';
 
   @override
+  String get studentPaymentMethods => 'Payment methods';
+
+  @override
   String get studentPaymentInstaPayLink => 'Transfer link';
 
   @override
   String get studentPaymentInstaPayQr => 'Scan to start the transfer';
 
   @override
+  String get studentPaymentInstaPayMisconfigured =>
+      'InstaPay is not set up correctly. Ask the school owner to update the official payment link and QR code.';
+
+  @override
+  String get studentPaymentOpenInstaPay => 'Open InstaPay payment link';
+
+  @override
+  String get studentPaymentOpenInstaPayFailed =>
+      'Could not open the InstaPay payment link.';
+
+  @override
+  String get studentPaymentCopyFailed => 'Could not copy the link. Try again.';
+
+  @override
+  String get studentPaymentInstaPaySteps =>
+      '1. Open the link or scan the QR code and transfer the amount shown. 2. Check the recipient name and confirm the successful transfer in InstaPay. 3. Return here, attach the transfer receipt, and submit it for review. The debt stays pending until the school approves the receipt.';
+
+  @override
+  String get studentPaymentMethodInstaPay => 'InstaPay';
+
+  @override
+  String get studentPaymentMethodPaymob => 'Bank card via Paymob';
+
+  @override
+  String get studentPaymentInstaPayStepsTitle => 'Transfer steps';
+
+  @override
+  String get studentPaymentInstaPayStep1Title => 'Open InstaPay';
+
+  @override
+  String get studentPaymentInstaPayStep1Body =>
+      'Tap the link or scan the QR code to start the transfer.';
+
+  @override
+  String get studentPaymentInstaPayStep2Title => 'Check the transfer details';
+
+  @override
+  String get studentPaymentInstaPayStep2Body =>
+      'Send the selected amount and confirm the recipient and successful transfer in InstaPay.';
+
+  @override
+  String get studentPaymentInstaPayStep3Title =>
+      'Submit the receipt for review';
+
+  @override
+  String get studentPaymentInstaPayStep3Body =>
+      'Upload the receipt image here. The payment remains unapproved until the school owner reviews it.';
+
+  @override
+  String get studentPaymentQrUnavailable =>
+      'Could not load the QR code. Use the transfer link instead.';
+
+  @override
+  String get studentPaymentQrTapToEnlarge => 'Tap the code to view it larger.';
+
+  @override
+  String get studentPaymentHistoryEmpty =>
+      'No payments have been recorded yet.';
+
+  @override
+  String get studentPaymentHistoryShowAll => 'Show all payments';
+
+  @override
+  String get studentPaymentHistoryShowLess => 'Show the latest 3 payments';
+
+  @override
   String get studentPaymentNoInstaPay =>
       'InstaPay transfer details are unavailable for this account.';
+
+  @override
+  String get studentPaymentNoMethods =>
+      'No payment methods are available for this account right now.';
 
   @override
   String get studentPaymentNoPayableOptions =>
@@ -1495,6 +1583,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentPaymentPickReceipt => 'Choose receipt image';
+
+  @override
+  String get studentPaymentReceiptPickHint =>
+      'After completing the transfer, attach its receipt image to enable submission.';
 
   @override
   String get studentPaymentCamera => 'Take a photo';
@@ -1535,7 +1627,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studentPaymentPaymob => 'Pay by Paymob';
 
   @override
-  String get studentPaymentPaymobCheckout => 'Continue to secure checkout';
+  String get studentPaymentPaymobUnavailable =>
+      'Paymob is not enabled in this app build. Use InstaPay or ask the administrator to enable Paymob.';
+
+  @override
+  String get studentPaymentPaymobCheckout => 'Pay with Paymob in the app';
+
+  @override
+  String get studentPaymentPaymobCard => 'Bank card (VPC)';
+
+  @override
+  String get studentPaymentPaymobOnline => 'Online payment (UIG)';
+
+  @override
+  String get studentPaymentPaymobCash => 'Cash payment (Paymob)';
+
+  @override
+  String get studentPaymentPaymobSuccessTitle => 'Payment successful';
+
+  @override
+  String studentPaymentPaymobSuccessMessage(String amount, String currency) {
+    return 'Your payment of $amount $currency is confirmed.';
+  }
+
+  @override
+  String get studentPaymentPaymobContinue => 'Back to payments';
+
+  @override
+  String get studentPaymentPaymobFailed =>
+      'The payment did not complete. You can try again.';
 
   @override
   String get studentPaymentPaymobKeysMissing =>
@@ -2539,7 +2659,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupSlotDurationRange =>
-      'Duration must be between 15 and 480 minutes.';
+      'Duration must be 15–480 minutes, and the session must end on the same day.';
 
   @override
   String get groupSlotOverlap => 'Sessions in this group cannot overlap.';
@@ -3353,4 +3473,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectivityCheckNow => 'Check now';
+
+  @override
+  String get attendancePaymentFree => 'Free session';
+
+  @override
+  String get attendancePaymentPaid => 'Session paid';
+
+  @override
+  String get attendancePaymentMonthly => 'Covered by monthly subscription';
+
+  @override
+  String get attendancePaymentWallet => 'Covered by student balance';
+
+  @override
+  String get attendancePaymentPending => 'Payment under review';
+
+  @override
+  String get attendancePaymentPartial => 'Payment incomplete';
+
+  @override
+  String get attendancePaymentUnpaid => 'Not paid yet';
+
+  @override
+  String get attendancePaymentCompensation => 'Compensation session';
+
+  @override
+  String get attendanceCollectCash => 'Collect cash';
+
+  @override
+  String get attendanceCompleteAttendance => 'Record attendance';
+
+  @override
+  String get attendanceConfirmCashPayment => 'Confirm cash received';
+
+  @override
+  String get attendanceCashReceivedConfirm =>
+      'Confirm that you received the cash from the student before recording it.';
+
+  @override
+  String get attendanceCashPerSession => 'Pay for this session';
+
+  @override
+  String get attendanceCashMonthly => 'Monthly subscription';
+
+  @override
+  String get attendanceCashPaymentSuccess =>
+      'Cash payment recorded. Recording attendance now.';
+
+  @override
+  String get attendancePaymentAmount => 'Amount';
+
+  @override
+  String get attendanceCashRetry =>
+      'Retry payment recording with the same request ID';
 }

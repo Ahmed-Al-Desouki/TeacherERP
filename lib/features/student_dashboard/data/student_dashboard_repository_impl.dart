@@ -8,8 +8,10 @@ class StudentDashboardRepositoryImpl implements StudentDashboardRepository {
   final StudentDashboardRemoteDataSource _remoteDataSource;
 
   @override
-  Future<StudentDashboardData> load({required String studentId}) =>
-      _remoteDataSource.load(studentId: studentId);
+  Future<StudentDashboardData> load({
+    required String studentId,
+    bool offlineOnly = false,
+  }) => _remoteDataSource.load(studentId: studentId, offlineOnly: offlineOnly);
 
   @override
   Future<StudentTimelinePage> loadTimeline({

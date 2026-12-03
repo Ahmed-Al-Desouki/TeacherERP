@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../storage/secure_storage_helper.dart';
 import 'api_constants.dart';
+import 'network_failure_utils.dart';
 
 class ApiService {
   final Dio _dio;
@@ -200,9 +201,9 @@ class ApiService {
     final refreshDio = Dio(
       BaseOptions(
         baseUrl: _dio.options.baseUrl,
-        connectTimeout: _dio.options.connectTimeout,
-        sendTimeout: _dio.options.sendTimeout,
-        receiveTimeout: _dio.options.receiveTimeout,
+        connectTimeout: const Duration(seconds: 6),
+        sendTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 6),
         headers: {'Content-Type': 'application/json'},
       ),
     );
@@ -250,6 +251,8 @@ class ApiService {
     try {
       final accessToken = await _refreshAccessToken();
       if (accessToken != null) return true;
+    } on DioException catch (error) {
+      if (isNetworkUnavailable(error)) return false;
     } catch (_) {
       // A failed refresh invalidates this local session.
     }
@@ -328,11 +331,17 @@ class ApiService {
     String endpoint, {
     Map<String, Object?>? queryParameters,
     bool includeTenantHeader = true,
+    Duration? timeout,
   }) async {
     final response = await _dio.get<Object?>(
       endpoint,
       queryParameters: queryParameters,
-      options: Options(extra: {'skipTenantIdHeader': !includeTenantHeader}),
+      options: Options(
+        connectTimeout: timeout,
+        sendTimeout: timeout,
+        receiveTimeout: timeout,
+        extra: {'skipTenantIdHeader': !includeTenantHeader},
+      ),
     );
     return response.data;
   }

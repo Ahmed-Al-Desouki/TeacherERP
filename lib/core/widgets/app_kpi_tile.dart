@@ -71,12 +71,21 @@ class AppKpiTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          AnimatedMetricText(
-            value: value,
-            semanticLabel: semanticLabel ?? label,
-            formatter: formatter,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          LayoutBuilder(
+            builder: (context, constraints) => SizedBox(
+              width: constraints.maxWidth,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: AnimatedMetricText(
+                  value: value,
+                  semanticLabel: semanticLabel ?? label,
+                  formatter: formatter,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 4),

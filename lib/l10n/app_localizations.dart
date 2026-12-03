@@ -1400,6 +1400,12 @@ abstract class AppLocalizations {
   /// **'The link must be 2048 characters or fewer.'**
   String get financeInstaPayLinkTooLong;
 
+  /// No description provided for @financeInstaPayLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an InstaPay payment link from ipn.eg (the link should start with https://ipn.eg/S/...).'**
+  String get financeInstaPayLinkInvalid;
+
   /// No description provided for @financeInstaPayFileNameTooLong.
   ///
   /// In en, this message translates to:
@@ -1651,6 +1657,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved copy'**
   String get studentOfflineCopy;
+
+  /// No description provided for @studentOfflineActionsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re offline. Your saved student card is available; other services need an internet connection.'**
+  String get studentOfflineActionsDisabled;
+
+  /// No description provided for @studentOfflineNoSavedCard.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saved student card yet. Connect to the internet once to make it available offline.'**
+  String get studentOfflineNoSavedCard;
+
+  /// No description provided for @studentRetryConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get studentRetryConnection;
 
   /// No description provided for @studentSessionRemaining.
   ///
@@ -2846,6 +2870,12 @@ abstract class AppLocalizations {
   /// **'Pay by InstaPay'**
   String get studentPaymentInstaPay;
 
+  /// No description provided for @studentPaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get studentPaymentMethods;
+
   /// No description provided for @studentPaymentInstaPayLink.
   ///
   /// In en, this message translates to:
@@ -2858,11 +2888,131 @@ abstract class AppLocalizations {
   /// **'Scan to start the transfer'**
   String get studentPaymentInstaPayQr;
 
+  /// No description provided for @studentPaymentInstaPayMisconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay is not set up correctly. Ask the school owner to update the official payment link and QR code.'**
+  String get studentPaymentInstaPayMisconfigured;
+
+  /// No description provided for @studentPaymentOpenInstaPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Open InstaPay payment link'**
+  String get studentPaymentOpenInstaPay;
+
+  /// No description provided for @studentPaymentOpenInstaPayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the InstaPay payment link.'**
+  String get studentPaymentOpenInstaPayFailed;
+
+  /// No description provided for @studentPaymentCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the link. Try again.'**
+  String get studentPaymentCopyFailed;
+
+  /// No description provided for @studentPaymentInstaPaySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open the link or scan the QR code and transfer the amount shown. 2. Check the recipient name and confirm the successful transfer in InstaPay. 3. Return here, attach the transfer receipt, and submit it for review. The debt stays pending until the school approves the receipt.'**
+  String get studentPaymentInstaPaySteps;
+
+  /// No description provided for @studentPaymentMethodInstaPay.
+  ///
+  /// In en, this message translates to:
+  /// **'InstaPay'**
+  String get studentPaymentMethodInstaPay;
+
+  /// No description provided for @studentPaymentMethodPaymob.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank card via Paymob'**
+  String get studentPaymentMethodPaymob;
+
+  /// No description provided for @studentPaymentInstaPayStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer steps'**
+  String get studentPaymentInstaPayStepsTitle;
+
+  /// No description provided for @studentPaymentInstaPayStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open InstaPay'**
+  String get studentPaymentInstaPayStep1Title;
+
+  /// No description provided for @studentPaymentInstaPayStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the link or scan the QR code to start the transfer.'**
+  String get studentPaymentInstaPayStep1Body;
+
+  /// No description provided for @studentPaymentInstaPayStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the transfer details'**
+  String get studentPaymentInstaPayStep2Title;
+
+  /// No description provided for @studentPaymentInstaPayStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the selected amount and confirm the recipient and successful transfer in InstaPay.'**
+  String get studentPaymentInstaPayStep2Body;
+
+  /// No description provided for @studentPaymentInstaPayStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit the receipt for review'**
+  String get studentPaymentInstaPayStep3Title;
+
+  /// No description provided for @studentPaymentInstaPayStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the receipt image here. The payment remains unapproved until the school owner reviews it.'**
+  String get studentPaymentInstaPayStep3Body;
+
+  /// No description provided for @studentPaymentQrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the QR code. Use the transfer link instead.'**
+  String get studentPaymentQrUnavailable;
+
+  /// No description provided for @studentPaymentQrTapToEnlarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the code to view it larger.'**
+  String get studentPaymentQrTapToEnlarge;
+
+  /// No description provided for @studentPaymentHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments have been recorded yet.'**
+  String get studentPaymentHistoryEmpty;
+
+  /// No description provided for @studentPaymentHistoryShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all payments'**
+  String get studentPaymentHistoryShowAll;
+
+  /// No description provided for @studentPaymentHistoryShowLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the latest 3 payments'**
+  String get studentPaymentHistoryShowLess;
+
   /// No description provided for @studentPaymentNoInstaPay.
   ///
   /// In en, this message translates to:
   /// **'InstaPay transfer details are unavailable for this account.'**
   String get studentPaymentNoInstaPay;
+
+  /// No description provided for @studentPaymentNoMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment methods are available for this account right now.'**
+  String get studentPaymentNoMethods;
 
   /// No description provided for @studentPaymentNoPayableOptions.
   ///
@@ -2881,6 +3031,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose receipt image'**
   String get studentPaymentPickReceipt;
+
+  /// No description provided for @studentPaymentReceiptPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After completing the transfer, attach its receipt image to enable submission.'**
+  String get studentPaymentReceiptPickHint;
 
   /// No description provided for @studentPaymentCamera.
   ///
@@ -2954,11 +3110,59 @@ abstract class AppLocalizations {
   /// **'Pay by Paymob'**
   String get studentPaymentPaymob;
 
+  /// No description provided for @studentPaymentPaymobUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Paymob is not enabled in this app build. Use InstaPay or ask the administrator to enable Paymob.'**
+  String get studentPaymentPaymobUnavailable;
+
   /// No description provided for @studentPaymentPaymobCheckout.
   ///
   /// In en, this message translates to:
-  /// **'Continue to secure checkout'**
+  /// **'Pay with Paymob in the app'**
   String get studentPaymentPaymobCheckout;
+
+  /// No description provided for @studentPaymentPaymobCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank card (VPC)'**
+  String get studentPaymentPaymobCard;
+
+  /// No description provided for @studentPaymentPaymobOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment (UIG)'**
+  String get studentPaymentPaymobOnline;
+
+  /// No description provided for @studentPaymentPaymobCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash payment (Paymob)'**
+  String get studentPaymentPaymobCash;
+
+  /// No description provided for @studentPaymentPaymobSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get studentPaymentPaymobSuccessTitle;
+
+  /// No description provided for @studentPaymentPaymobSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment of {amount} {currency} is confirmed.'**
+  String studentPaymentPaymobSuccessMessage(String amount, String currency);
+
+  /// No description provided for @studentPaymentPaymobContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to payments'**
+  String get studentPaymentPaymobContinue;
+
+  /// No description provided for @studentPaymentPaymobFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not complete. You can try again.'**
+  String get studentPaymentPaymobFailed;
 
   /// No description provided for @studentPaymentPaymobKeysMissing.
   ///
@@ -4787,7 +4991,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupSlotDurationRange.
   ///
   /// In en, this message translates to:
-  /// **'Duration must be between 15 and 480 minutes.'**
+  /// **'Duration must be 15–480 minutes, and the session must end on the same day.'**
   String get groupSlotDurationRange;
 
   /// No description provided for @groupSlotOverlap.
@@ -6313,6 +6517,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check now'**
   String get connectivityCheckNow;
+
+  /// No description provided for @attendancePaymentFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free session'**
+  String get attendancePaymentFree;
+
+  /// No description provided for @attendancePaymentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Session paid'**
+  String get attendancePaymentPaid;
+
+  /// No description provided for @attendancePaymentMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered by monthly subscription'**
+  String get attendancePaymentMonthly;
+
+  /// No description provided for @attendancePaymentWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered by student balance'**
+  String get attendancePaymentWallet;
+
+  /// No description provided for @attendancePaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment under review'**
+  String get attendancePaymentPending;
+
+  /// No description provided for @attendancePaymentPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment incomplete'**
+  String get attendancePaymentPartial;
+
+  /// No description provided for @attendancePaymentUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid yet'**
+  String get attendancePaymentUnpaid;
+
+  /// No description provided for @attendancePaymentCompensation.
+  ///
+  /// In en, this message translates to:
+  /// **'Compensation session'**
+  String get attendancePaymentCompensation;
+
+  /// No description provided for @attendanceCollectCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect cash'**
+  String get attendanceCollectCash;
+
+  /// No description provided for @attendanceCompleteAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Record attendance'**
+  String get attendanceCompleteAttendance;
+
+  /// No description provided for @attendanceConfirmCashPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm cash received'**
+  String get attendanceConfirmCashPayment;
+
+  /// No description provided for @attendanceCashReceivedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that you received the cash from the student before recording it.'**
+  String get attendanceCashReceivedConfirm;
+
+  /// No description provided for @attendanceCashPerSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for this session'**
+  String get attendanceCashPerSession;
+
+  /// No description provided for @attendanceCashMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly subscription'**
+  String get attendanceCashMonthly;
+
+  /// No description provided for @attendanceCashPaymentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash payment recorded. Recording attendance now.'**
+  String get attendanceCashPaymentSuccess;
+
+  /// No description provided for @attendancePaymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get attendancePaymentAmount;
+
+  /// No description provided for @attendanceCashRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry payment recording with the same request ID'**
+  String get attendanceCashRetry;
 }
 
 class _AppLocalizationsDelegate

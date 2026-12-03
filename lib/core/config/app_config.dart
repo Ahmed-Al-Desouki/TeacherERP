@@ -3,7 +3,7 @@ class AppConfig {
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://runasp.net',
+    defaultValue: 'https://smart-teachererp.runasp.net',
   );
 
   static const String googleServerClientId = String.fromEnvironment(
@@ -17,9 +17,9 @@ class AppConfig {
     defaultValue: '',
   );
 
-  static const String paymobIntegration = String.fromEnvironment(
-    'PAYMOB_INTEGRATION',
-    defaultValue: '',
+  static const String paymobIntegrationsRaw = String.fromEnvironment(
+    'PAYMOB_INTEGRATIONS',
+    defaultValue: 'VpcOnlineNonShopify',
   );
 
   static const String paymobBaseUrl = String.fromEnvironment(
@@ -27,10 +27,16 @@ class AppConfig {
     defaultValue: 'https://accept.paymob.com',
   );
 
-  static String? get paymobOnlineIntegration => switch (paymobIntegration) {
-    'CaggOnlineNonShopify' ||
-    'UigOnlineNewNonShopify' ||
-    'VpcOnlineNonShopify' => paymobIntegration,
-    _ => null,
-  };
+  static List<String> get paymobIntegrations {
+    const supported = {'VpcOnlineNonShopify'};
+    final configured = paymobIntegrationsRaw
+        .split(',')
+        .map((integration) => integration.trim())
+        .where((integration) => supported.contains(integration))
+        .toSet();
+    return [
+      for (final integration in const ['VpcOnlineNonShopify'])
+        if (configured.contains(integration)) integration,
+    ];
+  }
 }

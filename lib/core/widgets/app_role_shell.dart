@@ -22,6 +22,8 @@ class AppRoleShell extends StatefulWidget {
     required this.onSessionsPressed,
     required this.passwordTooltip,
     required this.onPasswordPressed,
+    this.destinationEnabled,
+    this.onDisabledDestinationTap,
   }) : assert(destinations.length >= 2);
 
   final String appName;
@@ -41,6 +43,8 @@ class AppRoleShell extends StatefulWidget {
   final VoidCallback onSessionsPressed;
   final String passwordTooltip;
   final VoidCallback onPasswordPressed;
+  final bool Function(int index)? destinationEnabled;
+  final VoidCallback? onDisabledDestinationTap;
 
   @override
   State<AppRoleShell> createState() => _AppRoleShellState();
@@ -51,6 +55,10 @@ class _AppRoleShellState extends State<AppRoleShell> {
 
   void _selectDestination(int index) {
     if (index < 0 || index >= widget.destinations.length) return;
+    if (widget.destinationEnabled?.call(index) == false) {
+      widget.onDisabledDestinationTap?.call();
+      return;
+    }
     if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
   }

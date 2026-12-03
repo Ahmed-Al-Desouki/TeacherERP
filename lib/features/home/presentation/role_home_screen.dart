@@ -7,12 +7,14 @@ import 'package:smart_teacher_erp/core/di/service_locator.dart';
 import 'package:smart_teacher_erp/core/routing/app_router.dart';
 import 'package:smart_teacher_erp/core/utils/app_locale_controller.dart';
 import 'package:smart_teacher_erp/core/utils/session_manager.dart';
+import 'package:smart_teacher_erp/core/utils/show_snack_bar.dart';
 import 'package:smart_teacher_erp/core/widgets/app_role_shell.dart';
 import 'package:smart_teacher_erp/core/widgets/app_card.dart';
 import 'package:smart_teacher_erp/core/widgets/app_language_selector.dart';
 import 'package:smart_teacher_erp/core/widgets/app_state_widgets.dart';
 import 'package:smart_teacher_erp/features/home/presentation/role_dashboard_page.dart';
 import 'package:smart_teacher_erp/features/home/presentation/role_home_kind.dart';
+import 'package:smart_teacher_erp/features/home/presentation/student_workspace_selection.dart';
 import 'package:smart_teacher_erp/features/workspace/domain/workspace_models.dart';
 import 'package:smart_teacher_erp/features/workspace/presentation/workspace_cubit.dart';
 import 'package:smart_teacher_erp/features/workspace/presentation/workspace_switcher_sheet.dart';
@@ -30,6 +32,7 @@ import 'package:smart_teacher_erp/features/group_admins/presentation/group_admin
 import 'package:smart_teacher_erp/features/schedule/presentation/schedule_cubit.dart';
 import 'package:smart_teacher_erp/features/schedule/presentation/schedule_management_screen.dart';
 import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_dashboard_cubit.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_no_membership_state.dart';
 import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_schedule_page.dart';
 import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_identity_card_page.dart';
 import 'package:smart_teacher_erp/features/account_settings/presentation/account_connectivity_cubit.dart';
@@ -65,9 +68,7 @@ class RoleHomeScreen extends StatelessWidget {
         : groupStudents;
     if (kind == RoleHomeKind.tenantStudent) {
       return BlocProvider(
-        create: (_) =>
-            getIt<StudentDashboardCubit>()
-              ..load(getIt<SessionManager>().userId),
+        create: (_) => getIt<StudentDashboardCubit>(),
         child: roleProviders,
       );
     }
@@ -97,15 +98,74 @@ class _RoleHomeContent extends StatelessWidget {
       onSessionsPressed: () => context.push(AppRouter.kSessions),
       passwordTooltip: l10n.passwordChangeTitle,
       onPasswordPressed: () => context.push(AppRouter.kPasswordSettings),
+      destinationEnabled: kind == RoleHomeKind.tenantStudent
+          ? (index) {
+              final dashboardState = context
+                  .read<StudentDashboardCubit>()
+                  .state;
+              final isOffline =
+                  context.read<WorkspaceCubit>().state.isOffline ||
+                  dashboardState.offlineUnavailable ||
+                  (dashboardState.data?.isOffline ?? false);
+              return !isOffline || index == 0;
+            }
+          : null,
+      onDisabledDestinationTap: kind == RoleHomeKind.tenantStudent
+          ? () => showAppSnackBar(
+              context,
+              message: l10n.studentOfflineActionsDisabled,
+            )
+          : null,
       onLocaleSelected: (locale) =>
           unawaited(localeController.setLocale(locale)),
       destinations: destinations,
-      selfScrollingIndexes:
-          kind == RoleHomeKind.tenantOwner || kind == RoleHomeKind.tenantStaff
-          ? {1, destinations.length - 2}
-          : const {},
+      selfScrollingIndexes: switch (kind) {
+        RoleHomeKind.administrator => const {1, 2, 3},
+        RoleHomeKind.tenantOwner ||
+        RoleHomeKind.tenantStaff => {1, destinations.length - 2},
+        RoleHomeKind.tenantStudent => const {},
+      },
       bodyBuilder: (context, selectedIndex, onSelect) =>
-          BlocBuilder<WorkspaceCubit, WorkspaceState>(
+          BlocConsumer<WorkspaceCubit, WorkspaceState>(
+            listenWhen: (previous, current) =>
+                kind == RoleHomeKind.tenantStudent &&
+                previous.status != WorkspaceLoadStatus.success &&
+                current.status == WorkspaceLoadStatus.success,
+            listener: (context, state) async {
+              if (state.workspaceSelectionRequired) return;
+              final studentWorkspaces = state.teachers
+                  .where(
+                    (workspace) =>
+                        workspace.role.toLowerCase() == 'student' &&
+                        workspace.membershipStatus.toLowerCase() == 'active' &&
+                        workspace.status.toLowerCase() == 'active',
+                  )
+                  .toList(growable: false);
+              final activeId = await getIt<SessionManager>().activeWorkspaceId;
+              if (!context.mounted) return;
+              if (state.isOffline && activeId != null) {
+                await context.read<StudentDashboardCubit>().load(
+                  getIt<SessionManager>().userId,
+                  offlineOnly: true,
+                );
+                return;
+              }
+              if (studentWorkspaces.isEmpty) {
+                context.read<StudentDashboardCubit>().setNoMembership();
+                return;
+              }
+              if (!studentWorkspaces.any(
+                (workspace) => workspace.id == activeId,
+              )) {
+                context.read<StudentDashboardCubit>().setNoMembership();
+                return;
+              }
+              await context.read<StudentDashboardCubit>().load(
+                getIt<SessionManager>().userId,
+                offlineOnly:
+                    state.isOffline || getIt<SessionManager>().isOfflineSession,
+              );
+            },
             builder: (context, state) =>
                 _page(context, state, selectedIndex, onSelect, destinations),
           ),
@@ -120,6 +180,45 @@ class _RoleHomeContent extends StatelessWidget {
     List<AppRoleDestination> destinations,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    if (kind == RoleHomeKind.tenantStudent &&
+        state.status == WorkspaceLoadStatus.failure) {
+      return AppErrorState(
+        message: state.message ?? l10n.authGenericError,
+        retryLabel: l10n.workspaceRetry,
+        onRetry: () => context.read<WorkspaceCubit>().load(
+          administrator: false,
+          teacherDashboardEnabled: false,
+          tenantWorkspaceEnabled: true,
+        ),
+      );
+    }
+    if (kind == RoleHomeKind.tenantStudent &&
+        (state.status == WorkspaceLoadStatus.success ||
+            state.status == WorkspaceLoadStatus.loading)) {
+      if (state.status == WorkspaceLoadStatus.loading &&
+          state.teachers.isEmpty) {
+        return const AppLoadingState();
+      }
+      final studentWorkspaces = state.teachers
+          .where(
+            (workspace) =>
+                workspace.role.toLowerCase() == 'student' &&
+                workspace.membershipStatus.toLowerCase() == 'active' &&
+                workspace.status.toLowerCase() == 'active',
+          )
+          .toList(growable: false);
+      if (studentWorkspaces.isEmpty) {
+        return const StudentNoMembershipState();
+      }
+      if (state.workspaceSelectionRequired) {
+        return StudentWorkspaceSelection(
+          teachers: studentWorkspaces,
+          isSelecting: state.status == WorkspaceLoadStatus.loading,
+          onSelected: (teacher) =>
+              context.read<WorkspaceCubit>().selectTeacher(teacher.id),
+        );
+      }
+    }
     if (kind == RoleHomeKind.administrator) {
       if (selectedIndex == 1) {
         return const AdministrationDirectoryTab(
@@ -218,7 +317,11 @@ class _RoleHomeContent extends StatelessWidget {
       builder: (sheetContext) => FractionallySizedBox(
         heightFactor: .8,
         child: WorkspaceSwitcherSheet(
-          teachers: state.teachers,
+          teachers: kind == RoleHomeKind.tenantStudent
+              ? state.teachers
+                    .where((teacher) => teacher.role.toLowerCase() == 'student')
+                    .toList(growable: false)
+              : state.teachers,
           centers: state.centers,
           activeTeacherId: selectedId,
           onTeacherSelected: (TeacherWorkspace teacher) {

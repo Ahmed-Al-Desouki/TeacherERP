@@ -10,61 +10,68 @@ class WorkspaceSwitcherSheet extends StatelessWidget {
     required this.centers,
     required this.activeTeacherId,
     required this.onTeacherSelected,
+    this.showCenters = true,
+    this.scrollable = true,
+    this.selectionInProgress = false,
   });
 
   final List<TeacherWorkspace> teachers;
   final List<CenterWorkspace> centers;
   final String? activeTeacherId;
   final ValueChanged<TeacherWorkspace> onTeacherSelected;
+  final bool showCenters;
+  final bool scrollable;
+  final bool selectionInProgress;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SafeArea(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _SectionHeader(
-                icon: Icons.school_outlined,
-                label: l10n.teacherSpaces,
-              ),
-              const SizedBox(height: 12),
-              if (teachers.isEmpty)
-                _EmptyNote(message: l10n.noTeacherSpaces)
-              else
-                for (final teacher in teachers) ...[
-                  _TeacherCard(
-                    teacher: teacher,
-                    isCurrent: teacher.id == activeTeacherId,
-                    enabled: _isActive(teacher),
-                    onTap: () => onTeacherSelected(teacher),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-              const SizedBox(height: 14),
-              _SectionHeader(
-                icon: Icons.apartment_outlined,
-                label: l10n.centersSection,
-              ),
-              const SizedBox(height: 12),
-              if (centers.isEmpty)
-                _EmptyNote(message: l10n.noCenters)
-              else
-                for (final center in centers) ...[
-                  _CenterCard(
-                    center: center,
-                    onTap: () => _showCenterDetails(context, center),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-            ],
+    final content = Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SectionHeader(
+            icon: Icons.school_outlined,
+            label: l10n.teacherSpaces,
           ),
-        ),
+          const SizedBox(height: 12),
+          if (teachers.isEmpty)
+            _EmptyNote(message: l10n.noTeacherSpaces)
+          else
+            for (final teacher in teachers) ...[
+              _TeacherCard(
+                teacher: teacher,
+                isCurrent: teacher.id == activeTeacherId,
+                enabled: _isActive(teacher) && !selectionInProgress,
+                onTap: () => onTeacherSelected(teacher),
+              ),
+              const SizedBox(height: 10),
+            ],
+          if (showCenters) ...[
+            const SizedBox(height: 14),
+            _SectionHeader(
+              icon: Icons.apartment_outlined,
+              label: l10n.centersSection,
+            ),
+            const SizedBox(height: 12),
+            if (centers.isEmpty)
+              _EmptyNote(message: l10n.noCenters)
+            else
+              for (final center in centers) ...[
+                _CenterCard(
+                  center: center,
+                  onTap: () => _showCenterDetails(context, center),
+                ),
+                const SizedBox(height: 10),
+              ],
+          ],
+        ],
       ),
+    );
+    return SafeArea(
+      child: scrollable ? SingleChildScrollView(child: content) : content,
     );
   }
 

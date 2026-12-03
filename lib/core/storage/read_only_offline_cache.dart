@@ -25,16 +25,21 @@ class ReadOnlyOfflineCache {
 
   static const String _studentCardPrefix = 'offline_student_card_';
   static const String _todaySchedulePrefix = 'offline_today_schedule_';
+  static const String _studentWorkspacesPrefix = 'offline_student_workspaces_';
 
   Future<void> saveStudentCard({
     required String studentId,
+    required String workspaceId,
     required Map<String, Object?> card,
   }) async {
-    await _write(_studentCardKey(studentId), card);
+    await _write(_studentCardKey(studentId, workspaceId), card);
   }
 
-  Future<CachedObject?> readStudentCard({required String studentId}) async {
-    final record = await _read(_studentCardKey(studentId));
+  Future<CachedObject?> readStudentCard({
+    required String studentId,
+    required String workspaceId,
+  }) async {
+    final record = await _read(_studentCardKey(studentId, workspaceId));
     if (record == null || record['data'] is! Map<String, Object?>) {
       return null;
     }
@@ -47,13 +52,17 @@ class ReadOnlyOfflineCache {
 
   Future<void> saveTodaySchedule({
     required String studentId,
+    required String workspaceId,
     required List<Map<String, Object?>> sessions,
   }) async {
-    await _write(_todayScheduleKey(studentId), sessions);
+    await _write(_todayScheduleKey(studentId, workspaceId), sessions);
   }
 
-  Future<CachedSchedule?> readTodaySchedule({required String studentId}) async {
-    final record = await _read(_todayScheduleKey(studentId));
+  Future<CachedSchedule?> readTodaySchedule({
+    required String studentId,
+    required String workspaceId,
+  }) async {
+    final record = await _read(_todayScheduleKey(studentId, workspaceId));
     if (record == null) return null;
 
     final cachedAt = _readTimestamp(record['cachedAt']);
@@ -70,6 +79,27 @@ class ReadOnlyOfflineCache {
       sessions.add(session);
     }
     return CachedSchedule(sessions: sessions, cachedAt: cachedAt);
+  }
+
+  Future<void> saveStudentWorkspaces({
+    required String studentId,
+    required List<Map<String, Object?>> workspaces,
+  }) async {
+    await _write(_studentWorkspacesKey(studentId), workspaces);
+  }
+
+  Future<List<Map<String, Object?>>?> readStudentWorkspaces({
+    required String studentId,
+  }) async {
+    final record = await _read(_studentWorkspacesKey(studentId));
+    final rawWorkspaces = record?['data'];
+    if (rawWorkspaces is! List<Object?>) return null;
+    final workspaces = <Map<String, Object?>>[];
+    for (final workspace in rawWorkspaces) {
+      if (workspace is! Map<String, Object?>) return null;
+      workspaces.add(workspace);
+    }
+    return workspaces;
   }
 
   Future<void> _write(String key, Object value) async {
@@ -129,11 +159,14 @@ class ReadOnlyOfflineCache {
         cachedDate.day == today.day;
   }
 
-  String _studentCardKey(String studentId) =>
-      '$_studentCardPrefix${_studentKeyPart(studentId)}';
+  String _studentCardKey(String studentId, String workspaceId) =>
+      '$_studentCardPrefix${_studentKeyPart(studentId)}_${_studentKeyPart(workspaceId)}';
 
-  String _todayScheduleKey(String studentId) =>
-      '$_todaySchedulePrefix${_studentKeyPart(studentId)}';
+  String _todayScheduleKey(String studentId, String workspaceId) =>
+      '$_todaySchedulePrefix${_studentKeyPart(studentId)}_${_studentKeyPart(workspaceId)}';
+
+  String _studentWorkspacesKey(String studentId) =>
+      '$_studentWorkspacesPrefix${_studentKeyPart(studentId)}';
 
   String _studentKeyPart(String studentId) {
     final normalizedId = studentId.trim();

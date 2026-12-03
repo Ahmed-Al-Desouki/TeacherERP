@@ -16,6 +16,8 @@ import 'package:smart_teacher_erp/features/home/presentation/widgets/dashboard_c
 import 'package:smart_teacher_erp/features/home/presentation/widgets/admin_executive_finance_summary.dart';
 import 'package:smart_teacher_erp/features/home/presentation/widgets/staff_session_spotlight.dart';
 import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_dashboard_panel.dart';
+import 'package:smart_teacher_erp/features/student_dashboard/presentation/student_dashboard_cubit.dart';
+import 'package:smart_teacher_erp/core/utils/show_snack_bar.dart';
 import 'package:smart_teacher_erp/features/workspace/domain/workspace_models.dart';
 import 'package:smart_teacher_erp/features/workspace/presentation/workspace_cubit.dart';
 import 'package:smart_teacher_erp/l10n/app_localizations.dart';
@@ -41,6 +43,14 @@ class RoleDashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final studentDashboardState = kind == RoleHomeKind.tenantStudent
+        ? context.watch<StudentDashboardCubit>().state
+        : null;
+    final studentOffline =
+        kind == RoleHomeKind.tenantStudent &&
+        (state.isOffline ||
+            studentDashboardState?.offlineUnavailable == true ||
+            studentDashboardState?.data?.isOffline == true);
     final owner = kind == RoleHomeKind.tenantOwner;
     final session = getIt<SessionManager>().activeWorkspaceId;
     final hasSubtitle = !owner;
@@ -75,6 +85,11 @@ class RoleDashboardPage extends StatelessWidget {
                 notificationsTooltip: l10n.notifications,
                 onWorkspaceTap: () => onWorkspaceTap(snapshot.data),
                 onNotificationsTap: onNotificationsTap,
+                notificationsEnabled: !studentOffline,
+                onNotificationsUnavailable: () => showAppSnackBar(
+                  context,
+                  message: l10n.studentOfflineActionsDisabled,
+                ),
               );
             },
           ),
@@ -251,6 +266,11 @@ class RoleDashboardPage extends StatelessWidget {
             studentId: getIt<SessionManager>().userId,
             onSelect: onSelect,
             onCard: () => onSelect(3),
+            onReconnect: () => context.read<WorkspaceCubit>().load(
+              administrator: false,
+              teacherDashboardEnabled: false,
+              tenantWorkspaceEnabled: true,
+            ),
           )
         else if (kind == RoleHomeKind.tenantStaff)
           StaffSessionSpotlight(onOpenAttendance: () => onSelect(2))

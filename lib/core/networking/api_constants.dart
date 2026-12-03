@@ -54,6 +54,7 @@ class ApiConstants {
   static const String attendanceAdminScan = 'Attendance/admin-scan';
   static const String attendanceAdminScanPreview =
       'Attendance/admin-scan/preview';
+  static const String financeCashPayments = 'Finance/cash-payments';
   static const String myStudentCard = 'Students/me/card';
   static const String myStudentSchedule = 'students/me/schedule';
   static const String myStudentTimeline = 'students/me/timeline';
